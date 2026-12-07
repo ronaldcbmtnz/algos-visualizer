@@ -9,9 +9,8 @@ de corte con su descripción de commit.
 - [x] **🧑 usuario** — Renombrar el repo a `algos-visualizer` en GitHub (Settings → General →
   Repository name) y actualizar el remoto con `git remote set-url origin
   https://github.com/ronaldcbmtnz/algos-visualizer.git`.
-- [ ] **🧑 usuario** — Activar Pages con la fuente "GitHub Actions" (Settings → Pages). Necesario
+- [x] **🧑 usuario** — Activar Pages con la fuente "GitHub Actions" (Settings → Pages). Necesario
   antes de T08.
-  - Necesario antes de T08.
 - [x] T01 — Inicializar Astro + React + MDX + TypeScript estricto en la raíz, con `alg0.dev/`
   excluido de tsconfig, linter, formateador y pruebas · cubre: — · hecho cuando: `npm run dev`
   sirve una página y `npm run check` pasa.
@@ -35,9 +34,17 @@ de corte con su descripción de commit.
   hecho cuando: una fórmula de prueba se ve con JavaScript desactivado · (dep: T01) [P]
 - [x] T07 — `base: '/algos-visualizer'` y la función `withBase()` · cubre: RNF-5 · hecho cuando:
   todos los enlaces funcionan en `npm run preview` · (dep: T05)
-- [ ] T08 — Workflow de Pages: `npm ci` → pruebas → doctests de Python → `check` → `build` →
+- [x] T08 — Workflow de Pages: `npm ci` → pruebas → doctests de Python → `check` → `build` →
   despliegue · cubre: REQ-9.4, REQ-9.5, RNF-5 · hecho cuando: la página "en construcción"
   responde en la URL pública y una prueba rota impide el despliegue · (dep: T03, T07, 🧑)
+  - Evidencia (2026-12-07, commit `cedbeea`):
+    - La ejecución #1 en `ronald_feature` solo verificó (la publicación quedó en 0 s, sin
+      artefacto).
+    - La ejecución #2 en `main` verificó y publicó.
+    - El sitio responde en `https://ronaldcbmtnz.github.io/algos-visualizer/`: recursos en 200
+      bajo la ruta base, ninguna petición a terceros y ningún error en consola.
+    - Una prueba rota impide publicar por construcción: el trabajo "Publicar" tiene
+      `needs: verificar`. No se ha forzado un fallo real.
 - [x] T09 — Completar la sección "Comandos" de `CLAUDE.md` · cubre: — · (dep: T08)
 
 ## Fase B — Motor del reproductor → commit 3
