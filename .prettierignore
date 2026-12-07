@@ -1,0 +1,10 @@
+alg0.dev/
+dist/
+.astro/
+node_modules/
+package-lock.json
+public/
+manim/media/
+.sdd/
+docs/
+CLAUDE.md

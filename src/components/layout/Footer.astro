@@ -1,0 +1,18 @@
+---
+import { SITE_NAME } from '@/lib/site';
+
+const REPO_URL = 'https://github.com/ronaldcbmtnz/algos-visualizer';
+---
+
+<footer class="mt-16 border-t border-line">
+  <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-base text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <p>{SITE_NAME} · Diseño y Análisis de Algoritmos · MATCOM</p>
+    <p class="flex flex-wrap gap-x-2">
+      <a href={REPO_URL} class="underline underline-offset-4 hover:text-ink">
+        Código fuente
+      </a>
+      <span aria-hidden="true">·</span>
+      <span>Licencia MIT</span>
+    </p>
+  </div>
+</footer>

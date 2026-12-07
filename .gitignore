@@ -1,1 +1,19 @@
+# Proyecto de referencia (ajeno, solo inspiración)
 alg0.dev/
+
+# Dependencias y salidas de build
+node_modules/
+dist/
+.astro/
+
+# Manim: entorno y archivos intermedios (los MP4 finales van en public/videos/)
+manim/.venv/
+manim/media/
+__pycache__/
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*

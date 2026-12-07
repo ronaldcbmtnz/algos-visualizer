@@ -1,0 +1,18 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+import { SITE_NAME } from '@/lib/site';
+import { withBase } from '@/lib/url';
+---
+
+<header class="border-b border-line bg-paper/95">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+    <a
+      href={withBase('/')}
+      class="flex items-center gap-2 rounded-md text-xl font-bold tracking-tight text-ink no-underline"
+    >
+      <img src={withBase('/favicon.svg')} alt="" width="28" height="28" />
+      <span>{SITE_NAME}</span>
+    </a>
+    <ThemeToggle />
+  </div>
+</header>

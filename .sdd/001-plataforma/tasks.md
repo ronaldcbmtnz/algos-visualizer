@@ -6,23 +6,24 @@ de corte con su descripción de commit.
 
 ## Fase A — Cimientos → commit 2
 
-- [ ] **🧑 usuario** — Renombrar el repo a `algos-visualizer` en GitHub (Settings → General →
-  Repository name).
-  - Después: `git remote set-url origin https://github.com/ronaldcbmtnz/algos-visualizer.git`.
-  - Activar Pages con la fuente "GitHub Actions" (Settings → Pages).
+- [x] **🧑 usuario** — Renombrar el repo a `algos-visualizer` en GitHub (Settings → General →
+  Repository name) y actualizar el remoto con `git remote set-url origin
+  https://github.com/ronaldcbmtnz/algos-visualizer.git`.
+- [ ] **🧑 usuario** — Activar Pages con la fuente "GitHub Actions" (Settings → Pages). Necesario
+  antes de T08.
   - Necesario antes de T08.
-- [ ] T01 — Inicializar Astro + React + MDX + TypeScript estricto en la raíz, con `alg0.dev/`
+- [x] T01 — Inicializar Astro + React + MDX + TypeScript estricto en la raíz, con `alg0.dev/`
   excluido de tsconfig, linter, formateador y pruebas · cubre: — · hecho cuando: `npm run dev`
   sirve una página y `npm run check` pasa.
-- [ ] T02 — Prettier y ESLint, con una regla `no-restricted-imports` que impide que `core/` y
+- [x] T02 — Prettier y ESLint, con una regla `no-restricted-imports` que impide que `core/` y
   `components/player/` importen de `algorithms/` · cubre: REQ-9.1 · hecho cuando: `npm run lint`
-  pasa y un import prohibido de prueba falla · (dep: T01) [P]
-- [ ] T03 — Vitest con una prueba de humo · cubre: — · hecho cuando: `npm run test` en verde ·
+  pasa y un import prohibido de prueba falla (la regla cubre también `components/svg/`) · (dep: T01) [P]
+- [x] T03 — Vitest con una prueba de humo · cubre: — · hecho cuando: `npm run test` en verde ·
   (dep: T01) [P]
-- [ ] T04 — `palette.json` → variables CSS → `@theme` de Tailwind, más una prueba de contraste
+- [x] T04 — `palette.json` → variables CSS → `@theme` de Tailwind, más una prueba de contraste
   WCAG sobre la paleta · cubre: REQ-8.3 · hecho cuando: la prueba de contraste está en verde con
   los valores de `docs/guia-visual.md` · (dep: T03)
-- [ ] T05 — `BaseLayout`:
+- [x] T05 — `BaseLayout`:
   - `lang="es"` y fuentes autoalojadas;
   - tema claro por defecto, con conmutador persistente y sin parpadeo;
   - foco visible y enlace "Saltar al contenido";
@@ -30,14 +31,14 @@ de corte con su descripción de commit.
 
   Cubre: REQ-8.1, REQ-8.5, RNF-3, RNF-6, RNF-7 · hecho cuando: el tema se recuerda al recargar
   sin parpadeo y la pestaña Red no muestra ninguna petición a terceros · (dep: T04)
-- [ ] T06 — KaTeX en build (`remark-math` + `rehype-katex`, CSS autoalojado) · cubre: REQ-4.6 ·
+- [x] T06 — KaTeX en build (plugin propio para Sätteri, el procesador Markdown de Astro 7, con KaTeX 0.19; CSS autoalojado) · cubre: REQ-4.6 ·
   hecho cuando: una fórmula de prueba se ve con JavaScript desactivado · (dep: T01) [P]
-- [ ] T07 — `base: '/algos-visualizer'` y la función `withBase()` · cubre: RNF-5 · hecho cuando:
+- [x] T07 — `base: '/algos-visualizer'` y la función `withBase()` · cubre: RNF-5 · hecho cuando:
   todos los enlaces funcionan en `npm run preview` · (dep: T05)
 - [ ] T08 — Workflow de Pages: `npm ci` → pruebas → doctests de Python → `check` → `build` →
   despliegue · cubre: REQ-9.4, REQ-9.5, RNF-5 · hecho cuando: la página "en construcción"
   responde en la URL pública y una prueba rota impide el despliegue · (dep: T03, T07, 🧑)
-- [ ] T09 — Completar la sección "Comandos" de `CLAUDE.md` · cubre: — · (dep: T08)
+- [x] T09 — Completar la sección "Comandos" de `CLAUDE.md` · cubre: — · (dep: T08)
 
 ## Fase B — Motor del reproductor → commit 3
 

@@ -1,0 +1,57 @@
+---
+import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+import '@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css';
+import '@fontsource-variable/jetbrains-mono/index.css';
+import 'katex/dist/katex.min.css';
+import '@/styles/global.css';
+
+import Header from '@/components/layout/Header.astro';
+import Footer from '@/components/layout/Footer.astro';
+import { paletteCss } from '@/lib/palette';
+import { pageTitle, SITE_DESCRIPTION, THEME_STORAGE_KEY } from '@/lib/site';
+import { withBase } from '@/lib/url';
+
+interface Props {
+  /** Título de la página; la pestaña muestra «<título> · algosMATCOM» (RNF-7). */
+  title?: string;
+  description?: string;
+}
+
+const { title, description = SITE_DESCRIPTION } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle(title)}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <meta name="generator" content={Astro.generator} />
+    <style is:inline set:html={paletteCss()} />
+    <!-- Aplica el tema guardado antes de pintar, para que no haya parpadeo (REQ-8.1). -->
+    <script is:inline define:vars={{ storageKey: THEME_STORAGE_KEY }}>
+      try {
+        if (localStorage.getItem(storageKey) === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      } catch {
+        /* Sin acceso a localStorage: se queda el tema claro. */
+      }
+    </script>
+  </head>
+  <body class="flex flex-col bg-paper text-ink antialiased">
+    <a
+      href="#contenido"
+      class="sr-only z-50 rounded bg-primary px-4 py-2 text-on-primary focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+    >
+      Saltar al contenido
+    </a>
+    <Header />
+    <main id="contenido" tabindex="-1" class="flex-1 outline-none">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

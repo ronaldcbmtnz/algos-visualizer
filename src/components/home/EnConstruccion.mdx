@@ -1,0 +1,46 @@
+import EstadosDemo from './EstadosDemo.tsx';
+
+## Estamos construyendo
+
+**algosMATCOM** será una colección de algoritmos explicados para el curso de Diseño y Análisis de
+Algoritmos. La idea no es solo ver _cómo_ se ejecutan, sino entender **por qué son correctos**,
+**cuánto cuestan** y **por qué no se puede hacer mucho mejor**.
+
+Cada algoritmo vendrá con:
+
+- una visualización que podrás recorrer paso a paso, hacia delante y hacia atrás, con tus propios
+  datos;
+- un video corto con la idea clave;
+- la demostración de correctitud, el análisis de costo y la cota inferior del problema.
+
+### Los primeros seis
+
+| Algoritmo            | Área                    | La idea en una línea                                                 |
+| -------------------- | ----------------------- | -------------------------------------------------------------------- |
+| KMP                  | Cadenas                 | Buscar un patrón sin retroceder nunca en el texto.                   |
+| Envolvente convexa   | Geometría computacional | La «goma elástica» que rodea un conjunto de puntos.                  |
+| Huffman              | Compresión              | Códigos más cortos para los símbolos más frecuentes.                 |
+| A\*                  | Búsqueda heurística     | Dijkstra con brújula: explorar primero lo que parece más prometedor. |
+| Minimax con poda α-β | Juegos                  | Jugar perfecto sin mirar todas las jugadas.                          |
+| Miller-Rabin         | Teoría de números       | Decidir si un número es primo apostando… y casi nunca perder.        |
+
+### Un adelanto de la teoría
+
+KMP busca un patrón de longitud $m$ en un texto de longitud $n$, y su fase de búsqueda hace como
+mucho $2n$ comparaciones de caracteres. ¿Se puede hacer mejor? En el peor caso, ningún algoritmo
+correcto puede bajar de
+
+$$
+\Omega(n + m)
+$$
+
+operaciones, porque tiene que leer la entrada completa. Así que KMP es **asintóticamente
+óptimo**.
+
+### El idioma de los colores
+
+En todas las visualizaciones cada color significa siempre lo mismo, y nunca va solo: lo acompaña
+una forma o una marca para que también se entienda con daltonismo. Elige un estado para ver qué
+significa:
+
+<EstadosDemo client:visible />

@@ -38,4 +38,27 @@ Los identificadores de código van en inglés; los comentarios del código, en e
 
 ## Comandos
 
-_(Se completan en la fase A, al montar el proyecto.)_
+Requiere Node ≥ 22.23 (se usa Node 24, ver `.nvmrc`) y Python 3 para los doctests.
+
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Servidor de desarrollo en `http://localhost:4321/algos-visualizer/` (fíjate en la ruta base) |
+| `npm run build` | Genera el sitio estático en `dist/` |
+| `npm run preview` | Sirve `dist/` como lo serviría GitHub Pages |
+| `npm run test` | Pruebas unitarias (Vitest) |
+| `npm run test:py` | Doctests de todas las `src/algorithms/*/implementation.py` |
+| `npm run check` | Tipos de TypeScript y de los `.astro` |
+| `npm run lint` | ESLint (incluye la regla "el motor no importa algoritmos") |
+| `npm run format` / `format:check` | Prettier |
+
+CI (`.github/workflows/deploy.yml`) ejecuta lint, formato, pruebas, doctests, check y build en cada
+push; solo en `main` publica en GitHub Pages.
+
+## Notas técnicas
+
+- **Fórmulas:** Astro 7 procesa Markdown con Sätteri. `$…$` y `$$…$$` (en líneas propias) se
+  convierten a HTML con KaTeX en build mediante el plugin `src/lib/markdown/katex.ts`. Un TeX
+  inválido hace fallar el build.
+- **Colores:** nunca escribas un color a mano. Usa las variables o clases que salen de
+  `src/styles/palette.json` (ver `docs/guia-visual.md`).
+- **Enlaces internos:** siempre con `withBase()` de `src/lib/url.ts`.

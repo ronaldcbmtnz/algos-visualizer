@@ -1,0 +1,89 @@
+{
+  "$comment": "Fuente única de la paleta de algosMATCOM: la leen la web (variables CSS), los SVG y Manim. Ver docs/guia-visual.md. Cualquier cambio debe pasar la prueba de contraste (src/lib/palette.test.ts).",
+  "themes": {
+    "light": {
+      "paper": "#FAF8F3",
+      "surface": "#FFFFFF",
+      "sunken": "#F2EFE7",
+      "ink": "#1E2330",
+      "inkMuted": "#5B6272",
+      "line": "#E4E0D6",
+      "lineStrong": "#C9C4B8",
+      "outline": "#5B6272",
+      "primary": "#4338CA",
+      "onPrimary": "#FFFFFF",
+      "focus": "#4338CA"
+    },
+    "dark": {
+      "paper": "#0F131A",
+      "surface": "#171C25",
+      "sunken": "#0B0E13",
+      "ink": "#E6E8EE",
+      "inkMuted": "#9AA3B2",
+      "line": "#2A3140",
+      "lineStrong": "#3A4252",
+      "outline": "#9AA3B2",
+      "primary": "#8B93F8",
+      "onPrimary": "#0F131A",
+      "focus": "#A5ABFA"
+    }
+  },
+  "states": {
+    "current": {
+      "label": "Actual",
+      "meaning": "Lo que se procesa en este paso",
+      "cue": "Borde grueso de tinta (3 px)",
+      "light": { "fill": "#E69F00", "on": "#1E2330" },
+      "dark": { "fill": "#F2B233", "on": "#1E2330" }
+    },
+    "comparing": {
+      "label": "Comparando",
+      "meaning": "Elementos que se comparan ahora",
+      "cue": "Arco o línea de comparación con «=?»",
+      "light": { "fill": "#56B4E9", "on": "#1E2330" },
+      "dark": { "fill": "#6CC3F0", "on": "#1E2330" }
+    },
+    "frontier": {
+      "label": "Frontera",
+      "meaning": "Pendiente: en cola, abierto o candidato",
+      "cue": "Relleno sólido y «○» en la leyenda",
+      "light": { "fill": "#0072B2", "on": "#FFFFFF" },
+      "dark": { "fill": "#3D9BE0", "on": "#1E2330" }
+    },
+    "visited": {
+      "label": "Visitado",
+      "meaning": "Ya tratado o cerrado",
+      "cue": "Patrón rayado diagonal",
+      "light": { "fill": "#CC79A7", "on": "#1E2330" },
+      "dark": { "fill": "#E08FBE", "on": "#1E2330" }
+    },
+    "accepted": {
+      "label": "Aceptado",
+      "meaning": "Parte de la solución u óptimo",
+      "cue": "Trazo doble o ✓",
+      "light": { "fill": "#009E73", "on": "#1E2330" },
+      "dark": { "fill": "#2BBF95", "on": "#1E2330" }
+    },
+    "conflict": {
+      "label": "Conflicto",
+      "meaning": "Fallo, no coincide o viola una condición",
+      "cue": "✕",
+      "light": { "fill": "#D55E00", "on": "#FFFFFF" },
+      "dark": { "fill": "#F07A3A", "on": "#1E2330" }
+    },
+    "discarded": {
+      "label": "Descartado",
+      "meaning": "Podado o eliminado",
+      "cue": "Trazo discontinuo y opacidad del 50 %",
+      "light": { "fill": "#9CA3AF", "on": "#1E2330" },
+      "dark": { "fill": "#6B7280", "on": "#E6E8EE" }
+    },
+    "hint": {
+      "label": "Pista",
+      "meaning": "Resaltado de texto o de una zona",
+      "cue": "Solo como fondo de marcador detrás de texto",
+      "light": { "fill": "#F0E442", "on": "#1E2330" },
+      "dark": { "fill": "#F0E442", "on": "#1E2330" }
+    }
+  }
+}

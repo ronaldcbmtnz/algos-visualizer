@@ -1,8 +1,16 @@
 # Guía visual — paleta, estados y accesibilidad
 
 Esta guía fija cómo se ven la web, las visualizaciones y los videos. Cubre REQ-8.1, REQ-8.3,
-REQ-8.4 y REQ-5.1. La paleta vivirá en un único archivo (`src/styles/palette.json`, fase A) que
-leen la web, los SVG y Manim, así que los tres comparten los mismos colores sin copiarlos.
+REQ-8.4 y REQ-5.1. La paleta vive en un único archivo, `src/styles/palette.json`, que leen la web,
+los SVG y Manim, así que los tres comparten los mismos colores sin copiarlos.
+
+**Cómo se usa en el código:**
+- **Variables CSS:** cada token es una variable (`--paper`, `--ink-muted`, `--state-current`,
+  `--state-current-on`…) que `BaseLayout` inyecta desde `palette.json`.
+- **Tailwind:** las mismas variables están disponibles como colores (`bg-paper`, `text-ink`,
+  `border-line`, `fill-state-current`…).
+- **Prueba:** `src/lib/palette.test.ts` recalcula todos los contrastes de esta guía y falla si
+  alguno baja del mínimo.
 
 ## 1. Principios
 
@@ -17,26 +25,27 @@ leen la web, los SVG y Manim, así que los tres comparten los mismos colores sin
 
 ## 2. Base de la interfaz
 
-| Token | Claro (por defecto) | Oscuro | Uso |
+| Token (`palette.json` → variable CSS) | Claro (por defecto) | Oscuro | Uso |
 |---|---|---|---|
-| `bg` | `#FAF8F3` | `#0F131A` | Fondo de página ("papel" o "pizarra") |
-| `surface` | `#FFFFFF` | `#171C25` | Tarjetas, visualizador, paneles |
-| `surface-sunken` | `#F2EFE7` | `#0B0E13` | Bloques de código y zonas hundidas |
-| `text` | `#1E2330` | `#E6E8EE` | Texto principal ("tinta") |
-| `text-muted` | `#5B6272` | `#9AA3B2` | Texto secundario y leyendas |
-| `border` | `#E4E0D6` | `#2A3140` | Bordes de 1 px decorativos |
-| `border-strong` | `#C9C4B8` | `#3A4252` | Aristas, ejes y separadores con significado |
-| `primary` | `#4338CA` | `#8B93F8` | Enlaces, botón principal, foco |
-| `on-primary` | `#FFFFFF` | `#0F131A` | Texto sobre `primary` |
-| `focus-ring` | `#4338CA` | `#A5ABFA` | Anillo de foco (2 px, separado 2 px) |
+| `paper` → `--paper` | `#FAF8F3` | `#0F131A` | Fondo de página ("papel" o "pizarra") |
+| `surface` → `--surface` | `#FFFFFF` | `#171C25` | Tarjetas, visualizador, paneles |
+| `sunken` → `--sunken` | `#F2EFE7` | `#0B0E13` | Bloques de código y zonas hundidas |
+| `ink` → `--ink` | `#1E2330` | `#E6E8EE` | Texto principal ("tinta") |
+| `inkMuted` → `--ink-muted` | `#5B6272` | `#9AA3B2` | Texto secundario y leyendas |
+| `line` → `--line` | `#E4E0D6` | `#2A3140` | Bordes de 1 px decorativos |
+| `lineStrong` → `--line-strong` | `#C9C4B8` | `#3A4252` | Aristas, ejes y separadores con significado |
+| `outline` → `--outline` | `#5B6272` | `#9AA3B2` | Contorno de toda figura con estado (ver la regla de borde) |
+| `primary` → `--primary` | `#4338CA` | `#8B93F8` | Enlaces, botón principal |
+| `onPrimary` → `--on-primary` | `#FFFFFF` | `#0F131A` | Texto sobre `primary` |
+| `focus` → `--focus` | `#4338CA` | `#A5ABFA` | Anillo de foco (2 px, separado 2 px) |
 
 Contrastes medidos (WCAG):
 
 | Combinación | Claro | Oscuro |
 |---|---|---|
-| `text` sobre `bg` | 14,8:1 | 15,2:1 |
-| `text-muted` sobre `bg` | 5,8:1 | 7,3:1 |
-| `primary` sobre `bg` | 7,4:1 | 6,8:1 |
+| `ink` sobre `paper` | 14,8:1 | 15,2:1 |
+| `inkMuted` sobre `paper` | 5,8:1 | 7,3:1 |
+| `primary` sobre `paper` | 7,4:1 | 6,8:1 |
 | texto sobre botón primario | 7,9:1 | 6,8:1 |
 
 Todos superan AA (4,5:1).
@@ -46,39 +55,40 @@ Todos superan AA (4,5:1).
 Los estados se basan en la paleta Okabe-Ito, pensada para ser distinguible con los tipos comunes
 de daltonismo. En modo oscuro se usan variantes más claras.
 
-| Estado | Significado | Claro | Oscuro | Texto encima | Señal redundante |
+En el código cada estado tiene un identificador en inglés (variables `--state-<id>` y
+`--state-<id>-on` para el texto encima); en la interfaz se muestra su nombre en español.
+
+| Estado (id) | Significado | Claro | Oscuro | Texto encima | Señal redundante |
 |---|---|---|---|---|---|
-| `actual` | Lo que se procesa en este paso | `#E69F00` | `#F2B233` | tinta | Borde grueso de tinta (3 px) |
-| `comparando` | Elementos que se comparan ahora | `#56B4E9` | `#6CC3F0` | tinta | Línea o arco de comparación entre ambos, con "=?" |
-| `frontera` | Pendiente: en cola, abierto, candidato | `#0072B2` | `#3D9BE0` | blanco / tinta | Relleno sólido + "○" en la leyenda |
-| `visitado` | Ya tratado o cerrado | `#CC79A7` | `#E08FBE` | tinta | Patrón rayado diagonal |
-| `aceptado` | Parte de la solución u óptimo | `#009E73` | `#2BBF95` | tinta | Trazo doble o ✓ |
-| `conflicto` | Fallo, no coincide, violación | `#D55E00` | `#F07A3A` | blanco / tinta | ✕ |
-| `descartado` | Podado o eliminado | `#9CA3AF` | `#6B7280` | tinta apagada | Trazo discontinuo + opacidad 50 % |
-| `pista` | Resaltado de texto o de una zona | `#F0E442` | `#F0E442` | tinta | Solo como fondo de marcador detrás de texto |
+| Actual (`current`) | Lo que se procesa en este paso | `#E69F00` | `#F2B233` | tinta | Borde grueso de tinta (3 px) |
+| Comparando (`comparing`) | Elementos que se comparan ahora | `#56B4E9` | `#6CC3F0` | tinta | Línea o arco de comparación entre ambos, con "=?" |
+| Frontera (`frontier`) | Pendiente: en cola, abierto, candidato | `#0072B2` | `#3D9BE0` | blanco / tinta | Relleno sólido + "○" en la leyenda |
+| Visitado (`visited`) | Ya tratado o cerrado | `#CC79A7` | `#E08FBE` | tinta | Patrón rayado diagonal |
+| Aceptado (`accepted`) | Parte de la solución u óptimo | `#009E73` | `#2BBF95` | tinta | Trazo doble o ✓ |
+| Conflicto (`conflict`) | Fallo, no coincide, violación | `#D55E00` | `#F07A3A` | blanco / tinta | ✕ |
+| Descartado (`discarded`) | Podado o eliminado | `#9CA3AF` | `#6B7280` | tinta apagada | Trazo discontinuo + opacidad 50 % |
+| Pista (`hint`) | Resaltado de texto o de una zona | `#F0E442` | `#F0E442` | tinta | Solo como fondo de marcador detrás de texto |
 
 Contrastes del texto sobre cada estado, en claro / oscuro (valor con tinta → con la alternativa):
 
 | Estado | Claro | Oscuro |
 |---|---|---|
-| `actual` | 7,0 | 8,4 |
-| `comparando` | 6,8 | 8,0 |
-| `frontera` | blanco 5,2 | tinta 5,2 |
-| `visitado` | 5,1 | 6,6 |
-| `aceptado` | 4,6 | 6,7 |
-| `conflicto` | blanco 3,9 (*) | tinta 5,6 |
-| `pista` | 11,9 | 11,9 |
+| Actual | 7,0 | 8,4 |
+| Comparando | 6,8 | 8,0 |
+| Frontera | blanco 5,2 | tinta 5,2 |
+| Visitado | 5,1 | 6,6 |
+| Aceptado | 4,6 | 6,7 |
+| Conflicto | blanco 3,9 (*) | tinta 5,6 |
+| Pista | 11,9 | 11,9 |
 
-(*) `conflicto` en claro solo cumple como texto grande, por eso todas las etiquetas dentro de nodos
+(*) Conflicto en claro solo cumple como texto grande, por eso todas las etiquetas dentro de nodos
 y celdas van en negrita y como mínimo a 14 px.
 
-**Regla de borde:** en modo claro, los rellenos de `actual`, `comparando`, `descartado` y `pista`
+**Regla de borde:** en modo claro, los rellenos de Actual, Comparando, Descartado y Pista
 tienen poco contraste con el papel (entre 1,3 y 2,4:1). Por eso toda figura con estado (nodo,
-celda, punto) lleva un contorno de 1,5 px en `border-strong` o en tinta, que es lo que cumple el
-3:1 para objetos gráficos.
-
-La fase A añade una prueba automática que recalcula estos contrastes desde `palette.json` y falla
-si alguno baja del mínimo.
+celda, punto) lleva un contorno de 1,5 px en `outline`, que sí cumple el 3:1 para objetos gráficos
+(5,8:1 sobre el papel). En modo oscuro todos los rellenos de estado superan el 3:1 por sí solos,
+salvo Descartado, que se atenúa a propósito.
 
 ### Uso por tipo de visualización
 
