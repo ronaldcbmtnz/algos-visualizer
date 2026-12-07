@@ -1,0 +1,221 @@
+# Tareas — 001 Plataforma y primeros 6 algoritmos
+
+Leyenda: `[P]` se puede hacer en paralelo con las tareas de su fase · `(dep: Tnn)` depende de otra
+tarea · **🧑 usuario** es una acción que solo puede hacer el usuario. Cada fase termina en un punto
+de corte con su descripción de commit.
+
+## Fase A — Cimientos → commit 2
+
+- [ ] **🧑 usuario** — Renombrar el repo a `algos-visualizer` en GitHub (Settings → General →
+  Repository name).
+  - Después: `git remote set-url origin https://github.com/ronaldcbmtnz/algos-visualizer.git`.
+  - Activar Pages con la fuente "GitHub Actions" (Settings → Pages).
+  - Necesario antes de T08.
+- [ ] T01 — Inicializar Astro + React + MDX + TypeScript estricto en la raíz, con `alg0.dev/`
+  excluido de tsconfig, linter, formateador y pruebas · cubre: — · hecho cuando: `npm run dev`
+  sirve una página y `npm run check` pasa.
+- [ ] T02 — Prettier y ESLint, con una regla `no-restricted-imports` que impide que `core/` y
+  `components/player/` importen de `algorithms/` · cubre: REQ-9.1 · hecho cuando: `npm run lint`
+  pasa y un import prohibido de prueba falla · (dep: T01) [P]
+- [ ] T03 — Vitest con una prueba de humo · cubre: — · hecho cuando: `npm run test` en verde ·
+  (dep: T01) [P]
+- [ ] T04 — `palette.json` → variables CSS → `@theme` de Tailwind, más una prueba de contraste
+  WCAG sobre la paleta · cubre: REQ-8.3 · hecho cuando: la prueba de contraste está en verde con
+  los valores de `docs/guia-visual.md` · (dep: T03)
+- [ ] T05 — `BaseLayout`:
+  - `lang="es"` y fuentes autoalojadas;
+  - tema claro por defecto, con conmutador persistente y sin parpadeo;
+  - foco visible y enlace "Saltar al contenido";
+  - título `X · algosMATCOM`.
+
+  Cubre: REQ-8.1, REQ-8.5, RNF-3, RNF-6, RNF-7 · hecho cuando: el tema se recuerda al recargar
+  sin parpadeo y la pestaña Red no muestra ninguna petición a terceros · (dep: T04)
+- [ ] T06 — KaTeX en build (`remark-math` + `rehype-katex`, CSS autoalojado) · cubre: REQ-4.6 ·
+  hecho cuando: una fórmula de prueba se ve con JavaScript desactivado · (dep: T01) [P]
+- [ ] T07 — `base: '/algos-visualizer'` y la función `withBase()` · cubre: RNF-5 · hecho cuando:
+  todos los enlaces funcionan en `npm run preview` · (dep: T05)
+- [ ] T08 — Workflow de Pages: `npm ci` → pruebas → doctests de Python → `check` → `build` →
+  despliegue · cubre: REQ-9.4, REQ-9.5, RNF-5 · hecho cuando: la página "en construcción"
+  responde en la URL pública y una prueba rota impide el despliegue · (dep: T03, T07, 🧑)
+- [ ] T09 — Completar la sección "Comandos" de `CLAUDE.md` · cubre: — · (dep: T08)
+
+## Fase B — Motor del reproductor → commit 3
+
+- [ ] T10 — `core/steps.ts`: `Step`, `StepRecorder` (clonado profundo, tope de 3000 pasos) y
+  `StepLimitError`, con pruebas · cubre: REQ-2.9, RNF-2 · hecho cuando: las pruebas de
+  inmutabilidad y del tope pasan.
+- [ ] T11 — `usePlayback`, con pruebas:
+  - siguiente y anterior con límites;
+  - reproducir con 4 velocidades y pausa al llegar al final;
+  - saltar a una fase;
+  - limpiar el temporizador al desmontar.
+
+  Cubre: REQ-2.2, REQ-2.4, REQ-2.7 · hecho cuando: las pruebas pasan · (dep: T10)
+- [ ] T12 — `useKeyboard` (← → Espacio Inicio Fin; ignorado en campos de texto), con pruebas ·
+  cubre: REQ-2.6 · (dep: T11)
+- [ ] T13 — `Controls` y `Timeline`, con marcas de fase y "Paso k de N" · cubre: REQ-2.2, REQ-2.3,
+  REQ-2.4, REQ-2.7, REQ-8.5 · (dep: T11)
+- [ ] T14 — `Narration` (`aria-live`), `PseudocodePanel` (resalta la línea por id),
+  `VariablesPanel` y `Counters` · cubre: REQ-2.5, REQ-2.10 · (dep: T10) [P]
+- [ ] T15 — `CodeTabs`: pestañas "Pseudocódigo" y "Python" (Python llega como slot ya resaltado
+  en build) · cubre: REQ-2.8 · (dep: T14)
+- [ ] T16 — `InputPanel` genérico sobre `InputSpec`:
+  - confirmar la entrada, con los errores junto al campo;
+  - botones Aleatorio, Peor caso y Restaurar;
+  - al cambiar la entrada, la reproducción se detiene.
+
+  Cubre: REQ-3.1 a REQ-3.5 · (dep: T11) [P]
+- [ ] T17 — `AlgorithmPlayer`: compone los paneles y maneja los errores (tope de pasos,
+  excepción). Diseño en dos columnas o apilado · cubre: REQ-2.1, REQ-2.5, REQ-8.2 · (dep:
+  T13–T16)
+- [ ] T18 — Primitivas SVG:
+  - `StateMark` (color + señal), `Legend` y el patrón rayado;
+  - `ArrayRow`, `TableView`, `TreeView`, `GraphView`, `GridView`, `Points2D`;
+  - transiciones, respetando el movimiento reducido.
+
+  Cubre: REQ-8.3, REQ-8.4 · (dep: T04) [P]
+- [ ] T19 — Demo de juguete en borrador, no publicada ("máximo de un arreglo"), con pruebas, en
+  `/dev/reproductor/` · cubre: — · hecho cuando: el recorrido completo funciona con ratón y con
+  teclado · (dep: T17, T18)
+
+## Fase C — Contenido y taxonomía → commit 4
+
+- [ ] T20 — `lib/taxonomy.ts`: áreas, paradigmas y técnicas, cada una con slug, nombre y
+  descripción · cubre: REQ-1.3 [P]
+- [ ] T21 — `content.config.ts`: la colección "algoritmos" con el esquema Zod de la ficha
+  (`plan.md`), excluyendo los borradores · cubre: REQ-9.1, REQ-9.2, REQ-9.3 · hecho cuando: una
+  ficha incompleta hace fallar el build con un mensaje claro · (dep: T20)
+- [ ] T22 — Componentes de contenido: `Proof` (plegada, funciona sin JS), `Complexity`,
+  `LowerBound`, `Callout` y `References` · cubre: REQ-4.2 a REQ-4.5 [P]
+- [ ] T23 — Plantilla `algoritmos/[slug].astro`: ficha resumen, índice de secciones y prosa ·
+  cubre: REQ-4.1, REQ-4.7, REQ-1.4 · (dep: T21, T22)
+- [ ] T24 — `Quiz`: pide una respuesta antes de corregir y muestra la explicación · cubre:
+  REQ-7.1, REQ-7.2 [P]
+- [ ] T25 — `ComplexityPlot` (experimento) y `Compare` (lado a lado) · cubre: REQ-6.1, REQ-6.2 ·
+  (dep: T17) [P]
+- [ ] T26 — Portada: catálogo de tarjetas con filtros combinables y estado vacío con "Quitar
+  filtros" · cubre: REQ-1.1, REQ-1.2, REQ-1.5 · (dep: T21)
+- [ ] T27 — Páginas de área, paradigma y técnica (solo las que tienen al menos un algoritmo), más
+  la navegación de cabecera · cubre: REQ-1.3, REQ-1.4 · (dep: T21)
+- [ ] T28 — Página "Acerca de": propósito, autoría, referencias y créditos de terceros · cubre:
+  RNF-8 [P]
+- [ ] T29 — `docs/como-agregar-algoritmo.md` y una carpeta plantilla `src/algorithms/_plantilla/`
+  en borrador · cubre: REQ-9.1 · (dep: T23)
+
+## Fase D — Pipeline Manim → commit 5
+
+- [ ] T30 — Crear `manim/` con su venv, `requirements.txt` con la versión fijada y comprobación
+  de la instalación · cubre: REQ-5.1 · hecho cuando: `manim checkhealth` pasa.
+- [ ] T31 — `estilo.py`: paleta desde `palette.json`, fuentes y cortinilla "algosMATCOM" · cubre:
+  REQ-5.1, RNF-7 · (dep: T30, T04)
+- [ ] T32 — **🧑 usuario** elige y descarga una o varias pistas CC0 (yo propongo fuentes);
+  quedan registradas en `manim/musica/CREDITOS.md` · cubre: REQ-5.6, RNF-8 [P]
+- [ ] T33 — `render.ps1`:
+  - render a 720p30;
+  - mezcla de la música a unos −24 LUFS, con fundidos;
+  - codificación H.264 + AAC;
+  - falla si el resultado supera 4 MB;
+  - genera la portada `.webp`.
+
+  Cubre: REQ-5.5, REQ-5.6 · (dep: T31, T32)
+- [ ] T34 — `ManimVideo.astro`: `preload="none"`, portada, resumen, respaldo si falla la carga y
+  tarjeta en modo oscuro · cubre: REQ-5.2, REQ-5.3, REQ-5.4 · (dep: T22)
+- [ ] T35 — Escena de prueba y `docs/guia-manim.md` · cubre: — · hecho cuando: el video de
+  prueba se ve en una página borrador · (dep: T33, T34)
+
+## Fase E — Corte vertical: KMP → commit 6
+
+- [ ] T36 — `algorithm.ts`: tabla π, KMP y búsqueda ingenua; `generateSteps` con fases y
+  contadores. Pruebas: oráculo, invariantes y tope de pasos · cubre: REQ-2.9 · hecho cuando: las
+  pruebas pasan.
+- [ ] T37 — `input.ts`, `pseudocode.ts` e `implementation.py` con doctests · cubre: REQ-2.8,
+  REQ-3.1 a REQ-3.4 · (dep: T36)
+- [ ] T38 — `Visualizer` y `Demo` (texto y patrón alineados, arco de comparación, tabla π), más
+  la demo de comparación con la búsqueda ingenua · cubre: REQ-2.1, REQ-6.1 · (dep: T37)
+- [ ] T39 — `index.mdx`: las 15 secciones, con referencias, quiz y experimento · cubre: REQ-4.1 a
+  REQ-4.7, REQ-6.2, REQ-7.1 · (dep: T38)
+- [ ] T40 — Escena Manim, video y resumen · cubre: REQ-5.1 a REQ-5.6 · (dep: T35) [P]
+- [ ] T41 — **🧑 usuario** revisa la página de KMP; con sus comentarios ajusto las guías y la
+  plantilla · cubre: — · hecho cuando: el usuario aprueba la plantilla.
+
+## Fase F — Resto de la v1 → commits 7 a 11
+
+Cada tarea entrega lo mismo que T36–T40 para su algoritmo y cubre los mismos requisitos.
+
+- [ ] T42 — Envolvente convexa: Andrew/Graham + Jarvis, con entrada de puntos por clic ·
+  (dep: T41)
+- [ ] T43 — Huffman · (dep: T41)
+- [ ] T44 — A*, comparando heurísticas · (dep: T41)
+- [ ] T45 — Minimax con poda α-β, con interruptor del orden de los hijos · (dep: T41)
+- [ ] T46 — Miller-Rabin, con mapa de testigos · (dep: T41)
+
+## Fase G — Cierre → commit 12
+
+- [ ] T47 — Auditoría de accesibilidad: Lighthouse ≥ 95, teclado, lector de pantalla y 360 px ·
+  cubre: REQ-8.2, REQ-8.3, REQ-8.5, REQ-8.6
+- [ ] T48 — Auditoría de rendimiento: LCP, JavaScript por página y generación con la entrada
+  máxima · cubre: RNF-1, RNF-2, RNF-4
+- [ ] T49 — `validacion.md`, recorriendo cada requisito · cubre: — · (dep: T47, T48)
+- [ ] T50 — README: qué es, cómo ejecutarlo, cómo añadir algoritmos y créditos (alg0.dev) ·
+  cubre: RNF-8 [P]
+
+## Cobertura
+
+| Requisito | Tareas |
+|---|---|
+| REQ-1.1 | T26 |
+| REQ-1.2 | T26 |
+| REQ-1.3 | T20, T27 |
+| REQ-1.4 | T23, T27 |
+| REQ-1.5 | T26 |
+| REQ-2.1 | T17, T38 |
+| REQ-2.2 | T11, T13 |
+| REQ-2.3 | T13 |
+| REQ-2.4 | T11, T13 |
+| REQ-2.5 | T14, T17 |
+| REQ-2.6 | T12 |
+| REQ-2.7 | T11, T13 |
+| REQ-2.8 | T15, T37 |
+| REQ-2.9 | T10, T36 |
+| REQ-2.10 | T14 |
+| REQ-3.1 | T16, T37 |
+| REQ-3.2 | T16, T37 |
+| REQ-3.3 | T16, T37 |
+| REQ-3.4 | T16, T37 |
+| REQ-3.5 | T16 |
+| REQ-4.1 | T23, T39 |
+| REQ-4.2 | T22, T39 |
+| REQ-4.3 | T22, T39 |
+| REQ-4.4 | T22, T39 |
+| REQ-4.5 | T22, T39 |
+| REQ-4.6 | T06 |
+| REQ-4.7 | T23 |
+| REQ-5.1 | T30, T31, T40 |
+| REQ-5.2 | T34 |
+| REQ-5.3 | T34, T40 |
+| REQ-5.4 | T34 |
+| REQ-5.5 | T33 |
+| REQ-5.6 | T32, T33, T40 |
+| REQ-6.1 | T25, T38 |
+| REQ-6.2 | T25, T39 |
+| REQ-7.1 | T24, T39 |
+| REQ-7.2 | T24 |
+| REQ-8.1 | T05 |
+| REQ-8.2 | T17, T47 |
+| REQ-8.3 | T04, T18, T47 |
+| REQ-8.4 | T18 |
+| REQ-8.5 | T05, T13, T47 |
+| REQ-8.6 | T47 |
+| REQ-9.1 | T02, T21, T29 |
+| REQ-9.2 | T21 |
+| REQ-9.3 | T21 |
+| REQ-9.4 | T08 |
+| REQ-9.5 | T08 |
+| RNF-1 | T48 |
+| RNF-2 | T10, T48 |
+| RNF-3 | T05 |
+| RNF-4 | T48 |
+| RNF-5 | T07, T08 |
+| RNF-6 | T05 |
+| RNF-7 | T05, T31 |
+| RNF-8 | T28, T32, T50 |
