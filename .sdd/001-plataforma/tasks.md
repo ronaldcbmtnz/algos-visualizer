@@ -49,9 +49,11 @@ de corte con su descripción de commit.
 
 ## Fase B — Motor del reproductor → commit 3
 
-- [ ] T10 — `core/steps.ts`: `Step`, `StepRecorder` (clonado profundo, tope de 3000 pasos) y
+- [x] T10 — `core/steps.ts`: `Step`, `StepRecorder` (clonado profundo, tope de 3000 pasos) y
   `StepLimitError`, con pruebas · cubre: REQ-2.9, RNF-2 · hecho cuando: las pruebas de
   inmutabilidad y del tope pasan.
+  - Clona con `structuredClone` y congela cada paso en profundidad (decidido con el usuario el
+    2026-12-07), así que mutar un paso grabado lanza `TypeError`.
 - [ ] T11 — `usePlayback`, con pruebas:
   - siguiente y anterior con límites;
   - reproducir con 4 velocidades y pausa al llegar al final;

@@ -139,11 +139,11 @@ export interface Step<S> {
   counters?: Record<string, number>;          // acumulados hasta este paso
   phase?: string;                             // nombre de la fase que empieza o sigue
 }
-export type GenerateSteps<I, S> = (input: I) => Step<S>[];
-export class StepRecorder<S> {               // clona el estado y lanza StepLimitError > maxSteps
-  constructor(opts?: { maxSteps?: number });  // por defecto 3000
-  push(step: Step<S>): void;
-  readonly steps: readonly Step<S>[];
+export type GenerateSteps<I, S> = (input: I) => readonly Step<S>[];
+export class StepRecorder<S> {               // guarda cada paso con structuredClone + congelado
+  constructor(opts?: { maxSteps?: number });  // profundo; lanza StepLimitError > maxSteps
+  push(step: Step<S>): void;                  // (por defecto 3000). El estado debe ser datos:
+  readonly steps: readonly Step<S>[];         // sin funciones ni instancias de clases
 }
 
 // pseudocode.ts de cada algoritmo
