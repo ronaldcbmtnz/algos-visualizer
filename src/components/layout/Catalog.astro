@@ -1,0 +1,95 @@
+---
+/**
+ * Catálogo de la portada (REQ-1.1, REQ-1.2, REQ-1.5): las tarjetas de los algoritmos publicados y
+ * filtros combinables por área, paradigma y técnica. Las tarjetas se generan en build; el script
+ * `catalog-filter.ts` solo oculta las que no cumplen (decidido con el usuario el 2026-12-09).
+ */
+import type { AlgorithmEntry } from '@/lib/algorithms';
+import { usedValues } from '@/lib/catalog';
+import {
+  AREA_SLUGS,
+  PARADIGM_SLUGS,
+  TECHNIQUE_SLUGS,
+  taxonomyName,
+  type TaxonomyKind,
+} from '@/lib/taxonomy';
+import AlgorithmCard from './AlgorithmCard.astro';
+import { countText } from './catalog-filter';
+
+interface Props {
+  /** Algoritmos publicados, en el orden del catálogo. */
+  entries: readonly AlgorithmEntry[];
+}
+
+const { entries } = Astro.props;
+const facets = entries.map((entry) => entry.data);
+// Solo se ofrecen los valores que usa algún algoritmo: ninguna opción lleva a una lista vacía.
+const groups: { name: string; label: string; kind: TaxonomyKind; values: string[] }[] = [
+  { name: 'areas', label: 'Área', kind: 'areas', values: usedValues(facets, 'area', AREA_SLUGS) },
+  {
+    name: 'paradigms',
+    label: 'Paradigma',
+    kind: 'paradigmas',
+    values: usedValues(facets, 'paradigms', PARADIGM_SLUGS),
+  },
+  {
+    name: 'techniques',
+    label: 'Técnica de análisis',
+    kind: 'tecnicas',
+    values: usedValues(facets, 'techniques', TECHNIQUE_SLUGS),
+  },
+];
+const CHIP =
+  'cursor-pointer rounded-full border border-line px-2.5 py-0.5 text-sm text-ink hover:border-line-strong has-checked:border-ink has-checked:bg-ink has-checked:font-bold has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus';
+---
+
+<section aria-labelledby="catalogo" data-catalog class="mt-10">
+  <h2 id="catalogo" class="text-2xl font-bold tracking-tight">
+    Catálogo
+  </h2>
+  {entries.length === 0 ? (
+    <p class="mt-2 text-ink-muted">
+      Todavía no hay algoritmos publicados: los primeros seis están en preparación.
+    </p>
+  ) : (
+    <>
+      <form data-catalog-filters hidden aria-label="Filtros del catálogo" class="mt-4 space-y-3">
+        {groups.map((group) => (
+          <fieldset class="flex flex-wrap items-center gap-1.5">
+            <legend class="mb-1 text-sm font-bold text-ink-muted">{group.label}</legend>
+            {group.values.map((value) => (
+              <label class={CHIP}>
+                <input type="checkbox" name={group.name} value={value} class="sr-only" />
+                {taxonomyName(group.kind, value)}
+              </label>
+            ))}
+          </fieldset>
+        ))}
+      </form>
+      <p data-catalog-count aria-live="polite" class="mt-4 text-sm text-ink-muted">
+        {countText(entries.length, entries.length)}
+      </p>
+      <div class="mt-2 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {entries.map((entry) => (
+          <AlgorithmCard entry={entry} />
+        ))}
+      </div>
+      <div data-catalog-empty hidden class="mt-4 rounded-lg border border-line bg-surface p-4">
+        <p>Ningún algoritmo cumple todos los filtros a la vez.</p>
+        <button
+          type="button"
+          data-catalog-clear
+          class="mt-2 rounded-lg border border-primary bg-primary px-4 py-1.5 text-sm font-bold text-on-primary hover:opacity-90"
+        >
+          Quitar filtros
+        </button>
+      </div>
+    </>
+  )}
+</section>
+
+<script>
+  import { setupCatalogs } from './catalog-filter';
+
+  setupCatalogs();
+</script>

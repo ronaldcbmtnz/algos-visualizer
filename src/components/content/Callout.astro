@@ -1,0 +1,37 @@
+---
+/**
+ * Recuadro destacado dentro de la prosa. La interfaz es neutra (guía visual §1: el color es para
+ * el algoritmo), así que cada tipo se distingue por su símbolo y su etiqueta, no por el color.
+ */
+interface Props {
+  /** `note`: aclaración; `warning`: algo que confunde o difiere de la referencia; `idea`: idea clave. */
+  kind?: 'note' | 'warning' | 'idea';
+  /** Título propio; por defecto, el del tipo. */
+  title?: string;
+}
+
+const KINDS = {
+  note: { symbol: 'ℹ', label: 'Nota' },
+  warning: { symbol: '⚠', label: 'Atención' },
+  idea: { symbol: '★', label: 'Idea clave' },
+} as const;
+
+const { kind = 'note', title } = Astro.props;
+const { symbol, label } = KINDS[kind];
+---
+
+<aside
+  aria-label={title ?? label}
+  class:list={[
+    'my-6 rounded-r-lg border-l-4 bg-sunken px-4 py-3 text-ink',
+    kind === 'warning' ? 'border-ink' : 'border-line-strong',
+  ]}
+>
+  <p class="flex items-center gap-2 font-bold">
+    <span aria-hidden="true">{symbol}</span>
+    {title ?? label}
+  </p>
+  <div class="prosa mt-1 [&>*:first-child]:mt-0">
+    <slot />
+  </div>
+</aside>

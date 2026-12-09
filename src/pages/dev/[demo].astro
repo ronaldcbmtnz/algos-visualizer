@@ -1,12 +1,12 @@
 ---
 /**
- * Página de desarrollo con la demo de juguete del reproductor (T19). Solo existe con
- * `npm run dev`: en el build, getStaticPaths no devuelve ninguna ruta y la página no se publica.
+ * Página de desarrollo con la plantilla de algoritmo (T19, T29): el contenido de
+ * `src/algorithms/_plantilla/index.mdx`, con la demo del máximo, para probar el reproductor y los
+ * componentes de contenido. Solo existe con `npm run dev`: en el build, getStaticPaths no devuelve
+ * ninguna ruta y la página no se publica.
  */
-import { Code } from 'astro:components';
+import Plantilla from '@/algorithms/_plantilla/index.mdx';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Demo from '@/dev/maximo/Demo';
-import python from '@/dev/maximo/implementation.py?raw';
 
 export function getStaticPaths() {
   return import.meta.env.DEV ? [{ params: { demo: 'reproductor' } }] : [];
@@ -15,22 +15,19 @@ export function getStaticPaths() {
 
 <BaseLayout title="Demo del reproductor">
   <div class="mx-auto max-w-[1100px] px-4 py-8 sm:px-6">
-    <p class="text-sm font-bold tracking-wide text-ink-muted">Solo en desarrollo · no se publica</p>
-    <h1 class="mt-1 text-3xl font-bold tracking-tight">Demo del reproductor</h1>
-    <p class="mt-2 max-w-[70ch] text-ink-muted">
-      Un algoritmo de juguete, el máximo de un arreglo, para probar el reproductor de punta a punta
-      con ratón y con teclado antes del primer algoritmo real.
-    </p>
-    <div class="mt-6">
-      <Demo client:visible>
-        <Code
-          slot="python"
-          code={python}
-          lang="python"
-          themes={{ light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' }}
-          defaultColor={false}
-        />
-      </Demo>
+    <div class="mx-auto max-w-[70ch]">
+      <p class="text-sm font-bold tracking-wide text-ink-muted">
+        Solo en desarrollo · no se publica
+      </p>
+      <h1 class="mt-1 text-3xl font-bold tracking-tight">Plantilla de algoritmo</h1>
+      <p class="mt-2 text-ink-muted">
+        El contenido de <code>src/algorithms/_plantilla/</code>: un algoritmo de juguete, el máximo
+        de un arreglo, con todas las piezas de una página real. Sirve para probar el reproductor y
+        de modelo para copiar.
+      </p>
     </div>
+    <article class="prosa prosa-algoritmo mt-10 max-w-none">
+      <Plantilla />
+    </article>
   </div>
 </BaseLayout>

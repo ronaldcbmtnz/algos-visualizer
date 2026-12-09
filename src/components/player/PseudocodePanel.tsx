@@ -16,14 +16,14 @@ export interface PseudocodePanelProps {
  */
 export default function PseudocodePanel({ lines, activeLine }: PseudocodePanelProps) {
   return (
-    <ol className="overflow-x-auto rounded-lg border border-line bg-sunken py-2 font-mono text-[15px] leading-normal text-ink">
+    <ol className="list-none overflow-x-auto rounded-lg border border-line bg-sunken p-0 py-2 font-mono text-[15px] leading-normal text-ink">
       {lines.map((line) => {
         const active = line.id === activeLine;
         return (
           <li
             key={line.id}
             aria-current={active ? 'step' : undefined}
-            className={`flex pr-3 whitespace-pre ${active ? 'bg-state-hint' : ''}`}
+            className={`mt-0 flex pr-3 whitespace-pre ${active ? 'bg-state-hint' : ''}`}
             style={active ? { color: 'var(--state-hint-on)' } : undefined}
           >
             <span aria-hidden="true" className="w-6 shrink-0 text-center">

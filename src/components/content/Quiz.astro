@@ -1,0 +1,15 @@
+---
+/**
+ * Autoevaluación de la página: agrupa las `<Question>`. Comprueba en build que haya entre 3 y 5
+ * (REQ-7.1), así una página con menos o con más no se publica.
+ */
+const html = await Astro.slots.render('default');
+const count = (html.match(/data-quiz-question/g) ?? []).length;
+if (count < 3 || count > 5) {
+  throw new Error(`La autoevaluación tiene ${count} preguntas; REQ-7.1 pide entre 3 y 5.`);
+}
+---
+
+<section aria-label="Autoevaluación" class="my-6 space-y-4">
+  <Fragment set:html={html} />
+</section>

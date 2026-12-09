@@ -53,8 +53,8 @@ src/
 │   ├── input.ts                # validación, límites, aleatorio y peor caso de la entrada
 │   ├── Visualizer.tsx          # (props: {step}) → SVG del estado
 │   └── Demo.tsx                # isla: AlgorithmPlayer + Visualizer + InputPanel
-├── dev/maximo/                 # demo de juguete del reproductor (T19), con la estructura de un
-│                               #   algoritmo; solo la usa la página de desarrollo
+├── algorithms/_plantilla/      # plantilla (T29): el máximo de un arreglo con todas las piezas;
+│                               #   fuera del catálogo por el _; la muestra /dev/reproductor/
 ├── core/                       # motor; no conoce ningún algoritmo (principio 4)
 │   ├── steps.ts                # Step<S>, StepRecorder<S>, StepLimitError
 │   ├── input.ts                # InputSpec<I>, InputField, ParseResult: contrato de la entrada
@@ -67,10 +67,18 @@ src/
 │   ├── svg/                    # Figure (lienzo y patrones), StateMark, Edge, CompareLink, Legend,
 │   │                           #   ArrayRow, TableView, TreeView, GraphView, GridView, Points2D,
 │   │                           #   geometry.ts (posiciones, funciones puras)
-│   ├── content/                # Proof, Complexity, LowerBound, Callout, Quiz, ComplexityPlot,
-│   │                           #   Compare, ManimVideo, References
-│   └── layout/                 # Header, Footer, ThemeToggle, Breadcrumbs, AlgorithmCard, Filters
-├── content.config.ts           # colección "algoritmos" (glob '*/index.mdx') + esquema Zod
+│   ├── content/                # Proof, Complexity, LowerBound, Callout, Cite + References
+│   │                           #   (autor-año), Quiz + Question (+ quiz.ts), ComplexityPlot
+│   │                           #   (+ experiment.ts), Compare, ManimVideo. ComplexityPlot y
+│   │                           #   Compare reciben funciones: cada algoritmo los envuelve en su
+│   │                           #   isla (Experiment.tsx, Comparison.tsx), como hace Demo.tsx
+│   └── layout/                 # Header (navegación), Footer, ThemeToggle, Breadcrumbs, Tag,
+│                               #   AlgorithmCard, Catalog (+ catalog-filter.ts: los filtros)
+├── content.config.ts           # colección "algoritmos" (glob '[!_]*/index.mdx': las carpetas
+│                               #   con _ delante, como la plantilla, no entran)
+├── lib/algorithm-schema.ts     # esquema Zod de la ficha, con errores en español (REQ-9.2)
+├── lib/algorithms.ts           # getPublishedAlgorithms(): sin borradores en el build (REQ-9.3)
+├── lib/catalog.ts              # qué se ve (borradores solo en dev) y en qué orden
 ├── lib/taxonomy.ts             # áreas, paradigmas, técnicas: slug, nombre, descripción
 ├── lib/url.ts                  # withBase(path)
 ├── lib/random.ts               # números aleatorios con semilla (ejemplos y pruebas)
@@ -79,11 +87,10 @@ src/
 ├── layouts/BaseLayout.astro    # <html lang="es">, tokens desde palette.json, script de tema
 └── pages/
     ├── index.astro             # catálogo + filtros (REQ-1.1, 1.2, 1.5)
-    ├── algoritmos/[slug].astro # plantilla de página (REQ-4.1, 4.7)
-    ├── areas/[area].astro      # REQ-1.3
-    ├── paradigmas/[p].astro
-    ├── tecnicas/[t].astro
-    ├── acerca.astro            # créditos (RNF-8)
+    ├── algoritmos/[slug].astro # plantilla de página (REQ-4.1, 4.7); comprueba las secciones
+    ├── [kind]/index.astro      # /areas/, /paradigmas/, /tecnicas/ (REQ-1.3); una sola ruta
+    ├── [kind]/[slug].astro     #   para las tres categorías, en vez de un archivo por categoría
+    ├── acerca.astro            # créditos (RNF-8); los datos, en lib/credits.ts
     └── dev/[demo].astro        # demos de desarrollo: solo con `npm run dev`, no se publican
 manim/
 ├── requirements.txt            # manim==<versión fijada>
@@ -120,7 +127,8 @@ lowerBound:
   bound: "\\Omega(n + m)"              # obligatorio
   model: "cualquier algoritmo que lea la entrada"  # obligatorio
   optimal: true                        # obligatorio
-video:                                 # obligatorio en v1
+video:                                 # obligatorio para publicar; opcional si draft: true
+                                       #   (30 a 90 s, REQ-5.1)
   src: kmp.mp4
   poster: kmp.webp
   seconds: 75
@@ -132,7 +140,9 @@ draft: false                           # opcional (REQ-9.3)
 
 El `slug` es el nombre de la carpeta. El esquema Zod valida los tipos y que los valores de área,
 paradigma y técnica existan en `taxonomy.ts`. Si algo falla, la construcción se detiene con el
-nombre del algoritmo y el campo que falta (REQ-9.2).
+nombre del algoritmo y el campo que falta (REQ-9.2). También rechaza los datos desconocidos, que
+casi siempre son erratas (`sumary`). Los borradores no se publican, pero se ven con
+`npm run dev` para poder revisarlos mientras se escriben.
 
 ## Contratos de interfaz
 
@@ -219,6 +229,10 @@ comentarios; `global.css` muestra los colores del tema activo.
     `@testing-library/dom`) sobre jsdom, que solo activan los archivos de prueba que lo
     necesitan (`// @vitest-environment jsdom`). Son dependencias de desarrollo y no llegan al
     navegador (principio 9).
+  - Los componentes `.astro` se prueban con la API de contenedor de Astro
+    (`experimental_AstroContainer`); para eso `vitest.config.ts` envuelve su configuración con
+    `getViteConfig()`. Como eso hace más lenta la preparación de cada archivo, los límites de
+    tiempo son 15 s por prueba y 60 s por hook.
   - Contraste de `palette.json`: una prueba recalcula los ratios de `docs/guia-visual.md` y
     falla si bajan del mínimo.
 - **Por algoritmo (Vitest):** lo que exige la constitución:

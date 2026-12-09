@@ -1,0 +1,76 @@
+---
+/**
+ * Una pregunta de autoevaluación (REQ-7.1, REQ-7.2; guía de contenido §3, sección 14). El
+ * enunciado es el contenido del componente y la explicación va en el slot `explanation`; ambos
+ * admiten Markdown y fórmulas, que se renderizan en build. Las opciones son texto.
+ */
+interface Props {
+  /** Identificador único en la página; da nombre a las opciones y el ancla `pregunta-<id>`. */
+  id: string;
+  /** Opciones, en el orden en que se muestran. */
+  options: readonly string[];
+  /** Posición de la opción correcta, desde 0. */
+  answer: number;
+}
+
+const { id, options, answer } = Astro.props;
+
+// Un error de contenido rompe el build en vez de publicar una pregunta que no se puede acertar.
+if (options.length < 2) {
+  throw new Error(`La pregunta «${id}» necesita al menos dos opciones.`);
+}
+if (!Number.isInteger(answer) || answer < 0 || answer >= options.length) {
+  throw new Error(
+    `La pregunta «${id}» marca como correcta la opción ${answer}, pero sus opciones van de 0 a ${options.length - 1}.`,
+  );
+}
+
+const promptId = `pregunta-${id}-enunciado`;
+---
+
+<div
+  id={`pregunta-${id}`}
+  data-quiz-question
+  data-answer={answer}
+  class="scroll-mt-20 rounded-lg border border-line bg-surface p-4 text-ink"
+>
+  <fieldset aria-labelledby={promptId}>
+    <div id={promptId} class="prosa font-bold [&>*:first-child]:mt-0">
+      <slot />
+    </div>
+    <ul class="mt-3 list-none space-y-1 p-0">
+      {options.map((option, index) => (
+        <li data-quiz-option>
+          <label class="flex cursor-pointer items-baseline gap-2 rounded-md px-2 py-1 hover:bg-sunken">
+            <input type="radio" name={`respuesta-${id}`} value={index} class="accent-primary" />
+            <span>{option}</span>
+            <span data-quiz-mark class="font-bold" />
+          </label>
+        </li>
+      ))}
+    </ul>
+  </fieldset>
+  <div class="mt-3 flex flex-wrap items-center gap-3">
+    <button
+      type="button"
+      data-quiz-check
+      hidden
+      class="rounded-lg border border-primary bg-primary px-4 py-1.5 text-sm font-bold text-on-primary hover:opacity-90"
+    >
+      Comprobar
+    </button>
+    <p data-quiz-feedback aria-live="polite" class="font-bold"></p>
+  </div>
+  <details data-quiz-explanation class="mt-3 rounded-md bg-sunken px-3 py-2">
+    <summary class="cursor-pointer font-bold">Explicación</summary>
+    <div class="prosa mt-2">
+      <slot name="explanation" />
+    </div>
+  </details>
+</div>
+
+<script>
+  import { setupQuizzes } from './quiz';
+
+  setupQuizzes();
+</script>

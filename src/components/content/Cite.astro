@@ -1,0 +1,22 @@
+---
+/**
+ * Cita en el texto como autor y año, enlazada a su entrada en `<References>` (REQ-4.5):
+ * «(Cormen et al., 2022, cap. 32)».
+ */
+import { citationText, type Reference } from '@/lib/references';
+
+interface Props {
+  /** La obra citada, del módulo de referencias del algoritmo. */
+  source: Reference;
+  /** Lugar dentro de la obra: «cap. 32», «teorema 3.1», «p. 125». */
+  at?: string;
+}
+
+const { source, at } = Astro.props;
+const text = citationText(source, at);
+// La cita va en una sola línea: un salto dentro sería un espacio junto a los paréntesis, y el
+// comentario prettier-ignore impide que Prettier la parta.
+---
+
+<!-- prettier-ignore -->
+<span class="whitespace-nowrap">(<a href={`#ref-${source.id}`} class="text-primary underline underline-offset-2">{text}</a>)</span>

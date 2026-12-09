@@ -1,0 +1,62 @@
+---
+/**
+ * Tarjeta de un algoritmo en el catálogo (REQ-1.1): nombre, resumen, área, paradigmas y técnicas.
+ * Los atributos `data-*` son los que usa el filtro de la portada.
+ */
+import type { AlgorithmEntry } from '@/lib/algorithms';
+import { withBase } from '@/lib/url';
+import Tag from './Tag.astro';
+
+interface Props {
+  entry: AlgorithmEntry;
+  /** Nivel del título: 3 bajo la sección «Catálogo» de la portada, 2 en una página propia. */
+  headingLevel?: 2 | 3;
+}
+
+const { entry, headingLevel = 3 } = Astro.props;
+const { id, data } = entry;
+const Heading = headingLevel === 2 ? 'h2' : 'h3';
+---
+
+<article
+  data-catalog-item
+  data-area={data.area}
+  data-paradigms={data.paradigms.join(' ')}
+  data-techniques={data.techniques.join(' ')}
+  class="flex flex-col rounded-xl border border-line bg-surface p-4 text-ink"
+>
+  <Heading class="text-lg leading-snug font-bold">
+    <a
+      href={withBase(`/algoritmos/${id}/`)}
+      class="underline decoration-line-strong underline-offset-4 hover:decoration-ink"
+    >
+      {data.title}
+    </a>
+  </Heading>
+  {data.draft && <p class="mt-1 text-sm font-bold text-ink-muted">Borrador · no se publica</p>}
+  <p class="mt-2 text-base text-ink-muted">{data.summary}</p>
+  <dl class="mt-3 space-y-1.5 text-sm">
+    <div class="flex flex-wrap items-center gap-1.5">
+      <dt class="text-ink-muted">Área:</dt>
+      <dd>
+        <Tag kind="areas" slug={data.area} />
+      </dd>
+    </div>
+    <div class="flex flex-wrap items-center gap-1.5">
+      <dt class="text-ink-muted">Paradigmas:</dt>
+      {data.paradigms.map((slug) => (
+        <dd>
+          <Tag kind="paradigmas" slug={slug} />
+        </dd>
+      ))}
+    </div>
+    <div class="flex flex-wrap items-center gap-1.5">
+      <dt class="text-ink-muted">Técnicas:</dt>
+      {data.techniques.map((slug) => (
+        <dd>
+          <Tag kind="tecnicas" slug={slug} />
+        </dd>
+      ))}
+    </div>
+  </dl>
+</article>

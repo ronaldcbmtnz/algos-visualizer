@@ -1,6 +1,10 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import EnConstruccion from '@/components/home/EnConstruccion.mdx';
+import Catalog from '@/components/layout/Catalog.astro';
+import { getPublishedAlgorithms } from '@/lib/algorithms';
+
+const algorithms = await getPublishedAlgorithms();
 ---
 
 <BaseLayout>
@@ -17,6 +21,11 @@ import EnConstruccion from '@/components/home/EnConstruccion.mdx';
         inferiores, con ejemplos antes que fórmulas.
       </p>
     </section>
+  </div>
+  <div class="mx-auto max-w-[1100px] px-4 sm:px-6">
+    <Catalog entries={algorithms} />
+  </div>
+  <div class="mx-auto mt-10 max-w-[70ch] px-4 pb-12 sm:px-0">
     <article class="prosa">
       <EnConstruccion />
     </article>

@@ -1,0 +1,34 @@
+---
+/**
+ * Cota inferior del problema (REQ-4.4, REQ-4.7): la cota, el modelo de cómputo en el que vale y si
+ * el algoritmo la alcanza. El esbozo de la prueba y la referencia van en la prosa (REQ-4.5).
+ */
+import { renderTex } from '@/lib/tex';
+
+interface Props {
+  /** Cota en TeX, por ejemplo `\Omega(n + m)`. */
+  bound: string;
+  /** Modelo de cómputo en el que vale la cota. */
+  model: string;
+  /** Si el algoritmo es asintóticamente óptimo respecto a ella. */
+  optimal: boolean;
+}
+
+const { bound, model, optimal } = Astro.props;
+---
+
+<dl class="grid grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-1 text-ink">
+  <dt class="font-bold">Cota inferior</dt>
+  <dd>
+    <Fragment set:html={renderTex(bound)} />
+  </dd>
+  <dt class="font-bold">Modelo</dt>
+  <dd>{model}</dd>
+  <dt class="font-bold">¿Óptimo?</dt>
+  <dd>
+    <span aria-hidden="true" class="font-bold">
+      {optimal ? '✓' : '✕'}
+    </span>
+    {optimal ? 'Sí: el algoritmo alcanza esta cota.' : 'No: el algoritmo no alcanza esta cota.'}
+  </dd>
+</dl>
