@@ -53,21 +53,27 @@ src/
 │   ├── input.ts                # validación, límites, aleatorio y peor caso de la entrada
 │   ├── Visualizer.tsx          # (props: {step}) → SVG del estado
 │   └── Demo.tsx                # isla: AlgorithmPlayer + Visualizer + InputPanel
+├── dev/maximo/                 # demo de juguete del reproductor (T19), con la estructura de un
+│                               #   algoritmo; solo la usa la página de desarrollo
 ├── core/                       # motor; no conoce ningún algoritmo (principio 4)
 │   ├── steps.ts                # Step<S>, StepRecorder<S>, StepLimitError
+│   ├── input.ts                # InputSpec<I>, InputField, ParseResult: contrato de la entrada
+│   ├── pseudocode.ts           # PseudocodeLine; análisis de **palabras clave** y ▹ comentarios
 │   ├── usePlayback.ts          # índice, reproducir, velocidad, saltos a fase
-│   └── useKeyboard.ts          # ← → Espacio Inicio Fin (fuera de campos de texto)
+│   └── useKeyboard.ts          # ← → Espacio Inicio Fin, con el foco dentro del reproductor
 ├── components/
 │   ├── player/                 # AlgorithmPlayer, Controls, Timeline, Narration, PseudocodePanel,
-│   │                           #   VariablesPanel, Counters, CodeTabs, InputPanel
-│   ├── svg/                    # ArrayRow, TableView, GraphView, TreeView, GridView, Points2D,
-│   │                           #   StateMark, Legend, patrones (rayado)
+│   │                           #   VariablesPanel, Counters (sobre InfoList), CodeTabs, InputPanel
+│   ├── svg/                    # Figure (lienzo y patrones), StateMark, Edge, CompareLink, Legend,
+│   │                           #   ArrayRow, TableView, TreeView, GraphView, GridView, Points2D,
+│   │                           #   geometry.ts (posiciones, funciones puras)
 │   ├── content/                # Proof, Complexity, LowerBound, Callout, Quiz, ComplexityPlot,
 │   │                           #   Compare, ManimVideo, References
 │   └── layout/                 # Header, Footer, ThemeToggle, Breadcrumbs, AlgorithmCard, Filters
 ├── content.config.ts           # colección "algoritmos" (glob '*/index.mdx') + esquema Zod
 ├── lib/taxonomy.ts             # áreas, paradigmas, técnicas: slug, nombre, descripción
 ├── lib/url.ts                  # withBase(path)
+├── lib/random.ts               # números aleatorios con semilla (ejemplos y pruebas)
 ├── styles/palette.json         # fuente única de la paleta
 ├── styles/global.css           # Tailwind v4 + @theme sobre las variables CSS
 ├── layouts/BaseLayout.astro    # <html lang="es">, tokens desde palette.json, script de tema
@@ -77,7 +83,8 @@ src/
     ├── areas/[area].astro      # REQ-1.3
     ├── paradigmas/[p].astro
     ├── tecnicas/[t].astro
-    └── acerca.astro            # créditos (RNF-8)
+    ├── acerca.astro            # créditos (RNF-8)
+    └── dev/[demo].astro        # demos de desarrollo: solo con `npm run dev`, no se publican
 manim/
 ├── requirements.txt            # manim==<versión fijada>
 ├── estilo.py                   # lee ../src/styles/palette.json; fuentes, cortinilla
@@ -139,44 +146,56 @@ export interface Step<S> {
   counters?: Record<string, number>;          // acumulados hasta este paso
   phase?: string;                             // nombre de la fase que empieza o sigue
 }
-export type GenerateSteps<I, S> = (input: I) => Step<S>[];
-export class StepRecorder<S> {               // clona el estado y lanza StepLimitError > maxSteps
-  constructor(opts?: { maxSteps?: number });  // por defecto 3000
-  push(step: Step<S>): void;
-  readonly steps: readonly Step<S>[];
+export type GenerateSteps<I, S> = (input: I) => readonly Step<S>[];
+export class StepRecorder<S> {               // guarda cada paso con structuredClone + congelado
+  constructor(opts?: { maxSteps?: number });  // profundo; lanza StepLimitError > maxSteps
+  push(step: Step<S>): void;                  // (por defecto 3000). El estado debe ser datos:
+  readonly steps: readonly Step<S>[];         // sin funciones ni instancias de clases
 }
 
-// pseudocode.ts de cada algoritmo
-export interface PseudocodeLine { id: string; text: string; indent: number }
+// core/pseudocode.ts (cada algoritmo exporta sus líneas en pseudocode.ts)
+export interface PseudocodeLine {            // text marca las palabras clave con **…**
+  id: string; text: string; indent: number;  // y los comentarios con ▹ (guía de contenido §5)
+}
 
-// input.ts de cada algoritmo
+// core/input.ts (cada algoritmo exporta su InputSpec en input.ts)
+export interface InputField { id: string; label: string; multiline?: boolean; hint?: string }
 export interface InputSpec<I> {
+  fields: readonly InputField[];                      // campos con nombre (KMP: texto y patrón)
   initial: I;                                         // el ejemplo de la intuición
-  parse(raw: string): { ok: true; value: I } | { ok: false; error: string };  // REQ-3.4
+  parse(raw: Readonly<Record<string, string>>):       // valores por id de campo; el error va
+    | { ok: true; value: I }                          //   junto a su campo (REQ-3.4) o, sin
+    | { ok: false; error: string; field?: string };   //   campo, bajo el formulario
+  format(value: I): Record<string, string>;           // lo contrario de parse
   limits: string;                                     // texto del límite (REQ-3.3)
-  random(seed?: number): I;                           // REQ-3.2
-  worstCase?(n: number): I;                           // REQ-3.2
+  random(seed?: number): I;                           // REQ-3.2; misma semilla, mismo ejemplo
+  worstCase?(): I;                                    // REQ-3.2; el tamaño lo elige el algoritmo
 }
 
 // components/player/AlgorithmPlayer.tsx
 interface AlgorithmPlayerProps<I, S> {
+  label: string;                     // nombre de la región para lectores de pantalla
   generate: GenerateSteps<I, S>;
   input: InputSpec<I>;
-  pseudocode: PseudocodeLine[];
-  Visualizer: (p: { step: Step<S> }) => JSX.Element;
-  legend: StateName[];               // estados que usa este algoritmo (guía visual §3)
-  python?: React.ReactNode;          // slot: HTML de Shiki renderizado en build (REQ-2.8)
+  pseudocode: readonly PseudocodeLine[];
+  Visualizer: ComponentType<{ step: Step<S> }>;
+  legend: readonly StateName[];      // estados que usa este algoritmo (guía visual §3)
+  python?: ReactNode;                // slot: HTML de Shiki renderizado en build (REQ-2.8)
 }
 ```
 
 Para incrustarlo en el MDX:
 
 ```mdx
-<Demo client:visible><Code slot="python" code={py} lang="python" /></Demo>
+<Demo client:visible>
+  <Code slot="python" code={py} lang="python" defaultColor={false}
+    themes={{ light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' }} />
+</Demo>
 ```
 
 `py` se importa con `?raw`, así el resaltado de Python se hace en build y no envía Shiki al
-cliente.
+cliente. Se usan los dos temas de alto contraste porque los GitHub normales no llegan a AA en los
+comentarios; `global.css` muestra los colores del tema activo.
 
 ## Manejo de errores
 
@@ -196,6 +215,10 @@ cliente.
 - **Unitarias (Vitest):**
   - `core/`: clonado y tope de `StepRecorder`; navegación y límites de `usePlayback`;
     teclado ignorado en campos.
+  - Los hooks y componentes se prueban con Testing Library (`@testing-library/react` y
+    `@testing-library/dom`) sobre jsdom, que solo activan los archivos de prueba que lo
+    necesitan (`// @vitest-environment jsdom`). Son dependencias de desarrollo y no llegan al
+    navegador (principio 9).
   - Contraste de `palette.json`: una prueba recalcula los ratios de `docs/guia-visual.md` y
     falla si bajan del mínimo.
 - **Por algoritmo (Vitest):** lo que exige la constitución:

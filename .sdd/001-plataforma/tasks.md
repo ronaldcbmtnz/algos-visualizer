@@ -49,42 +49,62 @@ de corte con su descripción de commit.
 
 ## Fase B — Motor del reproductor → commit 3
 
-- [ ] T10 — `core/steps.ts`: `Step`, `StepRecorder` (clonado profundo, tope de 3000 pasos) y
+- [x] T10 — `core/steps.ts`: `Step`, `StepRecorder` (clonado profundo, tope de 3000 pasos) y
   `StepLimitError`, con pruebas · cubre: REQ-2.9, RNF-2 · hecho cuando: las pruebas de
   inmutabilidad y del tope pasan.
-- [ ] T11 — `usePlayback`, con pruebas:
+  - Clona con `structuredClone` y congela cada paso en profundidad (decidido con el usuario el
+    2026-12-07), así que mutar un paso grabado lanza `TypeError`.
+- [x] T11 — `usePlayback`, con pruebas:
   - siguiente y anterior con límites;
   - reproducir con 4 velocidades y pausa al llegar al final;
   - saltar a una fase;
   - limpiar el temporizador al desmontar.
 
   Cubre: REQ-2.2, REQ-2.4, REQ-2.7 · hecho cuando: las pruebas pasan · (dep: T10)
-- [ ] T12 — `useKeyboard` (← → Espacio Inicio Fin; ignorado en campos de texto), con pruebas ·
+  - Decidido con el usuario el 2026-12-08: velocidades 0,5×, 1×, 2× y 4× con 1× = 800 ms por
+    paso (guía visual §6); reproducir en el último paso vuelve al inicio; navegar a mano pausa
+    la reproducción. Si cambian los pasos, vuelve al primero y se pausa.
+- [x] T12 — `useKeyboard` (← → Espacio Inicio Fin; ignorado en campos de texto), con pruebas ·
   cubre: REQ-2.6 · (dep: T11)
-- [ ] T13 — `Controls` y `Timeline`, con marcas de fase y "Paso k de N" · cubre: REQ-2.2, REQ-2.3,
+  - Decidido con el usuario el 2026-12-08: los atajos solo actúan con el foco dentro del
+    reproductor, así Espacio, Inicio y Fin siguen desplazando la página y con dos demos solo se
+    mueve una. Las teclas se dejan a los campos, a los controles con navegación propia
+    (pestañas, radios, la barra) y, para Espacio, a los botones.
+- [x] T13 — `Controls` y `Timeline`, con marcas de fase y "Paso k de N" · cubre: REQ-2.2, REQ-2.3,
   REQ-2.4, REQ-2.7, REQ-8.5 · (dep: T11)
-- [ ] T14 — `Narration` (`aria-live`), `PseudocodePanel` (resalta la línea por id),
+  - Los botones de un extremo usan `aria-disabled` y no `disabled`, para no perder el foco (y
+    con él los atajos). La barra es un deslizador nativo; las fases, botones bajo ella.
+- [x] T14 — `Narration` (`aria-live`), `PseudocodePanel` (resalta la línea por id),
   `VariablesPanel` y `Counters` · cubre: REQ-2.5, REQ-2.10 · (dep: T10) [P]
-- [ ] T15 — `CodeTabs`: pestañas "Pseudocódigo" y "Python" (Python llega como slot ya resaltado
+  - Decidido con el usuario el 2026-12-08: las palabras clave se marcan a mano con `**…**`. La
+    línea activa lleva fondo «pista», una flecha ▶ y `aria-current`.
+- [x] T15 — `CodeTabs`: pestañas "Pseudocódigo" y "Python" (Python llega como slot ya resaltado
   en build) · cubre: REQ-2.8 · (dep: T14)
-- [ ] T16 — `InputPanel` genérico sobre `InputSpec`:
+- [x] T16 — `InputPanel` genérico sobre `InputSpec`:
   - confirmar la entrada, con los errores junto al campo;
   - botones Aleatorio, Peor caso y Restaurar;
   - al cambiar la entrada, la reproducción se detiene.
 
   Cubre: REQ-3.1 a REQ-3.5 · (dep: T11) [P]
-- [ ] T17 — `AlgorithmPlayer`: compone los paneles y maneja los errores (tope de pasos,
+  - Decidido con el usuario el 2026-12-08: la entrada tiene campos con nombre. El contrato
+    `InputSpec` de `plan.md` gana `fields` y `format`, y `worstCase()` ya no recibe tamaño.
+- [x] T17 — `AlgorithmPlayer`: compone los paneles y maneja los errores (tope de pasos,
   excepción). Diseño en dos columnas o apilado · cubre: REQ-2.1, REQ-2.5, REQ-8.2 · (dep:
   T13–T16)
-- [ ] T18 — Primitivas SVG:
+- [x] T18 — Primitivas SVG:
   - `StateMark` (color + señal), `Legend` y el patrón rayado;
   - `ArrayRow`, `TableView`, `TreeView`, `GraphView`, `GridView`, `Points2D`;
   - transiciones, respetando el movimiento reducido.
 
   Cubre: REQ-8.3, REQ-8.4 · (dep: T04) [P]
-- [ ] T19 — Demo de juguete en borrador, no publicada ("máximo de un arreglo"), con pruebas, en
+  - Además: `Figure` (lienzo con sus patrones), `Edge`, `CompareLink` (arco «=?») y
+    `geometry.ts`.
+- [x] T19 — Demo de juguete en borrador, no publicada ("máximo de un arreglo"), con pruebas, en
   `/dev/reproductor/` · cubre: — · hecho cuando: el recorrido completo funciona con ratón y con
   teclado · (dep: T17, T18)
+  - Evidencia (2026-12-08): pruebas automáticas del recorrido con ratón y teclado, y revisión en
+    el navegador a 1024 px y 360 px, en tema claro y oscuro, sin errores en la consola ni
+    desplazamiento horizontal. El build no genera `/dev/` (solo existe con `npm run dev`).
 
 ## Fase C — Contenido y taxonomía → commit 4
 

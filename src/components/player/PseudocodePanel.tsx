@@ -1,0 +1,54 @@
+import { parsePseudocode, type PseudocodeLine } from '@/core/pseudocode';
+
+/** Props de `PseudocodePanel`. */
+export interface PseudocodePanelProps {
+  /** Líneas del pseudocódigo. */
+  lines: readonly PseudocodeLine[];
+  /** `id` de la línea activa, o `null` si no hay ninguna. */
+  activeLine: string | null;
+}
+
+/**
+ * Pseudocódigo con la línea activa resaltada (REQ-2.5). El resaltado usa el estado «pista» como
+ * fondo de marcador (guía visual §3) y, para no depender del color, una flecha en el margen; los
+ * lectores de pantalla la reconocen por `aria-current`. Las palabras clave van en negrita y los
+ * comentarios en cursiva (guía de contenido §5).
+ */
+export default function PseudocodePanel({ lines, activeLine }: PseudocodePanelProps) {
+  return (
+    <ol className="overflow-x-auto rounded-lg border border-line bg-sunken py-2 font-mono text-[15px] leading-normal text-ink">
+      {lines.map((line) => {
+        const active = line.id === activeLine;
+        return (
+          <li
+            key={line.id}
+            aria-current={active ? 'step' : undefined}
+            className={`flex pr-3 whitespace-pre ${active ? 'bg-state-hint' : ''}`}
+            style={active ? { color: 'var(--state-hint-on)' } : undefined}
+          >
+            <span aria-hidden="true" className="w-6 shrink-0 text-center">
+              {active ? '▶' : ''}
+            </span>
+            <span style={{ paddingLeft: `${line.indent * 2}ch` }}>
+              {parsePseudocode(line.text).map((segment, i) =>
+                segment.kind === 'keyword' ? (
+                  <strong key={i} className="font-bold">
+                    {segment.text}
+                  </strong>
+                ) : segment.kind === 'comment' ? (
+                  // Sobre el marcador amarillo el gris no contrasta: ahí hereda el color de la línea.
+                  <em key={i} className={active ? '' : 'text-ink-muted'}>
+                    {segment.text}
+                  </em>
+                ) : (
+                  <span key={i}>{segment.text}</span>
+                ),
+              )}
+            </span>
+            {active && <span className="sr-only"> (línea actual)</span>}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}

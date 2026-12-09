@@ -69,6 +69,38 @@
   }
 }
 
+/*
+ * Código resaltado en build con Shiki en dos temas (<Code themes={…} defaultColor={false}>), como
+ * la pestaña de Python del reproductor (REQ-2.8): cada token trae sus dos colores en variables y
+ * aquí se elige el del tema activo.
+ */
+@layer components {
+  .astro-code {
+    overflow-x: auto;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    background-color: var(--shiki-light-bg);
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .astro-code,
+  .astro-code span {
+    color: var(--shiki-light);
+  }
+
+  [data-theme='dark'] .astro-code {
+    background-color: var(--shiki-dark-bg);
+  }
+
+  [data-theme='dark'] .astro-code,
+  [data-theme='dark'] .astro-code span {
+    color: var(--shiki-dark);
+  }
+}
+
 /* Prosa de las páginas de contenido (docs/guia-visual.md §4 y §5). */
 @layer components {
   .prosa {

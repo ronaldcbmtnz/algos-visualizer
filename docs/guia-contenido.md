@@ -115,6 +115,9 @@ pantalla.
 - **Palabras clave en español y en negrita:**
   - control: **para**, **mientras**, **si**, **si no**, **entonces**, **hacer**;
   - salida y funciones: **devolver**, **función**.
+
+  En `pseudocode.ts` cada palabra clave se marca a mano entre `**`, como en Markdown:
+  `'**para** i ← 1 **hasta** n − 1 **hacer**'`. Dentro de un comentario no se marcan.
 - **Asignación con ←**, comparación con = y ≠; comentarios con ▹.
 - **Indexación desde 0**, igual que en Python y en la visualización.
 - **Cada línea lleva un identificador estable** que usan los pasos para resaltarla. Al reescribir

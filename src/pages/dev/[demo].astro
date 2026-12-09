@@ -1,0 +1,36 @@
+---
+/**
+ * Página de desarrollo con la demo de juguete del reproductor (T19). Solo existe con
+ * `npm run dev`: en el build, getStaticPaths no devuelve ninguna ruta y la página no se publica.
+ */
+import { Code } from 'astro:components';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Demo from '@/dev/maximo/Demo';
+import python from '@/dev/maximo/implementation.py?raw';
+
+export function getStaticPaths() {
+  return import.meta.env.DEV ? [{ params: { demo: 'reproductor' } }] : [];
+}
+---
+
+<BaseLayout title="Demo del reproductor">
+  <div class="mx-auto max-w-[1100px] px-4 py-8 sm:px-6">
+    <p class="text-sm font-bold tracking-wide text-ink-muted">Solo en desarrollo · no se publica</p>
+    <h1 class="mt-1 text-3xl font-bold tracking-tight">Demo del reproductor</h1>
+    <p class="mt-2 max-w-[70ch] text-ink-muted">
+      Un algoritmo de juguete, el máximo de un arreglo, para probar el reproductor de punta a punta
+      con ratón y con teclado antes del primer algoritmo real.
+    </p>
+    <div class="mt-6">
+      <Demo client:visible>
+        <Code
+          slot="python"
+          code={python}
+          lang="python"
+          themes={{ light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' }}
+          defaultColor={false}
+        />
+      </Demo>
+    </div>
+  </div>
+</BaseLayout>
