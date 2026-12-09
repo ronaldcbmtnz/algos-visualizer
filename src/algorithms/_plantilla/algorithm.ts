@@ -18,6 +18,8 @@ export interface MaxState {
   comparing: boolean;
   /** Si el recorrido terminó. */
   done: boolean;
+  /** Nombres de los marcadores de `current` y `best`; por defecto, i y m. */
+  names?: readonly [string, string];
 }
 
 /** Máximo de un arreglo no vacío: la implementación de referencia. */

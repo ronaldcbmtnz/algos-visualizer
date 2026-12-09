@@ -1,0 +1,83 @@
+---
+/**
+ * Plantilla de la página de un algoritmo (REQ-4.1, REQ-4.7, REQ-1.4): migas de pan, título y
+ * resumen, ficha resumen, índice de secciones y la prosa del `index.mdx`, con la composición de la
+ * guía visual (§5): la prosa en una columna de 70 caracteres y las demos rompiendo la columna.
+ */
+import { render } from 'astro:content';
+import SummaryCard from '@/components/content/SummaryCard.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getPublishedAlgorithms, type AlgorithmEntry } from '@/lib/algorithms';
+import { sectionProblems } from '@/lib/sections';
+import { taxonomyName, taxonomyPath } from '@/lib/taxonomy';
+
+export async function getStaticPaths() {
+  const entries = await getPublishedAlgorithms();
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+interface Props {
+  entry: AlgorithmEntry;
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content, headings } = await render(entry);
+const sections = headings.filter((heading) => heading.depth === 2);
+
+// REQ-4.1: las secciones obligatorias, en el orden de la guía. Un algoritmo publicado que no
+// cumple rompe el build; un borrador solo avisa, para poder escribirlo por partes.
+const problems = sectionProblems(sections.map((heading) => heading.text));
+if (problems.length > 0) {
+  const message = `algoritmos → ${entry.id}: ${problems.join(' ')} (REQ-4.1; guía de contenido §3)`;
+  if (data.draft) console.warn(message);
+  else throw new Error(message);
+}
+---
+
+<BaseLayout title={data.title} description={data.summary}>
+  <div class="mx-auto max-w-[1100px] px-4 py-8 sm:px-6">
+    <div class="mx-auto max-w-[70ch]">
+      <Breadcrumbs
+        items={[
+          { label: 'Catálogo', href: '/' },
+          { label: taxonomyName('areas', data.area), href: taxonomyPath('areas', data.area) },
+          { label: data.title },
+        ]}
+      />
+      {data.draft && (
+        <p class="mt-4 border-l-4 border-ink bg-sunken px-3 py-2 text-sm font-bold">
+          Borrador: esta página solo se ve con npm run dev y no se publica.
+        </p>
+      )}
+      <h1 class="mt-4 text-4xl leading-tight font-bold tracking-tight">{data.title}</h1>
+      <p class="mt-2 text-xl text-ink-muted">{data.summary}</p>
+      <div class="mt-6">
+        <SummaryCard data={data} />
+      </div>
+      {sections.length > 0 && (
+        <nav aria-labelledby="indice" class="mt-6">
+          <h2 id="indice" class="text-sm font-bold text-ink-muted">
+            En esta página
+          </h2>
+          <ol class="mt-2 grid list-decimal gap-x-8 gap-y-1 pl-6 text-base sm:grid-cols-2">
+            {sections.map((heading) => (
+              <li>
+                <a
+                  href={`#${heading.slug}`}
+                  class="text-primary underline underline-offset-2 hover:decoration-2"
+                >
+                  {heading.text}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+    </div>
+    <article class="prosa prosa-algoritmo mt-10 max-w-none">
+      <Content />
+    </article>
+  </div>
+</BaseLayout>

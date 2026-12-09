@@ -1,0 +1,26 @@
+---
+/**
+ * Demostración formal plegada por defecto (REQ-4.2; guía de contenido §3, sección 7). Usa
+ * `<details>` nativo: se abre y se cierra sin JavaScript y con teclado.
+ */
+interface Props {
+  /** Enunciado breve que se ve con la demostración cerrada, por ejemplo «Lema 1 (invariante)». */
+  title?: string;
+}
+
+const { title = 'Demostración formal' } = Astro.props;
+---
+
+<details class="group my-6 rounded-lg border border-line bg-surface">
+  <summary class="flex cursor-pointer list-none items-center gap-2 rounded-lg px-4 py-3 font-bold text-ink hover:bg-sunken [&::-webkit-details-marker]:hidden">
+    <span aria-hidden="true" class="inline-block transition-transform group-open:rotate-90">
+      ▶
+    </span>
+    <span>{title}</span>
+    <span class="ml-auto text-sm font-normal text-ink-muted group-open:hidden">Mostrar</span>
+    <span class="ml-auto hidden text-sm font-normal text-ink-muted group-open:inline">Ocultar</span>
+  </summary>
+  <div class="prosa border-t border-line px-4 pt-3 pb-4">
+    <slot />
+  </div>
+</details>

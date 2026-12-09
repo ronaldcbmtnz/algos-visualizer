@@ -108,27 +108,67 @@ de corte con su descripción de commit.
 
 ## Fase C — Contenido y taxonomía → commit 4
 
-- [ ] T20 — `lib/taxonomy.ts`: áreas, paradigmas y técnicas, cada una con slug, nombre y
+- [x] T20 — `lib/taxonomy.ts`: áreas, paradigmas y técnicas, cada una con slug, nombre y
   descripción · cubre: REQ-1.3 [P]
-- [ ] T21 — `content.config.ts`: la colección "algoritmos" con el esquema Zod de la ficha
+  - Aprobada por el usuario el 2026-12-08: 6 áreas, 6 paradigmas y 8 técnicas, al menos una por
+    algoritmo de la v1.
+- [x] T21 — `content.config.ts`: la colección "algoritmos" con el esquema Zod de la ficha
   (`plan.md`), excluyendo los borradores · cubre: REQ-9.1, REQ-9.2, REQ-9.3 · hecho cuando: una
   ficha incompleta hace fallar el build con un mensaje claro · (dep: T20)
-- [ ] T22 — Componentes de contenido: `Proof` (plegada, funciona sin JS), `Complexity`,
+  - Decidido con el usuario el 2026-12-08: el video es obligatorio para publicar y opcional en
+    los borradores.
+  - Evidencia (2026-12-08): una ficha sin `summary` y con `area: texto` hace fallar el build con
+    «algoritmos → prueba-rota … summary: Falta el resumen de una línea (summary). area: «texto»
+    no es un área de la taxonomía. Valores posibles: …».
+- [x] T22 — Componentes de contenido: `Proof` (plegada, funciona sin JS), `Complexity`,
   `LowerBound`, `Callout` y `References` · cubre: REQ-4.2 a REQ-4.5 [P]
-- [ ] T23 — Plantilla `algoritmos/[slug].astro`: ficha resumen, índice de secciones y prosa ·
+  - Decidido con el usuario el 2026-12-08: citas autor-año con `<Cite>`, enlazadas a su entrada
+    en `<References>`. Las fórmulas de la ficha se renderizan con KaTeX en build y un TeX
+    inválido rompe el build.
+- [x] T23 — Plantilla `algoritmos/[slug].astro`: ficha resumen, índice de secciones y prosa ·
   cubre: REQ-4.1, REQ-4.7, REQ-1.4 · (dep: T21, T22)
-- [ ] T24 — `Quiz`: pide una respuesta antes de corregir y muestra la explicación · cubre:
+  - Decidido con el usuario el 2026-12-09: el build comprueba que estén las 10 secciones
+    obligatorias con su título exacto y en orden (`lib/sections.ts`); en un borrador solo avisa.
+  - La prosa va en una columna de 70 caracteres y las demos la rompen hasta 1100 px
+    (`.prosa-algoritmo`, una rejilla, en `global.css`).
+- [x] T24 — `Quiz`: pide una respuesta antes de corregir y muestra la explicación · cubre:
   REQ-7.1, REQ-7.2 [P]
-- [ ] T25 — `ComplexityPlot` (experimento) y `Compare` (lado a lado) · cubre: REQ-6.1, REQ-6.2 ·
+  - Decidido con el usuario el 2026-12-08: Astro con un script pequeño (`quiz.ts`). Sin JS se
+    ven las preguntas y la explicación queda en un desplegable. El build falla si hay menos de 3
+    o más de 5 preguntas, o si la respuesta correcta no es una de las opciones.
+- [x] T25 — `ComplexityPlot` (experimento) y `Compare` (lado a lado) · cubre: REQ-6.1, REQ-6.2 ·
   (dep: T17) [P]
-- [ ] T26 — Portada: catálogo de tarjetas con filtros combinables y estado vacío con "Quitar
+  - Decidido con el usuario el 2026-12-08: el experimento se calcula en el navegador y el
+    estudiante elige la familia de entradas; la comparación usa dos reproductores
+    independientes con la misma entrada y una tabla con los contadores finales.
+  - La medida es la única serie de datos y la teoría, una línea de referencia neutra y
+    discontinua: el validador de paleta rechaza el gris como segunda serie categórica.
+  - Evidencia (2026-12-08): demo en `/dev/reproductor/` revisada en el navegador a 534 px y a
+    1280 px, en claro y en oscuro, con ratón y teclado.
+- [x] T26 — Portada: catálogo de tarjetas con filtros combinables y estado vacío con "Quitar
   filtros" · cubre: REQ-1.1, REQ-1.2, REQ-1.5 · (dep: T21)
-- [ ] T27 — Páginas de área, paradigma y técnica (solo las que tienen al menos un algoritmo), más
+  - Decidido con el usuario el 2026-12-09: Astro con un script pequeño (`catalog-filter.ts`);
+    sin JS se ven todas las tarjetas. Los filtros combinan con «o» dentro de una categoría y con
+    «y» entre categorías (aclaración añadida a la spec).
+- [x] T27 — Páginas de área, paradigma y técnica (solo las que tienen al menos un algoritmo), más
   la navegación de cabecera · cubre: REQ-1.3, REQ-1.4 · (dep: T21)
-- [ ] T28 — Página "Acerca de": propósito, autoría, referencias y créditos de terceros · cubre:
+  - Decidido con el usuario el 2026-12-09: la cabecera lleva Catálogo, Áreas, Paradigmas,
+    Técnicas y Acerca de, con páginas índice para cada categoría. Las tres categorías comparten
+    las rutas `[kind]/index.astro` y `[kind]/[slug].astro`.
+- [x] T28 — Página "Acerca de": propósito, autoría, referencias y créditos de terceros · cubre:
   RNF-8 [P]
-- [ ] T29 — `docs/como-agregar-algoritmo.md` y una carpeta plantilla `src/algorithms/_plantilla/`
+  - Autoría con los nombres del equipo, aportados por el usuario el 2026-12-09
+    (`lib/credits.ts`).
+  - Evidencia del bloque 3 (2026-12-09): con fichas temporales, el build generó las páginas de
+    los algoritmos y solo las de taxonomía con algoritmos; una sección obligatoria ausente rompió
+    el build nombrándola. Revisado en el navegador a 360, 534 y 1280 px, en claro y en oscuro,
+    sin desplazamiento horizontal. Las fichas temporales se borraron.
+- [x] T29 — `docs/como-agregar-algoritmo.md` y una carpeta plantilla `src/algorithms/_plantilla/`
   en borrador · cubre: REQ-9.1 · (dep: T23)
+  - Decidido con el usuario el 2026-12-09: la plantilla es la demo del máximo de T19, movida de
+    `src/dev/maximo/` y completada con su `index.mdx` (las 10 secciones obligatorias, en
+    borrador). Funciona y tiene pruebas, así que no se queda desfasada: `plantilla.test.ts`
+    comprueba su ficha y sus secciones, y `npm run test:py` sus doctests.
 
 ## Fase D — Pipeline Manim → commit 5
 

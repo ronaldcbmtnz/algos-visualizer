@@ -31,8 +31,9 @@ export default function Visualizer({ step }: { step: Step<MaxState> }) {
     value,
     state: cellState(index, s),
   }));
-  const pointers: ArrayPointer[] = [{ index: s.best, label: 'm' }];
-  if (s.current !== null) pointers.unshift({ index: s.current, label: 'i' });
+  const [currentName, bestName] = s.names ?? ['i', 'm'];
+  const pointers: ArrayPointer[] = [{ index: s.best, label: bestName }];
+  if (s.current !== null) pointers.unshift({ index: s.current, label: currentName });
 
   const geometry = { x: LEFT, y: TOP };
   const topOf = (index: number) => ({ x: cellCenter(index, geometry).x, y: TOP });

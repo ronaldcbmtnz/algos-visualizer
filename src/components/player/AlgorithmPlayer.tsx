@@ -2,13 +2,14 @@ import { useCallback, useId, useMemo, useState, type ComponentType, type ReactNo
 import Legend from '@/components/svg/Legend';
 import type { InputSpec } from '@/core/input';
 import type { PseudocodeLine } from '@/core/pseudocode';
-import { StepLimitError, type GenerateSteps, type Step } from '@/core/steps';
+import type { GenerateSteps, Step } from '@/core/steps';
 import { useKeyboard } from '@/core/useKeyboard';
 import { usePlayback } from '@/core/usePlayback';
 import type { StateName } from '@/lib/palette';
 import CodeTabs from './CodeTabs';
 import Controls from './Controls';
 import Counters from './Counters';
+import { generationError } from './generation';
 import InputPanel from './InputPanel';
 import Narration from './Narration';
 import PseudocodePanel from './PseudocodePanel';
@@ -30,18 +31,6 @@ export interface AlgorithmPlayerProps<I, S> {
   legend: readonly StateName[];
   /** Implementación en Python resaltada en build (REQ-2.8). */
   python?: ReactNode;
-}
-
-/**
- * Explica por qué no se pudo generar la ejecución (plan.md, «Manejo de errores»). Lo inesperado
- * se registra en la consola para quien mantiene el algoritmo.
- */
-function generationError(error: unknown): string {
-  if (error instanceof StepLimitError) {
-    return `Esta entrada genera más de ${error.maxSteps} pasos. Prueba con una entrada más pequeña.`;
-  }
-  console.error(error);
-  return 'No se pudo ejecutar el algoritmo con esta entrada. Prueba con otra.';
 }
 
 /**

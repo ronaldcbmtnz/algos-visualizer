@@ -1,0 +1,64 @@
+---
+/**
+ * Página de un área, paradigma o técnica (REQ-1.3): qué es y sus algoritmos. Solo existe para las
+ * entradas con al menos un algoritmo publicado.
+ */
+import AlgorithmCard from '@/components/layout/AlgorithmCard.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getPublishedAlgorithms, type AlgorithmEntry } from '@/lib/algorithms';
+import { FACET_BY_KIND, hasValue, usedValues } from '@/lib/catalog';
+import {
+  TAXONOMY_KINDS,
+  TAXONOMY_KIND_LIST,
+  taxonomyPath,
+  type TaxonomyKind,
+} from '@/lib/taxonomy';
+
+export async function getStaticPaths() {
+  const entries = await getPublishedAlgorithms();
+  const facets = entries.map((entry) => entry.data);
+  return TAXONOMY_KIND_LIST.flatMap((kind) =>
+    usedValues(facets, FACET_BY_KIND[kind], Object.keys(TAXONOMY_KINDS[kind].entries)).map(
+      (slug) => ({
+        params: { kind, slug },
+        props: { kind, slug, algorithms: entries.filter((e) => hasValue(e.data, kind, slug)) },
+      }),
+    ),
+  );
+}
+
+interface Props {
+  kind: TaxonomyKind;
+  slug: string;
+  algorithms: AlgorithmEntry[];
+}
+
+const { kind, slug, algorithms } = Astro.props;
+const category = TAXONOMY_KINDS[kind];
+const entry = category.entries[slug];
+if (entry === undefined) throw new Error(`«${slug}» no existe en ${kind}.`);
+---
+
+<BaseLayout title={entry.name} description={entry.description}>
+  <div class="mx-auto max-w-[1100px] px-4 py-8 sm:px-6">
+    <div class="max-w-[70ch]">
+      <Breadcrumbs
+        items={[
+          { label: 'Catálogo', href: '/' },
+          { label: category.title, href: taxonomyPath(kind) },
+          { label: entry.name },
+        ]}
+      />
+      <p class="mt-4 text-sm font-bold text-ink-muted">{category.singular}</p>
+      <h1 class="text-4xl leading-tight font-bold tracking-tight">{entry.name}</h1>
+      <p class="mt-2 text-xl text-ink-muted">{entry.description}</p>
+    </div>
+    <h2 class="mt-10 text-2xl font-bold tracking-tight">Algoritmos</h2>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {algorithms.map((algorithm) => (
+        <AlgorithmCard entry={algorithm} />
+      ))}
+    </div>
+  </div>
+</BaseLayout>

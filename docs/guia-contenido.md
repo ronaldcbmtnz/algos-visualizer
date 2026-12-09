@@ -43,6 +43,10 @@ falta algo (REQ-9.2). El formato exacto se fija en la fase C; estos son los dato
 
 ## 3. Secciones de la página, en orden
 
+Los títulos `##` de las secciones obligatorias se escriben **exactamente** como en la tabla
+(«¿Para qué sirve?», «Intuición con un ejemplo»…) y en este orden: el build lo comprueba y falla si
+falta alguna o el orden es otro; en un borrador solo avisa.
+
 En la columna "Oblig.", ✔ marca una sección obligatoria (REQ-4.1) y ○ una recomendada (se omite
 solo si de verdad no aplica, dejando un comentario en el MDX con el motivo).
 

@@ -291,6 +291,13 @@ Preguntas que no bloquean esta feature:
 - **P:** ¿Qué tema se usa por defecto?
   **R:** El claro ("cuaderno"), con conmutador a oscuro. (Aplicado en REQ-8.1.)
 
+### Sesión 2026-12-09 (fase C)
+
+- **P:** En REQ-1.2, si se marcan dos valores de la misma categoría (dos áreas), ¿qué se muestra?
+  **R:** Dentro de una categoría los valores se combinan con «o» y entre categorías con «y»: las
+  áreas Cadenas y Grafos muestran los algoritmos de cualquiera de las dos, y si además se marca
+  una técnica, solo los que la usan. (Aplicado en `lib/catalog.ts`.)
+
 ### Sesión 2026-12-07 (aclaración de la spec)
 
 - **P:** ¿Cómo se llama la web?

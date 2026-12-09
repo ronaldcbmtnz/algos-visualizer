@@ -19,7 +19,10 @@ export default function Legend({ states }: LegendProps) {
   if (states.length === 0) return null;
 
   return (
-    <ul aria-label="Leyenda" className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-ink">
+    <ul
+      aria-label="Leyenda"
+      className="flex list-none flex-wrap gap-x-4 gap-y-2 p-0 text-sm text-ink"
+    >
       {states.map((state) => {
         const { label, meaning } = palette.states[state];
         return (

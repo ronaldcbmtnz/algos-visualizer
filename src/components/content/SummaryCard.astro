@@ -1,0 +1,76 @@
+---
+/**
+ * Ficha resumen al inicio de la página de un algoritmo (REQ-4.7): costo temporal y espacial, cota
+ * inferior del problema, y área, paradigmas y técnicas, enlazados a sus páginas.
+ */
+import Tag from '@/components/layout/Tag.astro';
+import type { AlgorithmData } from '@/lib/algorithm-schema';
+import Complexity from './Complexity.astro';
+import LowerBound from './LowerBound.astro';
+
+interface Props {
+  /** Ficha validada del algoritmo. */
+  data: AlgorithmData;
+}
+
+const { data } = Astro.props;
+const DIFFICULTY = {
+  introductorio: 'Introductorio',
+  intermedio: 'Intermedio',
+  avanzado: 'Avanzado',
+};
+---
+
+<aside
+  aria-label="Ficha resumen"
+  class="rounded-xl border border-line bg-surface p-4 text-ink sm:p-5"
+>
+  <div class="grid gap-5 md:grid-cols-2">
+    <div>
+      <p class="mb-2 text-sm font-bold text-ink-muted">Costo</p>
+      <Complexity
+        time={data.cost.time}
+        {...(data.cost.timeNote ? { timeNote: data.cost.timeNote } : {})}
+        space={data.cost.space}
+      />
+    </div>
+    <div>
+      <p class="mb-2 text-sm font-bold text-ink-muted">Cota inferior del problema</p>
+      <LowerBound
+        bound={data.lowerBound.bound}
+        model={data.lowerBound.model}
+        optimal={data.lowerBound.optimal}
+      />
+    </div>
+  </div>
+  <dl class="mt-5 space-y-1.5 border-t border-line pt-4 text-sm">
+    <div class="flex flex-wrap items-center gap-1.5">
+      <dt class="text-ink-muted">Área:</dt>
+      <dd>
+        <Tag kind="areas" slug={data.area} />
+      </dd>
+    </div>
+    <div class="flex flex-wrap items-center gap-1.5">
+      <dt class="text-ink-muted">Paradigmas:</dt>
+      {data.paradigms.map((slug) => (
+        <dd>
+          <Tag kind="paradigmas" slug={slug} />
+        </dd>
+      ))}
+    </div>
+    <div class="flex flex-wrap items-center gap-1.5">
+      <dt class="text-ink-muted">Técnicas de análisis:</dt>
+      {data.techniques.map((slug) => (
+        <dd>
+          <Tag kind="tecnicas" slug={slug} />
+        </dd>
+      ))}
+    </div>
+    {data.difficulty && (
+      <div class="flex flex-wrap items-center gap-1.5">
+        <dt class="text-ink-muted">Dificultad:</dt>
+        <dd>{DIFFICULTY[data.difficulty]}</dd>
+      </div>
+    )}
+  </dl>
+</aside>

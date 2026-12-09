@@ -1,0 +1,35 @@
+---
+/**
+ * Lista de referencias de la página (REQ-4.5), ordenada por apellido del primer autor. Cada
+ * entrada tiene el ancla `ref-<id>` a la que apuntan las citas `<Cite>`.
+ */
+import { referenceParts, sortReferences, type Reference } from '@/lib/references';
+
+interface Props {
+  /** Obras citadas en la página. */
+  items: readonly Reference[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="my-4 list-none space-y-2 p-0 text-base text-ink">
+  {sortReferences(items).map((reference) => {
+    const { lead, afterTitle } = referenceParts(reference);
+    return (
+      <li id={`ref-${reference.id}`} class="scroll-mt-20 pl-6 -indent-6">
+        {/* Sin salto entre el título y lo que sigue: en Astro sería un espacio antes del punto. */}
+        {/* prettier-ignore */}
+        <span>{lead} <cite class="italic">{reference.title}</cite>{afterTitle}</span>
+        {reference.url && (
+          <>
+            {' '}
+            <a href={reference.url} class="text-primary underline underline-offset-2">
+              Enlace
+            </a>
+          </>
+        )}
+      </li>
+    );
+  })}
+</ul>

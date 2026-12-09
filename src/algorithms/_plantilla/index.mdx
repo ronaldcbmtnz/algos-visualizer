@@ -1,0 +1,198 @@
+---
+# Plantilla de algoritmo (T29): cópiala a src/algorithms/<slug>/ y cambia todo lo de abajo.
+# Las carpetas con _ delante no entran en el catálogo. Guía: docs/como-agregar-algoritmo.md
+title: 'Máximo de un arreglo'
+summary: 'Encuentra el mayor elemento mirando cada uno una sola vez.'
+# El máximo no encaja en ningún área de la v1: elige la tuya en src/lib/taxonomy.ts.
+area: cadenas
+paradigms: [barrido]
+techniques: [adversario]
+cost:
+  time: '\Theta(n)'
+  timeNote: 'todos los casos'
+  space: '\Theta(1)'
+lowerBound:
+  bound: 'n - 1 \text{ comparaciones}'
+  model: 'algoritmos que solo comparan elementos'
+  optimal: true
+# Obligatorio para publicar (30 a 90 s). Mientras no exista, deja draft: true.
+# video:
+#   src: maximo.mp4
+#   poster: maximo.webp
+#   seconds: 60
+difficulty: introductorio
+draft: true
+---
+
+import { Code } from 'astro:components';
+import Callout from '@/components/content/Callout.astro';
+import Cite from '@/components/content/Cite.astro';
+import Complexity from '@/components/content/Complexity.astro';
+import LowerBound from '@/components/content/LowerBound.astro';
+import Proof from '@/components/content/Proof.astro';
+import Question from '@/components/content/Question.astro';
+import Quiz from '@/components/content/Quiz.astro';
+import References from '@/components/content/References.astro';
+import Comparison from './Comparison.tsx';
+import Demo from './Demo.tsx';
+import Experiment from './Experiment.tsx';
+import python from './implementation.py?raw';
+import { refs } from './references';
+
+## ¿Para qué sirve?
+
+Una tienda quiere saber cuál fue su mejor día de ventas del año. Tiene 365 números y busca el
+mayor. ¿Hace falta ordenarlos? ¿Basta con mirar cada uno una vez?
+
+## Intuición con un ejemplo
+
+Toma $A = [4, 9, 2, 7, 11, 5]$. Recorre los números de izquierda a derecha recordando el mayor
+visto hasta ahora, $m$. Empiezas con $m = 4$; el 9 lo supera, así que $m = 9$; ni el 2 ni el 7; el
+11 sí, y el 5 no. Al terminar, $m = 11$.
+
+La idea clave: **nunca hace falta volver atrás**, porque $m$ resume todo lo que ya miraste.
+
+## La idea en 60 segundos
+
+{/* Fase D (T34): aquí va <ManimVideo …/> con la portada y el video del algoritmo. */}
+
+En un recorrido de izquierda a derecha, $m$ guarda el mayor elemento visto. Cada elemento nuevo se
+compara una vez con $m$, y al final $m$ es el máximo.
+
+## Míralo funcionar
+
+<Demo client:visible>
+  <Code
+    slot="python"
+    code={python}
+    lang="python"
+    themes={{ light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' }}
+    defaultColor={false}
+  />
+</Demo>
+
+Prueba esto:
+
+- Pulsa **Peor caso** y mira cuántas veces cambia $m$.
+- Escribe un arreglo con todos los elementos iguales: ¿cambia $m$ alguna vez?
+
+## Pseudocódigo
+
+El pseudocódigo está dentro del reproductor, junto a la pestaña de Python. La línea clave es la
+comparación `si A[i] > m`: se ejecuta exactamente $n - 1$ veces.
+
+## El caso general
+
+**Entrada:** un arreglo $A$ de $n \geq 1$ números. **Salida:** el mayor, $\max(A[0], \dots, A[n-1])$.
+
+El recorrido mantiene $m$ como el máximo del prefijo ya visto y lo actualiza con cada elemento
+nuevo. Solo necesita comparar dos números, así que vale para cualquier orden total.
+
+## ¿Por qué es correcto?
+
+En cada momento, $m$ es el mayor de los elementos que ya miramos. Al empezar es $A[0]$, el único
+visto; cada comparación con $A[i]$ lo mantiene, porque si $A[i]$ es mayor pasa a ser $m$. Cuando
+el bucle termina ya miramos todos, así que $m$ es el máximo del arreglo.
+
+<Proof title="Lema 1 (invariante del recorrido)">
+
+**Enunciado.** Al empezar la iteración $i$, se cumple $m = \max(A[0], \dots, A[i-1])$.
+
+**Inicialización.** Antes de la primera iteración, $i = 1$ y $m = A[0] = \max(A[0])$.
+
+**Mantenimiento.** Si $A[i] > m$, se asigna $m \gets A[i]$, que es el máximo de $A[0..i]$; si
+no, $m$ ya lo era. En ambos casos el invariante vale para $i + 1$.
+
+**Terminación.** El bucle acaba con $i = n$, así que $m = \max(A[0], \dots, A[n-1])$.
+
+</Proof>
+
+## ¿Cuánto cuesta?
+
+Contamos **comparaciones entre elementos**, el mismo contador del reproductor: hay exactamente
+una por cada $i$ de $1$ a $n - 1$.
+
+<Complexity time="\Theta(n)" timeNote="todos los casos" space="\Theta(1)" />
+
+## ¿Se puede hacer mejor?
+
+No. Cada elemento que no es el máximo tiene que **perder al menos una comparación**: si alguno no
+perdiera ninguna, el algoritmo no podría descartar que fuera el máximo. Como cada comparación tiene
+un solo perdedor, hacen falta al menos $n - 1$ <Cite source={refs.clrs} at="§9.1" />.
+
+<LowerBound
+  bound="n - 1 \text{ comparaciones}"
+  model="algoritmos que solo comparan elementos"
+  optimal={true}
+/>
+
+<Callout kind="idea">
+
+Una cota inferior habla del **problema**, no de un algoritmo: ningún método por comparaciones,
+por ingenioso que sea, baja de $n - 1$.
+
+</Callout>
+
+## Compruébalo tú
+
+¿Cuántas veces cambia $m$? Con un arreglo creciente, en cada paso: $n - 1$ veces. Con un orden al
+azar, en promedio solo $H_n - 1 \approx \ln n$ veces <Cite source={refs.knuth} at="§1.2.10" />.
+
+<Experiment client:visible />
+
+## Frente a la solución ingenua
+
+Probar cada candidato comparándolo con todos los demás también funciona, pero en el peor caso hace
+$\Theta(n^2)$ comparaciones. Pulsa **Peor caso** y mira la tabla final.
+
+<Comparison client:visible />
+
+## Pon a prueba lo aprendido
+
+<Quiz>
+  <Question id="cambios" options={['0', '1', '2', '3']} answer={2}>
+    Para $A = [3, 1, 4, 1, 5]$, ¿cuántas veces cambia $m$ tras la inicialización?
+    <Fragment slot="explanation">
+
+Empieza con $m = 3$; cambia en $A[2] = 4$ y en $A[4] = 5$. Los dos 1 no superan a $m$.
+
+    </Fragment>
+
+  </Question>
+  <Question
+    id="cota"
+    options={[
+      'Porque hay que leer toda la entrada',
+      'Porque cada elemento que no es el máximo tiene que perder al menos una comparación',
+      'Porque el arreglo puede estar desordenado',
+    ]}
+    answer={1}
+  >
+    ¿Por qué ningún algoritmo por comparaciones puede bajar de $n - 1$?
+    <Fragment slot="explanation">
+
+Leer la entrada solo obliga a mirar cada elemento, no a compararlo. Cada comparación tiene un
+único perdedor, y hay $n - 1$ elementos que deben perder alguna.
+
+    </Fragment>
+
+  </Question>
+  <Question
+    id="peor"
+    options={['Un arreglo decreciente', 'Un arreglo creciente', 'Todos los elementos iguales']}
+    answer={1}
+  >
+    ¿Qué entrada hace que $m$ cambie el mayor número de veces?
+    <Fragment slot="explanation">
+
+En un arreglo creciente cada $A[i]$ supera al máximo anterior, así que $m$ cambia en las
+$n - 1$ comparaciones. Es la entrada del botón **Peor caso**.
+
+    </Fragment>
+
+  </Question>
+</Quiz>
+
+## Referencias
+
+<References items={Object.values(refs)} />

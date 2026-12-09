@@ -1,0 +1,91 @@
+---
+/**
+ * Página «Acerca de» (RNF-8): propósito y autoría, referencias generales, proyectos que
+ * inspiraron el sitio y el origen y la licencia de cada recurso de terceros.
+ */
+import References from '@/components/content/References.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { GENERAL_REFERENCES, REPO_URL, TEAM, THIRD_PARTY } from '@/lib/credits';
+import { SITE_NAME } from '@/lib/site';
+---
+
+<BaseLayout title="Acerca de">
+  <div class="mx-auto max-w-[70ch] px-4 py-8 sm:px-0">
+    <Breadcrumbs items={[{ label: 'Catálogo', href: '/' }, { label: 'Acerca de' }]} />
+    <h1 class="mt-4 text-4xl leading-tight font-bold tracking-tight">Acerca de {SITE_NAME}</h1>
+
+    <article class="prosa mt-6">
+      <h2>Para qué existe</h2>
+      <p>
+        {SITE_NAME} explica algoritmos más allá de cómo se ejecutan: por qué son correctos, cuánto
+        cuestan y por qué no se puede hacer mucho mejor. Cada algoritmo trae una visualización que
+        se recorre paso a paso con datos propios, un video corto y el análisis formal, con la
+        demostración plegada para leerla cuando haga falta.
+      </p>
+
+      <h2>Quiénes lo hacen</h2>
+      <p>
+        Es un proyecto de estudiantes de la asignatura Diseño y Análisis de Algoritmos, en la
+        Facultad de Matemática y Computación (MATCOM) de la Universidad de La Habana:
+      </p>
+      <ul>
+        {TEAM.map((name) => (
+          <li>{name}</li>
+        ))}
+      </ul>
+      <p>
+        El código es libre (licencia MIT) y está en <a href={REPO_URL}>GitHub</a>.
+      </p>
+
+      <h2>Referencias generales</h2>
+      <p>
+        Los libros de base del curso. Cada página de algoritmo cita además las fuentes de sus
+        resultados y cotas.
+      </p>
+      <References items={GENERAL_REFERENCES} />
+
+      <h2>Inspiración</h2>
+      <ul>
+        <li>
+          <strong>alg0.dev</strong>, de midudev (licencia MIT): la idea de los pasos precomputados
+          que se recorren hacia delante y hacia atrás. No se usa su código.
+        </li>
+        <li>
+          La paleta de los estados se basa en la de <strong>Okabe e Ito</strong> (Color Universal
+          Design), pensada para distinguirse con los tipos comunes de daltonismo.
+        </li>
+      </ul>
+
+      <h2>Recursos de terceros</h2>
+      <p>Todo se sirve desde este sitio: no se hacen peticiones a otros dominios.</p>
+      {/* En móvil la tabla se desplaza dentro de su recuadro, sin ensanchar la página (REQ-8.2). */}
+      <div class="overflow-x-auto" role="region" aria-label="Recursos de terceros" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Recurso</th>
+              <th scope="col">Origen</th>
+              <th scope="col">Licencia</th>
+              <th scope="col">Uso</th>
+            </tr>
+          </thead>
+          <tbody>
+            {THIRD_PARTY.map((resource) => (
+              <tr>
+                <th scope="row">{resource.name}</th>
+                <td>{resource.author}</td>
+                <td>{resource.license}</td>
+                <td>{resource.use}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Los videos podrán llevar música de fondo con licencia libre; cada pista se registrará aquí
+        con su origen y su licencia (REQ-5.6).
+      </p>
+    </article>
+  </div>
+</BaseLayout>

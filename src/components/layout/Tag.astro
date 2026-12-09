@@ -1,0 +1,21 @@
+---
+/** Etiqueta de un área, paradigma o técnica, que enlaza con su página (REQ-1.3, REQ-1.4). */
+import { taxonomyName, taxonomyPath, type TaxonomyKind } from '@/lib/taxonomy';
+import { withBase } from '@/lib/url';
+
+interface Props {
+  /** Categoría de la taxonomía. */
+  kind: TaxonomyKind;
+  /** Identificador de la entrada. */
+  slug: string;
+}
+
+const { kind, slug } = Astro.props;
+---
+
+<a
+  href={withBase(taxonomyPath(kind, slug))}
+  class="inline-block rounded-full border border-line px-2.5 py-0.5 text-sm text-ink no-underline hover:border-line-strong hover:bg-sunken"
+>
+  {taxonomyName(kind, slug)}
+</a>
