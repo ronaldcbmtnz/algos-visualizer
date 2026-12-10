@@ -1,0 +1,107 @@
+---
+/**
+ * Video Manim de un algoritmo con su resumen en texto (T34; REQ-5.2 a REQ-5.4; guía visual §7).
+ *
+ * - **REQ-5.2:** `preload="none"` y portada: no se descarga nada hasta que el estudiante pulsa
+ *   reproducir.
+ * - **REQ-5.3:** el resumen (el contenido del componente) se ve siempre, debajo del video, y lo
+ *   describe para los lectores de pantalla.
+ * - **REQ-5.4:** si el video falla, aparece un aviso y quedan la portada y el resumen.
+ * - **Guía visual §7:** el video tiene fondo de papel claro; va dentro de una tarjeta con borde
+ *   para que en modo oscuro no deslumbre.
+ *
+ * Uso en el `index.mdx`, con la ficha del propio algoritmo:
+ *
+ *   <ManimVideo video={frontmatter.video} title={frontmatter.title}>
+ *
+ *   Resumen de 3 o 4 frases…
+ *
+ *   </ManimVideo>
+ *
+ * Sin `video` (un borrador que aún no lo tiene) se dibuja un hueco con un aviso.
+ */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import type { AlgorithmData } from '@/lib/algorithm-schema';
+import { withBase } from '@/lib/url';
+import { formatDuration, spokenDuration } from './manim-video';
+
+interface Props {
+  /** La ficha `video` del algoritmo (`frontmatter.video`). */
+  video?: AlgorithmData['video'] | undefined;
+  /** Nombre del algoritmo, para la etiqueta accesible del video. */
+  title: string;
+}
+
+const { video, title } = Astro.props;
+
+if (!Astro.slots.has('default')) {
+  throw new Error(`ManimVideo («${title}»): falta el resumen en texto del video (REQ-5.3).`);
+}
+
+// Un archivo que no existe daría un 404 silencioso en Pages: mejor romper el build.
+if (video) {
+  for (const file of [video.src, video.poster]) {
+    if (!existsSync(join(process.cwd(), 'public', 'videos', file))) {
+      throw new Error(
+        `ManimVideo («${title}»): no existe public/videos/${file}. Renderízalo con manim/render.ps1.`,
+      );
+    }
+  }
+}
+
+const slug = title
+  .normalize('NFD')
+  .replace(/[̀-ͯ]/g, '')
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-|-$/g, '');
+const summaryId = `resumen-video-${slug}`;
+const src = video ? withBase(`/videos/${video.src}`) : '';
+const meta = video ? `${formatDuration(video.seconds)} · sin voz` : 'pendiente';
+---
+
+<figure class="manim-video my-8" data-manim-video>
+  {video ? (
+    <div class="rounded-xl border border-line bg-surface p-1.5 sm:p-2">
+      <video
+        class="block aspect-video h-auto w-full rounded-lg bg-sunken"
+        controls
+        playsinline
+        preload="none"
+        poster={withBase(`/videos/${video.poster}`)}
+        width="1280"
+        height="720"
+        aria-label={`Video sin voz: ${title}, la idea en ${spokenDuration(video.seconds)}`}
+        aria-describedby={summaryId}
+      >
+        <source src={src} type="video/mp4" />
+        <p>
+          Tu navegador no puede reproducir el video. <a href={src}>Descárgalo</a> o lee el resumen.
+        </p>
+      </video>
+    </div>
+  ) : (
+    <div class="grid aspect-video place-items-center rounded-xl border-2 border-dashed border-line-strong bg-sunken p-4 text-center text-ink-muted">
+      <p class="m-0">El video todavía no está listo. Mientras tanto, el resumen cuenta la idea.</p>
+    </div>
+  )}
+  <p
+    data-video-error
+    role="status"
+    hidden
+    class="mt-2 rounded-lg border-l-4 border-ink bg-sunken px-3 py-2 text-sm font-bold"
+  >
+    No se pudo cargar el video. El resumen de abajo cuenta lo mismo.
+  </p>
+  <figcaption id={summaryId} class="mt-3">
+    <span class="block text-sm font-bold text-ink-muted">Resumen del video · {meta}</span>
+    <slot />
+  </figcaption>
+</figure>
+
+<script>
+  import { setupManimVideos } from './manim-video';
+
+  setupManimVideos();
+</script>

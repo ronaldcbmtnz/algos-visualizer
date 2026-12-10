@@ -58,13 +58,13 @@ export const THIRD_PARTY: readonly ThirdPartyResource[] = [
     name: 'Atkinson Hyperlegible Next',
     author: 'Braille Institute of America',
     license: 'SIL Open Font License 1.1',
-    use: 'Fuente de la prosa y de las etiquetas de las visualizaciones.',
+    use: 'Fuente de la prosa, de las etiquetas de las visualizaciones y del texto de los videos.',
   },
   {
     name: 'JetBrains Mono',
     author: 'JetBrains',
     license: 'SIL Open Font License 1.1',
-    use: 'Fuente del código, el pseudocódigo y las variables.',
+    use: 'Fuente del código, el pseudocódigo, las variables y los valores de los videos.',
   },
   {
     name: 'KaTeX',
@@ -77,5 +77,11 @@ export const THIRD_PARTY: readonly ThirdPartyResource[] = [
     author: 'GitHub, distribuidos con Shiki',
     license: 'MIT',
     use: 'Colores del código en Python.',
+  },
+  {
+    name: 'Calm Track',
+    author: 'pmiller, publicada en OpenGameArt.org (opengameart.org/content/calm-track)',
+    license: 'CC0 1.0 (dominio público)',
+    use: 'Música de fondo de los videos, a volumen bajo (manim/musica/CREDITOS.md).',
   },
 ];
