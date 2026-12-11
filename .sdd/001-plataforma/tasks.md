@@ -251,7 +251,22 @@ Cada tarea entrega lo mismo que T36–T40 para su algoritmo y cubre los mismos r
     editor); video de 63 s y 1,12 MB; revisado en el navegador con clic, en escritorio y 375 px.
 - [ ] T43 — Huffman · (dep: T41)
 - [ ] T44 — A*, comparando heurísticas · (dep: T41)
-- [ ] T45 — Minimax con poda α-β, con interruptor del orden de los hijos · (dep: T41)
+- [x] T45 — Minimax con poda α-β, con interruptor del orden de los hijos · (dep: T41)
+  - Decidido con el usuario el 2026-12-11: entrada «b y hojas» (árbol uniforme de hasta 16
+    hojas); el interruptor son dos botones («Mejor/Peor jugada primero») hechos con la prop
+    `editor`, sin tocar el motor; técnicas recurrencias y adversario; ejemplo propio de 8 hojas
+    (5, 2, 8, 1, 4, 3, 9, 6), ya en el mejor orden, cuya poda en C se salta el 9.
+  - Forma «fail-soft»: la página demuestra su propiedad (exacto dentro de la ventana, cota fuera)
+    y su terminación (correctitud parcial más terminación, como en el curso), y una prueba
+    comprueba la propiedad con ventanas al azar. El mejor caso de Knuth y Moore se deduce con
+    recurrencias y se prueba exacto; la cota Ω(b^d) va por adversario.
+  - Hallazgo de las pruebas: con el peor orden y hojas distintas no hay poda hasta 3 niveles,
+    pero desde 4 pueden quedar podas profundas (α heredado de la raíz); va en «Errores comunes».
+  - `manim/estilo.py` gana `Node`, `tree_edge` y `layout_tree` (también para Huffman), y `text()`
+    toma de JetBrains Mono las letras griegas que no trae Atkinson (salían como cajas).
+  - Evidencia (2026-12-11): 42 pruebas propias, 6 doctests; video de 73 s y 1,32 MB, música a
+    −23,6 LUFS; revisado en el navegador en claro, oscuro y 360 px; el build publica la página y
+    las de teoría de juegos, ramificación y poda y recurrencias.
 - [ ] T46 — Miller-Rabin, con mapa de testigos · (dep: T41)
 
 ## Fase G — Cierre → commit 12

@@ -1,0 +1,406 @@
+---
+title: 'Minimax con poda α-β'
+summary: 'Elige la mejor jugada de un juego de dos jugadores sin mirar las ramas que no pueden cambiar el resultado.'
+area: teoria-de-juegos
+paradigms: [ramificacion-y-poda]
+techniques: [recurrencias, adversario]
+cost:
+  time: '\Theta(b^d)'
+  timeNote: 'peor caso; con el mejor orden, b^⌈d/2⌉ + b^⌊d/2⌋ − 1 hojas'
+  space: '\Theta(d)'
+lowerBound:
+  bound: '\Omega(b^d)'
+  model: 'algoritmos deterministas que evalúan hojas, en el peor caso'
+  optimal: true
+video:
+  src: minimax-alfa-beta.mp4
+  poster: minimax-alfa-beta.webp
+  seconds: 73
+difficulty: intermedio
+order: 5
+draft: false
+---
+
+import { Code } from 'astro:components';
+import Callout from '@/components/content/Callout.astro';
+import Cite from '@/components/content/Cite.astro';
+import Complexity from '@/components/content/Complexity.astro';
+import LowerBound from '@/components/content/LowerBound.astro';
+import ManimVideo from '@/components/content/ManimVideo.astro';
+import Proof from '@/components/content/Proof.astro';
+import Question from '@/components/content/Question.astro';
+import Quiz from '@/components/content/Quiz.astro';
+import References from '@/components/content/References.astro';
+import Comparison from './Comparison.tsx';
+import Demo from './Demo.tsx';
+import Experiment from './Experiment.tsx';
+import python from './implementation.py?raw';
+import { refs } from './references';
+
+## ¿Para qué sirve?
+
+En el ajedrez, las damas o el tres en raya, dos jugadores mueven por turnos y los dos ven todo el
+tablero. Para elegir una jugada, un programa imagina las respuestas del rival, sus propias
+respuestas a esas respuestas, y así varios turnos hacia delante: un **árbol de jugadas**. Si supone
+que el rival siempre elige lo mejor para él, el valor de cada jugada se calcula de abajo arriba,
+alternando el máximo (en mi turno) y el mínimo (en el del rival). Eso es **minimax**.
+
+El problema es el tamaño: con $b$ jugadas por turno y $d$ turnos por delante hay $b^d$ finales. En
+ajedrez hay unas 35 jugadas por posición <Cite source={refs.aima} at="cap. 5" />, así que mirar
+solo 6 turnos ya son casi dos mil millones de posiciones. La **poda α-β** da exactamente la misma
+respuesta que minimax sin mirar las ramas que no pueden cambiarla, y con un buen orden mira del
+orden de su raíz cuadrada: con el mismo esfuerzo, el doble de turnos por delante.
+
+## Intuición con un ejemplo
+
+Toma el árbol de la demo. La raíz, A, es de MAX, que elige entre dos jugadas, B y C. En B y en C
+responde MIN, con dos jugadas cada uno (D y E bajo B; F y G bajo C), y en esos cuatro nodos MAX
+vuelve a elegir entre dos jugadas que terminan la partida. Las hojas son lo que gana MAX al final:
+de izquierda a derecha, $5, 2 \mid 8, 1 \mid 4, 3 \mid 9, 6$.
+
+Empecemos por la izquierda. En D, MAX elige entre 5 y 2: D vale 5. Así que en B, MIN ya puede
+asegurarse 5 yendo a D. Ahora miramos E: su primera hoja vale 8, así que en E MAX conseguiría al
+menos 8. Pero MIN, en B, nunca irá a E pudiendo ir a D: **la última hoja de E no importa**, valga lo
+que valga. B vale 5, y MAX ya tiene 5 asegurado en la raíz.
+
+Ahora la derecha. En F, MAX consigue 4 (entre 4 y 3), así que en C, MIN puede obligar a 4 o menos.
+Pero MAX ya tiene 5 asegurado yendo a B: **nunca elegirá C**, y todo G sobra. Ni siquiera hace
+falta mirar el 9, ¡el mayor valor del árbol! Si MAX fuera a C, MIN respondería con F, nunca con G.
+
+El juego vale 5, y lo hemos sabido mirando 5 de las 8 hojas. La idea clave: **lo que cada jugador
+ya tiene asegurado en el camino acota lo que interesa más abajo**. Lo que MAX ya tiene asegurado se
+llama $\alpha$, y lo que MIN ya tiene asegurado, $\beta$. En cuanto un nodo ya no puede quedar
+dentro de la ventana $(\alpha, \beta)$, los hijos que le faltan no pueden cambiar la decisión y se
+**podan**.
+
+## La idea en 60 segundos
+
+<ManimVideo video={frontmatter.video} title={frontmatter.title}>
+
+Minimax calcula el valor de un juego desde las hojas, alternando el máximo (MAX) y el mínimo (MIN).
+α-β lleva en cada nodo una ventana $(\alpha, \beta)$ con lo que cada jugador ya tiene asegurado más
+arriba, y deja de mirar hijos en cuanto $\alpha \geq \beta$: lo que falta no puede cambiar la
+decisión. Da el mismo valor que minimax y, con el mejor orden, mira solo unas $2\sqrt{N}$ de las
+$N$ hojas.
+
+</ManimVideo>
+
+## Míralo funcionar
+
+<Demo client:visible>
+  <Code
+    slot="python"
+    code={python}
+    lang="python"
+    themes={{ light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' }}
+    defaultColor={false}
+  />
+</Demo>
+
+Prueba esto:
+
+- Avanza hasta el paso 12: la ventana de E es $\alpha = 8$, $\beta = 5$, ya vacía, y su última hoja
+  se queda sin mirar.
+- Pulsa **Peor jugada primero**: α-β mira las 8 hojas y no poda nada. Vuelve con **Mejor jugada
+  primero**.
+- Pulsa **Peor caso** (16 hojas) y después **Mejor jugada primero**: el contador baja de 16 hojas a 7.
+
+## Pseudocódigo
+
+El pseudocódigo está dentro del reproductor, con la pestaña de Python. Es minimax con dos
+añadidos: la ventana $(\alpha, \beta)$ que recibe cada llamada y una línea que corta el bucle.
+
+- $\alpha$ es lo mínimo que MAX ya tiene asegurado en el camino desde la raíz, y $\beta$ lo máximo
+  que MIN ya tiene asegurado. Al empezar, la ventana es $(-\infty, +\infty)$.
+- Un nodo MAX sube $\alpha$ con cada hijo que mejora; un nodo MIN baja $\beta$.
+- En cuanto $\alpha \geq \beta$, el nodo ya no puede influir en la decisión de más arriba: devuelve
+  lo que tiene sin mirar más hijos.
+
+<Callout kind="note">
+
+Esta es la forma «fail-soft»: un nodo podado devuelve su mejor valor, que es una **cota**. Otros
+textos escriben α-β con dos funciones, una para MAX y otra para MIN
+
+<Cite source={refs.aima} at="cap. 5" />, o con una sola que niega los valores en cada nivel
+(negamax) <Cite source={refs.knuthMoore} />. El valor de la raíz es el mismo.
+
+</Callout>
+
+## El caso general
+
+**Entrada:** un árbol de juego cuyos niveles alternan nodos MAX (la raíz incluida) y MIN, con un
+número en cada hoja: lo que gana MAX si la partida acaba ahí. En la demo el árbol es uniforme: $b$
+hijos por nodo y profundidad $d$, con $N = b^d$ hojas. **Salida:** el **valor minimax** de la
+raíz,
+
+$$
+\mathrm{mm}(v) = \begin{cases} \mathrm{valor}(v) & \text{si } v \text{ es hoja,} \\ \max_h \mathrm{mm}(h) & \text{si } v \text{ es MAX,} \\ \min_h \mathrm{mm}(h) & \text{si } v \text{ es MIN,} \end{cases}
+$$
+
+donde $h$ recorre los hijos de $v$. La mejor jugada es el hijo de la raíz que alcanza ese valor.
+
+Minimax calcula $\mathrm{mm}$ recorriendo el árbol entero. α-β calcula `AlfaBeta(v, α, β)`, que solo
+necesita ser exacto **dentro de la ventana** $(\alpha, \beta)$: fuera de ella le basta una cota,
+porque algún antepasado ya tiene una alternativa mejor. En la raíz, la ventana $(-\infty, +\infty)$
+no deja nada fuera, y el resultado es exacto.
+
+## ¿Por qué es correcto?
+
+**El invariante, en palabras:** lo que devuelve cada llamada es exacto si cae dentro de su ventana,
+y si cae fuera es una cota del lado correcto. En el paso 13 de la demo lo ves: E devuelve 8, que
+solo significa «E vale al menos 8». A B le basta, porque ya tiene 5 y el mínimo entre 5 y algo de
+al menos 8 es 5.
+
+Por eso una poda nunca descarta nada útil. Si en un nodo MAX se llega a $\alpha \geq \beta$, ese
+MAX ya garantiza al menos $\beta$, y el MIN de más arriba que fijó $\beta$ tiene otra jugada que le
+da $\beta$ o menos: nunca dejará llegar aquí. En un nodo MIN es lo mismo, al revés.
+
+<Proof title="Lema 1 (la propiedad fail-soft)">
+
+**Enunciado.** Sea $x$ el valor que devuelve `AlfaBeta(v, α, β)`, con $\alpha < \beta$. Entonces:
+
+1. si $x \leq \alpha$, se cumple $\mathrm{mm}(v) \leq x$;
+2. si $x \geq \beta$, se cumple $\mathrm{mm}(v) \geq x$;
+3. si $\alpha < x < \beta$, se cumple $\mathrm{mm}(v) = x$.
+
+**Prueba**, por inducción sobre la altura de $v$. Si $v$ es una hoja,
+$x = \mathrm{valor}(v) = \mathrm{mm}(v)$ y se cumplen los tres casos. Sea $v$ un nodo MAX con hijos
+$h_1, \dots, h_b$; el caso MIN es simétrico. Llamamos $x_i$ a lo que devuelve $h_i$ y $\alpha_i$ al
+valor de $\alpha$ con el que se llama a $h_i$. Como el bucle no cortó antes, $\alpha_i < \beta$, y
+la hipótesis de inducción vale para cada hijo que se mira. Sea $h_k$ el último hijo mirado, de modo
+que $x = \max(x_1, \dots, x_k)$.
+
+- _Hubo poda_ ($\alpha \geq \beta$ tras mirar $h_k$). Como $\alpha < \beta$ al entrar, la poda la
+  provocó $x \geq \beta$. Ese $x$ es algún $x_j \geq \beta$, y por el caso 2 en $h_j$,
+  $\mathrm{mm}(v) \geq \mathrm{mm}(h_j) \geq x$: vale el caso 2.
+- _No hubo poda_ ($k = b$ y $x < \beta$). Cada $x_i \leq x < \beta$, así que por la hipótesis
+  $\mathrm{mm}(h_i) \leq x_i$ (casos 1 y 3), y entonces $\mathrm{mm}(v) \leq x$, que ya es el
+  caso 1. Si además $\alpha < x$, sea $h_j$ el primer hijo con $x_j = x$. Los anteriores
+  devolvieron menos, así que $\alpha_j = \max(\alpha, x_1, \dots, x_{j-1}) < x_j < \beta$, y por el
+  caso 3, $\mathrm{mm}(h_j) = x$. Luego $\mathrm{mm}(v) = x$: vale el caso 3.
+
+**Terminación.** Cada llamada recursiva baja un nivel del árbol, que tiene profundidad $d$, y el
+bucle de cada llamada da como mucho $b$ vueltas. Así que toda llamada termina, y en total se visita
+cada nodo del árbol como mucho una vez.
+
+**Consecuencia.** En la raíz, con la ventana $(-\infty, +\infty)$, solo cabe el caso 3: α-β
+devuelve exactamente el valor minimax, y el hijo que lo alcanza es la mejor jugada. Con la
+terminación, α-β es correcto: correctitud parcial más terminación.
+
+</Proof>
+
+## ¿Cuánto cuesta?
+
+Contamos **hojas evaluadas**, el contador «hojas» del reproductor. En un juego real cada hoja es una
+posición que hay que evaluar, y eso es lo caro. Además, cada nodo que se visita tiene alguna hoja
+evaluada debajo (siempre se mira su primer hijo), así que el número de nodos visitados es como
+mucho $d + 1$ veces el de hojas evaluadas.
+
+- **Peor caso:** si cada jugador mira primero su peor jugada, α-β puede no podar nada y mirar las
+  $b^d$ hojas, como minimax: $\Theta(b^d)$.
+- **Mejor caso:** si cada jugador mira primero su mejor jugada, α-β mira exactamente
+  $b^{\lceil d/2 \rceil} + b^{\lfloor d/2 \rfloor} - 1$ hojas <Cite source={refs.knuthMoore} />, del
+  orden de $2\sqrt{N}$. Es como si el árbol tuviera ramificación $\sqrt{b}$: con el mismo esfuerzo
+  se mira el doble de profundo.
+- **Orden al azar:** queda en medio. Pearl demostró que, cuando $d$ crece, el factor de ramificación
+  efectivo tiende a $\xi_b / (1 - \xi_b)$, donde $\xi_b$ es la raíz positiva de $x^b + x - 1 = 0$;
+  para $b = 2$ es la razón áurea, $\varphi \approx 1{,}618$, en lugar de 2
+  <Cite source={refs.pearl} />.
+
+<Proof title="Lema 2 (el mejor caso, con recurrencias)">
+
+**Enunciado.** Si los hijos de cada nodo están en el mejor orden y las hojas son distintas, α-β
+evalúa $b^{\lceil d/2 \rceil} + b^{\lfloor d/2 \rfloor} - 1$ hojas.
+
+**Esbozo.** Con el mejor orden, el primer hijo de cada nodo es el que da su valor, y los nodos que
+se visitan son de tres tipos <Cite source={refs.knuthMoore} />:
+
+- **tipo 1**, los del camino principal: se miran todos sus hijos; el primero es de tipo 1 y los
+  demás, de tipo 2;
+- **tipo 2**: su primer hijo ya provoca la poda, así que solo se mira ese, que es de tipo 3;
+- **tipo 3**: no puede haber poda; se miran todos sus hijos, que son de tipo 2.
+
+Llamamos $T_1(h)$, $T_2(h)$ y $T_3(h)$ a las hojas que se miran bajo un nodo de cada tipo a altura
+$h$, con $T_1(0) = T_2(0) = T_3(0) = 1$:
+
+$$
+\begin{aligned} T_1(h) &= T_1(h-1) + (b-1)\,T_2(h-1), \\ T_2(h) &= T_3(h-1), \\ T_3(h) &= b\,T_2(h-1). \end{aligned}
+$$
+
+De las dos últimas, $T_2(h) = b\,T_2(h-2)$, así que $T_2(h) = b^{\lfloor h/2 \rfloor}$. Desplegando
+la primera desde $h = d$ hasta $h = 0$:
+
+$$
+T_1(d) = 1 + (b-1) \sum_{j=0}^{d-1} b^{\lfloor j/2 \rfloor} = b^{\lceil d/2 \rceil} + b^{\lfloor d/2 \rfloor} - 1.
+$$
+
+La última igualdad sale de sumar las dos series geométricas, la de los exponentes pares y la de los
+impares. Por ejemplo, con $b = 2$ y $d = 3$: $1 + 1 \cdot (1 + 1 + 2) = 5$, las 5 hojas de la demo.
+
+</Proof>
+
+El espacio extra es la pila de llamadas: un marco por nivel, con $\alpha$, $\beta$, `mejor` y el
+hijo por el que va, es decir, $\Theta(d)$. El árbol no hace falta guardarlo entero: en un juego real
+se genera mientras se recorre.
+
+<Complexity
+  time="\Theta(b^d)"
+  timeNote="peor caso; con el mejor orden, b^⌈d/2⌉ + b^⌊d/2⌋ − 1 hojas"
+  space="\Theta(d)"
+/>
+
+En la demo, con $b = 2$ y $d = 3$, α-β mira 5 de las 8 hojas: justo el mínimo del mejor caso.
+
+## ¿Se puede hacer mejor?
+
+En el peor caso, no. Contamos las hojas que evalúa un algoritmo **determinista** que solo conoce el
+valor de una hoja si la evalúa.
+
+- **Hay que mirarlas todas.** Con valores 0 y 1, un nodo MAX es un «o» y un nodo MIN es un «y». Un
+  adversario puede hacer que ningún nodo quede decidido hasta mirar su última hoja: en un «o», hace
+  que valga 0 cada hijo que se termina de mirar mientras queden otros; en un «y», que valga 1. Así
+  la raíz tampoco queda decidida hasta la última hoja, y cualquier algoritmo determinista necesita
+  las $b^d$ <Cite source={refs.motwaniRaghavan} at="§2.1" />. α-β, que en el peor caso mira $b^d$,
+  es **óptimo**.
+- **Y aun con suerte hay un mínimo.** Para certificar que el juego vale $v$ hace falta una
+  estrategia de MAX que garantice al menos $v$ (un hijo en cada nodo MAX y todos en cada MIN:
+  $b^{\lfloor d/2 \rfloor}$ hojas) y una de MIN que garantice como mucho $v$
+  ($b^{\lceil d/2 \rceil}$ hojas), y las dos comparten una sola hoja. Por eso ningún algoritmo mira
+  menos de $b^{\lceil d/2 \rceil} + b^{\lfloor d/2 \rfloor} - 1$ hojas, y α-β con el mejor orden
+  mira justo esas <Cite source={refs.knuthMoore} />.
+
+<LowerBound
+  bound="\Omega(b^d)"
+  model="algoritmos deterministas que evalúan hojas, en el peor caso"
+  optimal={true}
+/>
+
+<Callout kind="idea">
+
+La brecha está en el **azar**. Si un algoritmo elige al azar qué hijo mirar primero y para en
+cuanto el nodo queda decidido, en un árbol binario de «o» e «y» con $n$ hojas mira en promedio como
+mucho unas $n^{0{,}793}$, sea cual sea el árbol <Cite source={refs.motwaniRaghavan} at="§2.1" />.
+El adversario no puede preparar el peor orden porque no sabe cuál se va a elegir.
+
+</Callout>
+
+## Compruébalo tú
+
+La gráfica cuenta las hojas que mira α-β en árboles binarios con $N = 2^d$ hojas, de $d = 4$ a
+$d = 12$, y valores distintos. Con el **mejor orden**, la medida cae exactamente sobre
+$2^{\lceil d/2 \rceil} + 2^{\lfloor d/2 \rfloor} - 1$, que crece como $\sqrt{N}$. Con el **peor
+orden**, casi toca la de minimax, $N$: desde $d = 4$ pueden quedar algunas podas profundas. Con el
+**orden al azar**, queda en medio.
+
+<Experiment client:visible />
+
+## Frente a minimax sin poda
+
+Minimax sin poda mira siempre las $N = b^d$ hojas, sea cual sea el orden. Con el árbol de ejemplo,
+minimax mira 8 hojas y α-β, 5. Pulsa **Peor jugada primero**: α-β también mira las 8, porque el
+orden lo es todo. Con **Peor caso** y después **Mejor jugada primero**, α-β baja de 16 hojas a 7,
+mientras minimax sigue en 16.
+
+<Comparison client:visible />
+
+## Errores comunes
+
+- **Creer que α-β puede cambiar la respuesta.** El valor de la raíz y la mejor jugada son los de
+  minimax (Lema 1). Lo que cambia son los valores de los nodos podados: son **cotas**, no valores
+  exactos.
+- **Pensar que con el peor orden nunca poda.** Con hojas distintas es cierto hasta 3 niveles, pero
+  desde 4 pueden quedar **podas profundas**: un MIN del nivel 3 hereda $\alpha$ de la raíz. Prueba
+  en la demo $b = 2$ con las hojas 14, 2, 9, 8, 10, 4, 13, 5, 16, 6, 12, 11, 3, 1, 15, 7: están en el
+  peor orden y aun así se salta una hoja.
+- **Pasar a cada hijo la ventana con la que se entró.** El resultado sigue siendo correcto, pero se
+  poda mucho menos: cada hijo debe recibir el $\alpha$ (o el $\beta$) ya mejorado por sus hermanos
+  anteriores.
+- **Cortar solo con $\alpha > \beta$.** También es correcto, pero no poda en los empates, que con
+  valores enteros son frecuentes.
+- **Olvidar que las hojas de un juego real son estimaciones.** Los programas no llegan al final de
+  la partida: cortan a una profundidad fija y estiman cada posición con una función heurística
+  <Cite source={refs.aima} at="cap. 5" />. α-β calcula el minimax de esas estimaciones, no el valor
+  real del juego.
+
+## Variantes y extensiones
+
+- **Negamax:** como $\min(a, b) = -\max(-a, -b)$, α-β se escribe con una sola función que niega los
+  valores en cada nivel <Cite source={refs.knuthMoore} />.
+- **Ordenar las jugadas:** la profundización iterativa (buscar a profundidad 1, 2, 3…) y las tablas
+  de transposición permiten probar primero la jugada que fue mejor en la búsqueda anterior y
+  acercarse al mejor caso <Cite source={refs.aima} at="cap. 5" />.
+- **Ventanas estrechas:** buscar con una ventana mínima, $(\alpha, \alpha + 1)$, solo responde «¿esta
+  jugada mejora o no?», pero poda muchísimo. Variantes como PVS o MTD(f) se basan en esa idea.
+- **Juegos con azar:** en el backgammon, los dados añaden nodos de azar que promedian a sus hijos
+  (expectiminimax), y la poda queda más limitada <Cite source={refs.aima} at="cap. 5" />.
+- **Monte Carlo Tree Search:** cuando $b$ es enorme, como en el go, la búsqueda exhaustiva se
+  cambia por simulaciones de partidas al azar <Cite source={refs.aima} at="cap. 5" />.
+
+## Pon a prueba lo aprendido
+
+<Quiz>
+  <Question id="traza" options={['5', '6', '7', '8']} answer={1}>
+    En el árbol de la demo, cambia la hoja 4 de 4 a 7: las hojas quedan
+    5, 2, 8, 1, 7, 3, 9, 6. ¿Cuántas hojas mira α-β?
+    <Fragment slot="explanation">
+
+F vale ahora 7, que es mayor que $\alpha = 5$: C ya no se poda, y MIN mira G con la ventana
+$(5, 7)$. En G, la primera hoja, 9, es mayor o igual que $\beta = 7$ y poda el 6. Se miran 5, 2,
+8, 7, 3 y 9: seis hojas, y el juego vale 7, porque MAX elige C. Compruébalo escribiendo esas hojas
+en la demo.
+
+    </Fragment>
+
+  </Question>
+  <Question
+    id="ventana"
+    options={[
+      'Lo mínimo que MAX y lo máximo que MIN ya tienen asegurado en el camino desde la raíz',
+      'Los valores de los dos primeros hijos del nodo',
+      'El menor y el mayor valor de las hojas del árbol',
+    ]}
+    answer={0}
+  >
+    En un nodo, ¿qué representan $\alpha$ y $\beta$?
+    <Fragment slot="explanation">
+
+Por eso solo importa lo que cae entre ellos: un valor por debajo de $\alpha$ nunca lo elegirá MAX,
+que ya tiene $\alpha$ en otra rama, y uno por encima de $\beta$ nunca lo permitirá MIN.
+
+    </Fragment>
+
+  </Question>
+  <Question id="mejor" options={['9', '17', '27', '81']} answer={1}>
+    Con $b = 3$, $d = 4$ y el mejor orden, ¿cuántas hojas mira α-β?
+    <Fragment slot="explanation">
+
+$b^{\lceil d/2 \rceil} + b^{\lfloor d/2 \rfloor} - 1 = 3^2 + 3^2 - 1 = 17$, frente a las
+$3^4 = 81$ que mira minimax.
+
+    </Fragment>
+
+  </Question>
+  <Question
+    id="profundidad"
+    options={[
+      'Porque mira del orden de √(bᵈ) hojas: con el esfuerzo de minimax a profundidad d, llega a 2d',
+      'Porque evalúa cada hoja el doble de rápido que minimax',
+      'Porque descarta la mitad de los niveles del árbol',
+    ]}
+    answer={0}
+  >
+    ¿Por qué se dice que, con buen orden, α-β permite mirar casi el doble de profundo?
+    <Fragment slot="explanation">
+
+$b^{d/2} = (\sqrt{b})^d$: es como un árbol con ramificación $\sqrt{b}$. Con unas $2b^d$ hojas, poco
+más de las $b^d$ que minimax mira a profundidad $d$, α-β con el mejor orden llega a profundidad
+$2d$.
+
+    </Fragment>
+
+  </Question>
+</Quiz>
+
+## Referencias
+
+<References items={Object.values(refs)} />

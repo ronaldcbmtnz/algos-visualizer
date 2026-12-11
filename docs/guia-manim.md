@@ -79,13 +79,16 @@ Lo que da `estilo.py`:
 |---|---|
 | `PAPER`, `INK`, `INK_MUTED`, `PRIMARY`… | Colores del tema claro de `palette.json`. **Nunca escribas un color a mano.** |
 | `STATES["current"].fill` / `.on` / `.label` | Color de un estado, color del texto encima y su nombre visible. |
-| `text(…)`, `mono(…)` | Prosa en Atkinson Hyperlegible Next; valores y código en JetBrains Mono. |
+| `text(…)`, `mono(…)` | Prosa en Atkinson Hyperlegible Next; valores y código en JetBrains Mono. Atkinson no trae el griego (salvo π y Ω): `text()` toma esas letras de JetBrains Mono, así que «α-β» se escribe tal cual. |
 | `MathTex(…)` | Fórmulas (LaTeX), ya en color tinta. |
 | `Cell(valor, estado)` | Celda con el color **y la señal redundante** del estado, igual que en la web. |
 | `cell.animate.set_state("visited")` | Cambia el estado con animación. |
 | `CellRow(valores)` | Fila de celdas con índices debajo; `row[i]` es la celda `i`. |
 | `pointer(celda, "i")` | Marcador bajo una celda. |
 | `compare_link(a, b)` | Arco discontinuo con «=?» entre dos elementos que se comparan. |
+| `Node(valor, estado)` | Nodo circular de un árbol, con las mismas señales de estado que `Cell`. `node.animate.set_value("≥8")` cambia su texto. |
+| `layout_tree(hijos)` | Posiciones de un árbol como en la web: hojas en columnas y cada padre centrado sobre sus hijos. |
+| `tree_edge(a, b, estado)` | Arista entre dos nodos: neutra, de color, con trazo doble («aceptado») o discontinua («descartado»). |
 | `highlight(texto)` | Fondo de marcador del estado «pista» (su único uso permitido). |
 | `legend([...])` | Leyenda de los estados que aparecen. |
 | `self.title_card(título, subtítulo)` | Portada de unos 3 s. |
