@@ -213,16 +213,25 @@ de corte con su descripción de commit.
 
 ## Fase E — Corte vertical: KMP → commit 6
 
-- [ ] T36 — `algorithm.ts`: tabla π, KMP y búsqueda ingenua; `generateSteps` con fases y
+- [x] T36 — `algorithm.ts`: tabla π, KMP y búsqueda ingenua; `generateSteps` con fases y
   contadores. Pruebas: oráculo, invariantes y tope de pasos · cubre: REQ-2.9 · hecho cuando: las
   pruebas pasan.
-- [ ] T37 — `input.ts`, `pseudocode.ts` e `implementation.py` con doctests · cubre: REQ-2.8,
+  - Forma con una comparación por vuelta en los dos bucles (`Prefijo` y `KMP`), así vueltas y
+    comparaciones son lo mismo y el potencial 2i − q da ≤ 2n directamente. Cada comparación son
+    dos pasos: la pregunta («comparando» con «=?») y su consecuencia.
+  - Invariante probado en cada paso: P[0..q − 1] = T[i − q..i − 1] y todo prefijo más largo que
+    termine en i − 1 ya no se puede alargar con T[i] (no se pierde ninguna aparición).
+- [x] T37 — `input.ts`, `pseudocode.ts` e `implementation.py` con doctests · cubre: REQ-2.8,
   REQ-3.1 a REQ-3.4 · (dep: T36)
-- [ ] T38 — `Visualizer` y `Demo` (texto y patrón alineados, arco de comparación, tabla π), más
+- [x] T38 — `Visualizer` y `Demo` (texto y patrón alineados, arco de comparación, tabla π), más
   la demo de comparación con la búsqueda ingenua · cubre: REQ-2.1, REQ-6.1 · (dep: T37)
-- [ ] T39 — `index.mdx`: las 15 secciones, con referencias, quiz y experimento · cubre: REQ-4.1 a
+- [x] T39 — `index.mdx`: las 15 secciones, con referencias, quiz y experimento · cubre: REQ-4.1 a
   REQ-4.7, REQ-6.2, REQ-7.1 · (dep: T38)
-- [ ] T40 — Escena Manim, video y resumen · cubre: REQ-5.1 a REQ-5.6 · (dep: T35) [P]
+  - Las apariciones ya encontradas llevan el fondo de marcador «pista» detrás del texto (su único
+    uso según la guía visual); la celda de π consultada, también.
+- [x] T40 — Escena Manim, video y resumen · cubre: REQ-5.1 a REQ-5.6 · (dep: T35) [P]
+  - Evidencia (2026-12-11): `public/videos/kmp.mp4`, 83 s y 1,59 MB, música a −23,4 LUFS; página
+    publicada (`draft: false`) revisada con `npm run preview` en claro, oscuro y 375 px.
 - [ ] T41 — **🧑 usuario** revisa la página de KMP; con sus comentarios ajusto las guías y la
   plantilla · cubre: — · hecho cuando: el usuario aprueba la plantilla.
 

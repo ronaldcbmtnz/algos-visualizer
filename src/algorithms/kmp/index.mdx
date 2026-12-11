@@ -1,0 +1,388 @@
+---
+title: 'Knuth-Morris-Pratt (KMP)'
+summary: 'Busca un patrón en un texto sin retroceder nunca en el texto.'
+area: cadenas
+paradigms: [preprocesamiento]
+techniques: [amortizado, adversario]
+cost:
+  time: '\Theta(n + m)'
+  timeNote: 'todos los casos; como mucho 2n + 2m comparaciones'
+  space: '\Theta(m)'
+lowerBound:
+  bound: '\Omega(n + m)'
+  model: 'cualquier algoritmo que lea caracteres del texto y del patrón (con m ≤ n)'
+  optimal: true
+video:
+  src: kmp.mp4
+  poster: kmp.webp
+  seconds: 83
+difficulty: intermedio
+order: 1
+draft: false
+---
+
+import { Code } from 'astro:components';
+import Callout from '@/components/content/Callout.astro';
+import Cite from '@/components/content/Cite.astro';
+import Complexity from '@/components/content/Complexity.astro';
+import LowerBound from '@/components/content/LowerBound.astro';
+import ManimVideo from '@/components/content/ManimVideo.astro';
+import Proof from '@/components/content/Proof.astro';
+import Question from '@/components/content/Question.astro';
+import Quiz from '@/components/content/Quiz.astro';
+import References from '@/components/content/References.astro';
+import Comparison from './Comparison.tsx';
+import Demo from './Demo.tsx';
+import Experiment from './Experiment.tsx';
+import python from './implementation.py?raw';
+import { refs } from './references';
+
+## ¿Para qué sirve?
+
+Cada vez que pulsas Ctrl+F, un programa busca una palabra dentro de un texto. Lo mismo hace un
+antivirus que busca una firma dentro de un archivo, o un biólogo que busca una secuencia corta
+dentro de un genoma de millones de letras. En todos los casos la pregunta es la misma: **¿dónde
+aparece el patrón dentro del texto?**
+
+La forma obvia es probar cada posición. Funciona, pero puede repetir muchísimo trabajo. KMP hace la
+misma búsqueda leyendo cada letra del texto **una sola vez, sin volver atrás**.
+
+## Intuición con un ejemplo
+
+Busquemos el patrón $P = \texttt{ababa}$ en el texto $T = \texttt{abababacababa}$.
+
+La búsqueda ingenua coloca el patrón en la posición 0 y compara letra a letra: las cinco coinciden,
+así que hay una aparición. Luego lo coloca en la posición 1 y **vuelve a leer** el texto desde
+$T[1]$, aunque ya lo había leído. Cada vez que algo falla, retrocede en el texto y empieza de cero.
+
+Ahora fíjate en lo que ya sabemos tras encontrar $\texttt{ababa}$ en la posición 0: las últimas
+letras leídas, $\texttt{aba}$, **son también el principio del patrón**. No hace falta volver a
+compararlas: podemos deslizar el patrón dos posiciones y seguir comparando justo donde íbamos, con
+la cuarta letra del patrón. Así aparece la segunda aparición, en la posición 2, que se solapa con
+la primera.
+
+Más adelante, en la $\texttt{c}$ de la posición 7, el patrón falla. Otra vez no retrocedemos en el
+texto: deslizamos el patrón al siguiente trozo que podría seguir encajando, y cuando no queda
+ninguno, simplemente avanzamos.
+
+La idea clave: **lo que ya coincidió nos dice cuánto deslizar el patrón**, y eso solo depende del
+patrón. Por eso KMP lo calcula antes de empezar, en una tabla $\pi$: $\pi[i]$ es el largo del
+trozo más largo que es a la vez principio y final de $P[0..i]$ (sin ser la palabra entera). Para
+$\texttt{ababa}$, $\pi = [0, 0, 1, 2, 3]$.
+
+## La idea en 60 segundos
+
+<ManimVideo video={frontmatter.video} title={frontmatter.title}>
+
+Cuando el patrón falla a mitad de camino, la búsqueda ingenua vuelve atrás en el texto. KMP no:
+sabe que las letras ya leídas son el principio del patrón y lo desliza hasta el siguiente trozo
+que encaja. Ese salto se calcula antes, en la tabla π. Como el texto nunca retrocede, la búsqueda
+hace como mucho $2n$ comparaciones.
+
+</ManimVideo>
+
+## Míralo funcionar
+
+<Demo client:visible>
+  <Code
+    slot="python"
+    code={python}
+    lang="python"
+    themes={{ light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' }}
+    defaultColor={false}
+  />
+</Demo>
+
+Prueba esto:
+
+- Avanza hasta la primera aparición y mira qué pasa con $q$ justo después: no vuelve a 0.
+- Fíjate en la $\texttt{c}$: el patrón se desliza dos veces seguidas, y el índice $i$ del texto
+  no se mueve.
+- Pulsa **Peor caso** y mira el contador de comparaciones al final: nunca pasa de $2n + 2m$.
+
+## Pseudocódigo
+
+El pseudocódigo está dentro del reproductor, junto a la pestaña de Python. Las dos funciones tienen
+la misma forma: un bucle que **compara una vez por vuelta** y, según el resultado, hace una de
+tres cosas.
+
+- **Coinciden:** avanzan los dos índices.
+- **No coinciden y aún hay algo alineado ($q > 0$ o $k > 0$):** el patrón se desliza con la tabla
+  $\pi$ y el índice de arriba no se mueve.
+- **No coinciden y no queda nada alineado:** solo avanza el índice de arriba.
+
+Que `Prefijo` y `KMP` se parezcan tanto no es casualidad: calcular $\pi$ es buscar el patrón
+dentro de sí mismo.
+
+<Callout kind="note">
+
+En CLRS <Cite source={refs.clrs} at="§32.4" /> los índices empiezan en 1 y la tabla se escribe
+$\pi[q]$ para el prefijo de largo $q$. Aquí empiezan en 0, como en Python, y $\pi[i]$ es para
+$P[0..i]$: son los mismos números, desplazados una posición.
+
+</Callout>
+
+## El caso general
+
+**Entrada:** un texto $T$ de largo $n$ y un patrón $P$ de largo $m \geq 1$, sobre cualquier
+alfabeto. **Salida:** todas las posiciones $s$ tales que $T[s..s+m-1] = P$.
+
+Un **borde** de una palabra $x$ es una palabra que es a la vez prefijo y sufijo de $x$, sin ser
+$x$ entera. Por ejemplo, los bordes de $\texttt{ababa}$ son $\texttt{aba}$, $\texttt{a}$ y la
+palabra vacía. La **tabla π** guarda, para cada prefijo del patrón, el largo de su borde más largo:
+
+$$
+\pi[i] = \max \{\, k < i + 1 : P[0..k-1] \text{ es sufijo de } P[0..i] \,\}.
+$$
+
+KMP trabaja en dos fases:
+
+1. **Preprocesamiento:** calcula $\pi$ en tiempo $\Theta(m)$.
+2. **Búsqueda:** recorre el texto con un índice $i$ que nunca retrocede y mantiene en $q$ cuántas
+   letras del patrón están alineadas y coinciden. Cuando la siguiente falla, en vez de empezar de
+   cero prueba con $q \gets \pi[q-1]$: el borde más largo de lo que ya coincidía.
+
+## ¿Por qué es correcto?
+
+Todo descansa en una observación: si ya sabemos que $P[0..q-1]$ coincide con el final del texto
+leído, entonces cualquier otro principio del patrón que también coincida con ese final tiene que
+ser un **borde** de $P[0..q-1]$. Y los bordes de una palabra se recorren de mayor a menor con la
+propia tabla: $q, \pi[q-1], \pi[\pi[q-1]-1], \dots$ Así que deslizar el patrón con $\pi$ prueba
+todas las alineaciones que podrían funcionar, en orden, sin saltarse ninguna.
+
+<Proof title="Lema 1 (los bordes de un borde)">
+
+**Enunciado.** Si $b$ es el borde más largo de $x$, los bordes de $x$ más cortos que $b$ son
+exactamente los bordes de $b$. En consecuencia, los bordes de $P[0..i]$, de mayor a menor, tienen
+largos $\pi[i], \pi[\pi[i]-1], \pi[\pi[\pi[i]-1]-1], \dots$ hasta llegar a 0.
+
+**Prueba.** Sea $c$ un borde de $x$ más corto que $b$. Como $c$ y $b$ son prefijos de $x$, $c$ es
+prefijo de $b$; como ambos son sufijos de $x$, $c$ es sufijo de $b$. Luego $c$ es borde de $b$. Al
+revés, un borde de $b$ es prefijo de $b$, que es prefijo de $x$, y sufijo de $b$, que es sufijo de
+$x$: es borde de $x$. Aplicando esto repetidamente se obtiene la cadena de bordes.
+
+**Consecuencia para `Prefijo`.** Un borde no vacío de $P[0..i]$ es un borde de $P[0..i-1]$
+alargado con $P[i]$. El bucle prueba los bordes de $P[0..i-1]$ de mayor a menor (la cadena del
+lema) y se queda con el primero que se puede alargar, o con 0 si ninguno se puede: ese es
+$\pi[i]$.
+
+</Proof>
+
+<Proof title="Lema 2 (invariante de la búsqueda)">
+
+**Enunciado.** Al empezar cada vuelta del bucle de `KMP` se cumple:
+
+1. $P[0..q-1] = T[i-q..i-1]$ y $q < m$;
+2. ningún prefijo de $P$ de largo $L$, con $q < L < m$, que termine en $T[i-1]$ se puede alargar
+   con $T[i]$;
+3. se reportaron exactamente las apariciones que terminan antes de la posición $i$.
+
+**Inicialización.** Con $i = q = 0$, las tres afirmaciones se cumplen sin nada que comprobar.
+
+**Mantenimiento.** Hay tres casos.
+
+- _$T[i] = P[q]$._ El prefijo de largo $q + 1$ termina en $T[i]$. Es el más largo: uno mayor
+  vendría de un prefijo de largo $L > q$ terminado en $T[i-1]$ que se alarga con $T[i]$, y la
+  afirmación 2 lo impide. Si $q + 1 = m$ hay una aparición que termina en $T[i]$, y se reporta;
+  después $q \gets \pi[m-1]$, el borde más largo, que por el Lema 1 es el prefijo más largo
+  (menor que $m$) que termina en $T[i]$. En ambos casos, al avanzar $i$ valen 1 y 2. Y si una
+  aparición termina en $T[i]$, su prefijo de largo $m - 1$ termina en $T[i-1]$ y se alarga con
+  $T[i]$; por 2, no es más largo que $q$, así que $q = m - 1$ y la aparición se reporta: vale 3.
+- _$T[i] \neq P[q]$ y $q > 0$._ Por el Lema 1, los prefijos terminados en $T[i-1]$ más cortos que
+  $q$ son los bordes de $P[0..q-1]$, y el más largo es $\pi[q-1]$. Los que hay entre $\pi[q-1]$ y
+  $q$ no terminan en $T[i-1]$, y $q$ acaba de fallar: tras $q \gets \pi[q-1]$ siguen valiendo
+  1, 2 y 3 con el mismo $i$.
+- _$T[i] \neq P[0]$ y $q = 0$._ Ningún prefijo no vacío termina en $T[i]$, porque todos los
+  candidatos ya fallaron. Al avanzar $i$ con $q = 0$, valen 1, 2 y 3.
+
+**Terminación.** El bucle acaba con $i = n$; por la afirmación 3, se reportaron todas las
+apariciones del texto.
+
+</Proof>
+
+## ¿Cuánto cuesta?
+
+Contamos **comparaciones de un carácter con otro**, el mismo contador del reproductor. Cada vuelta
+de cada bucle hace exactamente una, así que basta contar vueltas.
+
+En la búsqueda, el índice $q$ puede bajar varias veces seguidas en una misma posición del texto,
+así que una sola posición puede costar varias comparaciones. Pero $q$ solo sube de uno en uno y
+siempre junto con $i$: **no puede bajar más de lo que subió**. Eso es un análisis amortizado.
+
+<Proof title="Lema 3 (como mucho 2n comparaciones en la búsqueda)">
+
+**Enunciado.** La búsqueda hace como mucho $2n$ comparaciones, y `Prefijo` como mucho $2m - 2$.
+
+**Prueba (método del potencial).** Tomamos $\Phi = 2i - q$. Al empezar, $\Phi = 0$. Veamos cuánto
+cambia en cada vuelta:
+
+- si coinciden, $i$ y $q$ suben 1: $\Phi$ sube 1 (y si después $q \gets \pi[m-1] < m$, sube más);
+- si no coinciden y $q > 0$, $q$ baja al menos 1 porque $\pi[q-1] < q$: $\Phi$ sube al menos 1;
+- si no coinciden y $q = 0$, $i$ sube 1: $\Phi$ sube 2.
+
+Así que cada vuelta aumenta $\Phi$ en al menos 1. Como $i \leq n$ y $q \geq 0$, nunca pasa de
+$2n$: hay como mucho $2n$ vueltas, es decir, $2n$ comparaciones. En `Prefijo`, con
+$\Phi = 2i - k$, se empieza en 2 y se termina como mucho en $2m$: $2m - 2$ comparaciones.
+
+</Proof>
+
+Además, cada posición del texto necesita al menos una comparación y cada posición del patrón
+(salvo la primera) también, así que nunca se baja de $n + m - 1$. El costo es $\Theta(n + m)$ en
+todos los casos. El espacio extra es la tabla $\pi$, de $m$ números.
+
+<Complexity
+  time="\Theta(n + m)"
+  timeNote="todos los casos; como mucho 2n + 2m comparaciones"
+  space="\Theta(m)"
+/>
+
+En el ejemplo de la demo, con $n = 13$ y $m = 5$, KMP hace 4 comparaciones para la tabla y 15 en
+la búsqueda, lejos de la cota de 26.
+
+## ¿Se puede hacer mejor?
+
+No, salvo en la constante. Supongamos $m \leq n$; si el patrón es más largo que el texto, la
+respuesta se sabe sin leer nada.
+
+- **Hay que leer todo el patrón.** Si un algoritmo no mira alguna letra $P[j]$, un adversario
+  puede escoger un texto que contenga el patrón y luego cambiar esa letra: la respuesta cambia
+  y el algoritmo no se entera.
+- **Hay que leer casi todo el texto.** Con $m = 1$ es evidente: la letra buscada puede estar en
+  cualquier casilla que no se mire. En general, Rivest demostró con un argumento adversario que
+  en el peor caso cualquier algoritmo examina al menos $n - m + 1$ letras del texto
+  <Cite source={refs.rivest} />.
+
+Sumando, cualquier algoritmo necesita $\Omega(n + m)$ operaciones en el peor caso, y KMP la
+alcanza: es **asintóticamente óptimo** <Cite source={refs.kmp} />.
+
+<LowerBound
+  bound="\Omega(n + m)"
+  model="cualquier algoritmo que lea caracteres del texto y del patrón (con m ≤ n)"
+  optimal={true}
+/>
+
+<Callout kind="idea">
+
+La cota habla del **problema**, no de KMP: ningún algoritmo, por ingenioso que sea, puede
+garantizar la respuesta sin leer la entrada. Lo notable de KMP es que la lee **una sola vez** y en
+orden, así que también sirve para textos que llegan por partes (un flujo de red, un archivo
+enorme) sin guardarlos enteros.
+
+</Callout>
+
+## Compruébalo tú
+
+La cota de $2n$ es para el peor caso. Con un texto $\texttt{aaa}\dots\texttt{a}$ y el patrón
+$\texttt{aaaab}$, KMP la roza: casi cada letra del texto se compara dos veces. Con un texto al
+azar, el patrón suele fallar pronto y el número de comparaciones queda bastante más abajo.
+
+<Experiment client:visible />
+
+## Frente a la solución ingenua
+
+La búsqueda ingenua prueba cada posición $s$ y compara letra a letra hasta el primer fallo. En el
+peor caso hace $(n - m + 1) \cdot m$ comparaciones, es decir, $\Theta(nm)$. Pulsa **Peor caso**:
+con $n = 24$ y el patrón $\texttt{aaaab}$, la ingenua hace 100 comparaciones y KMP 51 (7 para la
+tabla y 44 para la búsqueda).
+
+<Comparison client:visible />
+
+## Errores comunes
+
+- **Pensar que $\pi[i]$ puede ser $i + 1$.** El borde es _propio_: no puede ser la palabra entera.
+  Si lo fuera, el patrón «se deslizaría» cero posiciones y el bucle no avanzaría nunca.
+- **Volver a $q = 0$ tras una aparición.** Se pierden las apariciones solapadas: en
+  $\texttt{aaaa}$, el patrón $\texttt{aa}$ aparece en 0, 1 y 2. Lo correcto es $q \gets \pi[m-1]$.
+- **Mezclar índices desde 0 y desde 1.** Si se copia $\pi$ de CLRS a un código indexado desde 0
+  sin desplazarla, todos los saltos quedan una posición corridos.
+- **Creer que KMP siempre gana en la práctica.** Con alfabetos grandes y textos naturales, la
+  búsqueda ingenua casi siempre falla en la primera letra y también hace unas $n$ comparaciones.
+  La ventaja de KMP es la **garantía** en el peor caso y no retroceder nunca en el texto.
+
+## Variantes y extensiones
+
+- **Autómata de KMP** <Cite source={refs.clrs} at="§32.3" />: precalcula una transición para cada
+  estado $q$ y cada letra del alfabeto, y busca con exactamente $n$ pasos, a costa de
+  $\Theta(m\,|\Sigma|)$ de preprocesamiento.
+- **Aho-Corasick:** generaliza la tabla π a un árbol de prefijos para buscar muchos patrones a la
+  vez <Cite source={refs.gusfield} />.
+- **Boyer-Moore:** compara el patrón de derecha a izquierda y, en textos naturales, se salta letras
+  enteras: suele ser más rápido en la práctica, aunque su análisis es más delicado
+  <Cite source={refs.gusfield} />.
+- **Función Z:** otra forma de preprocesar en tiempo lineal, que para cada posición dice cuánto
+  coincide con el principio de la palabra.
+- **Rabin-Karp:** cambia comparar letras por comparar _huellas_ (hashes); es un algoritmo
+  aleatorizado con tiempo esperado lineal.
+
+## Pon a prueba lo aprendido
+
+<Quiz>
+  <Question id="pi" options={['1', '2', '3', '4']} answer={2}>
+    Para el patrón $P = \texttt{aabaaab}$, ¿cuánto vale $\pi[6]$?
+    <Fragment slot="explanation">
+
+$P[0..6] = \texttt{aabaaab}$ termina en $\texttt{aab}$, que también es su principio. Un borde de
+largo 4 sería $\texttt{aaba}$ al principio y $\texttt{aaab}$ al final: no coinciden. Así que
+$\pi[6] = 3$. La tabla completa es $[0, 1, 0, 1, 2, 2, 3]$.
+
+    </Fragment>
+
+  </Question>
+  <Question
+    id="retroceso"
+    options={[
+      'Porque KMP compara el patrón de derecha a izquierda',
+      'Porque las letras ya leídas que coinciden son un principio del patrón, y π dice cuál',
+      'Porque el texto se lee dos veces, una para π y otra para buscar',
+    ]}
+    answer={1}
+  >
+    ¿Por qué KMP nunca necesita retroceder en el texto?
+    <Fragment slot="explanation">
+
+Tras un fallo, lo que hay que saber de las últimas letras leídas ya está en el patrón: coinciden
+con $P[0..q-1]$. El siguiente candidato es su borde más largo, $\pi[q-1]$, y para probarlo basta
+seguir comparando $T[i]$. La tabla π se calcula sobre el patrón, no sobre el texto.
+
+    </Fragment>
+
+  </Question>
+  <Question
+    id="peor"
+    options={[
+      'Un texto aⁿ y el patrón aaaab',
+      'Un texto y un patrón sin letras en común',
+      'Un texto que es el patrón repetido muchas veces',
+    ]}
+    answer={0}
+  >
+    ¿Con qué entrada hace KMP más comparaciones en la búsqueda?
+    <Fragment slot="explanation">
+
+Con $\texttt{a}^n$ y $\texttt{aaaab}$, $q$ sube hasta 4 con las $\texttt{a}$, falla en la
+$\texttt{b}$ y baja de uno en uno: cada subida se paga con una bajada, y el potencial
+$2i - q$ casi llega a $2n$. Sin letras en común, se hace una sola comparación por posición: $n$.
+
+    </Fragment>
+
+  </Question>
+  <Question
+    id="solape"
+    options={['q ← 0', 'q ← π[m − 1]', 'q ← m − 1']}
+    answer={1}
+  >
+    Tras encontrar una aparición ($q = m$), ¿qué hay que hacer para no perder las que se solapan?
+    <Fragment slot="explanation">
+
+$\pi[m-1]$ es el borde más largo del patrón: las últimas $\pi[m-1]$ letras leídas ya son el
+principio de la siguiente aparición posible. Con $q \gets 0$ se perderían; con $q \gets m - 1$ se
+daría por buena una coincidencia que nadie comprobó.
+
+    </Fragment>
+
+  </Question>
+</Quiz>
+
+## Referencias
+
+<References items={Object.values(refs)} />

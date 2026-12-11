@@ -1,0 +1,17 @@
+# Finales de línea LF en todos los sistemas (Prettier los exige; en Windows core.autocrlf
+# convertiría a CRLF al sacar los archivos y `npm run format:check` fallaría solo en local).
+* text=auto eol=lf
+
+# Scripts de PowerShell: CRLF, como espera Windows.
+*.ps1 text eol=crlf
+
+# Binarios: sin conversión.
+*.png binary
+*.jpg binary
+*.webp binary
+*.ico binary
+*.mp4 binary
+*.ogg binary
+*.ttf binary
+*.woff binary
+*.woff2 binary
