@@ -15,11 +15,12 @@ lowerBound:
   bound: 'n - 1 \text{ comparaciones}'
   model: 'algoritmos que solo comparan elementos'
   optimal: true
-# Obligatorio para publicar (30 a 90 s). Mientras no exista, deja draft: true.
-# video:
-#   src: maximo.mp4
-#   poster: maximo.webp
-#   seconds: 60
+# Obligatorio para publicar (30 a 90 s). Lo genera manim/render.ps1 (docs/guia-manim.md), que
+# imprime este bloque. Mientras no exista, quítalo y deja draft: true.
+video:
+  src: maximo.mp4
+  poster: maximo.webp
+  seconds: 46
 difficulty: introductorio
 draft: true
 ---
@@ -29,6 +30,7 @@ import Callout from '@/components/content/Callout.astro';
 import Cite from '@/components/content/Cite.astro';
 import Complexity from '@/components/content/Complexity.astro';
 import LowerBound from '@/components/content/LowerBound.astro';
+import ManimVideo from '@/components/content/ManimVideo.astro';
 import Proof from '@/components/content/Proof.astro';
 import Question from '@/components/content/Question.astro';
 import Quiz from '@/components/content/Quiz.astro';
@@ -54,10 +56,12 @@ La idea clave: **nunca hace falta volver atrás**, porque $m$ resume todo lo que
 
 ## La idea en 60 segundos
 
-{/* Fase D (T34): aquí va <ManimVideo …/> con la portada y el video del algoritmo. */}
+<ManimVideo video={frontmatter.video} title={frontmatter.title}>
 
 En un recorrido de izquierda a derecha, $m$ guarda el mayor elemento visto. Cada elemento nuevo se
 compara una vez con $m$, y al final $m$ es el máximo.
+
+</ManimVideo>
 
 ## Míralo funcionar
 

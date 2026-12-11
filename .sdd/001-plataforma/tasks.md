@@ -172,13 +172,22 @@ de corte con su descripción de commit.
 
 ## Fase D — Pipeline Manim → commit 5
 
-- [ ] T30 — Crear `manim/` con su venv, `requirements.txt` con la versión fijada y comprobación
+- [x] T30 — Crear `manim/` con su venv, `requirements.txt` con la versión fijada y comprobación
   de la instalación · cubre: REQ-5.1 · hecho cuando: `manim checkhealth` pasa.
-- [ ] T31 — `estilo.py`: paleta desde `palette.json`, fuentes y cortinilla "algosMATCOM" · cubre:
+  - Manim CE 0.22.1 en Python 3.13 (no hizo falta bajar a 3.12). `checkhealth` pasa con el venv
+    en el PATH; `render.ps1` usa `python -m manim`, así que no hace falta activarlo.
+- [x] T31 — `estilo.py`: paleta desde `palette.json`, fuentes y cortinilla "algosMATCOM" · cubre:
   REQ-5.1, RNF-7 · (dep: T30, T04)
-- [ ] T32 — **🧑 usuario** elige y descarga una o varias pistas CC0 (yo propongo fuentes);
+  - Decidido con el usuario el 2026-12-10: fuentes TTF oficiales (repositorio de Google Fonts,
+    OFL) en `manim/fuentes/`, porque los woff2 de la web son subconjuntos sin `←`, `≠`…
+  - Además de lo pedido: `Cell` y `CellRow` con las mismas señales de estado que `StateMark`,
+    `compare_link`, `pointer`, `legend`, `highlight` y la escena base `AlgosScene` (portada,
+    narración en pantalla con tiempo de lectura y cortinilla con el logotipo del favicon).
+- [x] T32 — **🧑 usuario** elige y descarga una o varias pistas CC0 (yo propongo fuentes);
   quedan registradas en `manim/musica/CREDITOS.md` · cubre: REQ-5.6, RNF-8 [P]
-- [ ] T33 — `render.ps1`:
+  - Elegida por el usuario el 2026-12-10: «Calm Track» de pmiller (OpenGameArt, CC0), versión en
+    bucle. Registrada en `CREDITOS.md` y en `THIRD_PARTY` (página «Acerca de»).
+- [x] T33 — `render.ps1`:
   - render a 720p30;
   - mezcla de la música a unos −24 LUFS, con fundidos;
   - codificación H.264 + AAC;
@@ -186,10 +195,21 @@ de corte con su descripción de commit.
   - genera la portada `.webp`.
 
   Cubre: REQ-5.5, REQ-5.6 · (dep: T31, T32)
-- [ ] T34 — `ManimVideo.astro`: `preload="none"`, portada, resumen, respaldo si falla la carga y
+  - Además: falla si el video no dura de 30 a 90 s o si la pista no está en `CREDITOS.md`;
+    recodifica con CRF 28 → 31 → 34 antes de rendirse; mide el volumen final (EBU R128); imprime
+    el bloque `video:` de la ficha; `-Quick` hace borradores a 480p15 sin tocar `public/`.
+- [x] T34 — `ManimVideo.astro`: `preload="none"`, portada, resumen, respaldo si falla la carga y
   tarjeta en modo oscuro · cubre: REQ-5.2, REQ-5.3, REQ-5.4 · (dep: T22)
-- [ ] T35 — Escena de prueba y `docs/guia-manim.md` · cubre: — · hecho cuando: el video de
+  - El resumen es el contenido del componente y describe el video (`aria-describedby`). Sin
+    `video` en la ficha dibuja un hueco con aviso; si falta el MP4 o la portada, rompe el build.
+- [x] T35 — Escena de prueba y `docs/guia-manim.md` · cubre: — · hecho cuando: el video de
   prueba se ve en una página borrador · (dep: T33, T34)
+  - Decidido con el usuario el 2026-12-10: la escena de prueba es el video real de la plantilla
+    (`manim/scenes/maximo.py`, modelo para los demás videos).
+  - Evidencia (2026-12-10): `render.ps1 maximo` dio 46 s, 0,84 MB y −24,4 LUFS. En la página
+    borrador solo se descarga la portada hasta pulsar reproducir; se reproduce a 1280×720 con
+    audio; con una fuente rota aparece el aviso y quedan portada y resumen. Revisado a 360 y
+    1280 px, en claro y en oscuro, sin desplazamiento horizontal.
 
 ## Fase E — Corte vertical: KMP → commit 6
 

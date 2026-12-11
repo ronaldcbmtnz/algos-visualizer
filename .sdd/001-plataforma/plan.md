@@ -93,9 +93,11 @@ src/
     ├── acerca.astro            # créditos (RNF-8); los datos, en lib/credits.ts
     └── dev/[demo].astro        # demos de desarrollo: solo con `npm run dev`, no se publican
 manim/
-├── requirements.txt            # manim==<versión fijada>
-├── estilo.py                   # lee ../src/styles/palette.json; fuentes, cortinilla
-├── scenes/<slug>.py
+├── requirements.txt            # manim==0.22.1 (Python 3.13)
+├── estilo.py                   # lee ../src/styles/palette.json; fuentes, celdas con estado,
+│                               #   narración en pantalla y cortinilla (AlgosScene)
+├── fuentes/                    # Atkinson Hyperlegible Next y JetBrains Mono en TTF (OFL)
+├── scenes/<slug>.py            # una escena por algoritmo; modelo: scenes/maximo.py
 ├── musica/                     # pistas CC0 + CREDITOS.md (origen y licencia)
 └── render.ps1                  # render → mezcla de música → H.264 ≤ 4 MB → portada .webp
 public/videos/<slug>.mp4, <slug>.webp
@@ -252,7 +254,7 @@ comentarios; `global.css` muestra los colores del tema activo.
 
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
-| Manim no instala en Python 3.13 en Windows | Bloquea la fase D | venv propio con versión fijada; si falla, Python 3.12 con el lanzador `py`. |
+| Manim no instala en Python 3.13 en Windows | Bloquea la fase D | venv propio con versión fijada; si falla, Python 3.12 con el lanzador `py`. **Resuelto en T30:** 0.22.1 instala en 3.13. |
 | Videos con música por encima de 4 MB | REQ-5.5 | Audio AAC a 64 kbps en mono y CRF ~28; `render.ps1` comprueba el tamaño y falla si se pasa. |
 | Rutas rotas por la subruta de Pages | Enlaces 404 | `withBase()` obligatorio; revisión con `astro preview`; `base` en un solo sitio. |
 | Islas de React demasiado pesadas | RNF-1 | `client:visible`, primitivas propias y comprobación del tamaño del bundle en la fase G. |

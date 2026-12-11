@@ -1,0 +1,3 @@
+# Videos de algosMATCOM con Manim Community Edition (fase D; constitución: Python 3.13).
+# La versión va fijada para que todos rendericen igual. Instalación: docs/guia-manim.md
+manim==0.22.1

@@ -56,7 +56,9 @@ mensaje que nombra el dato si algo falta o no existe (REQ-9.2).
   nuevo, se añade allí (una línea) con su nombre y su descripción.
 - **Las fórmulas van en TeX entre comillas simples**: `time: '\Theta(n + m)'`. Con comillas dobles
   hay que duplicar la barra (`"\\Theta(n + m)"`); con una sola, YAML da error.
-- **El video** es obligatorio para publicar y opcional mientras `draft: true`.
+- **El video** es obligatorio para publicar y opcional mientras `draft: true`. Se hace con Manim
+  (`manim/scenes/<slug>.py`) y `manim/render.ps1` imprime el bloque `video:` exacto; ver
+  `docs/guia-manim.md`.
 
 ## 4. Los pasos
 
@@ -158,7 +160,8 @@ con `npm run test:py`.
 
 1. Mientras escribes, deja `draft: true`: el algoritmo se ve con `npm run dev`, con un aviso de
    borrador, y no se publica.
-2. Cuando esté completo (con el video, fase D), pon `draft: false`.
+2. Cuando esté completo, con su video (`docs/guia-manim.md`) dentro de `<ManimVideo>` en «La idea
+   en 60 segundos», pon `draft: false`.
 3. Comprueba que todo pasa:
 
    ```powershell
