@@ -232,15 +232,23 @@ de corte con su descripción de commit.
 - [x] T40 — Escena Manim, video y resumen · cubre: REQ-5.1 a REQ-5.6 · (dep: T35) [P]
   - Evidencia (2026-12-11): `public/videos/kmp.mp4`, 83 s y 1,59 MB, música a −23,4 LUFS; página
     publicada (`draft: false`) revisada con `npm run preview` en claro, oscuro y 375 px.
-- [ ] T41 — **🧑 usuario** revisa la página de KMP; con sus comentarios ajusto las guías y la
+- [x] T41 — **🧑 usuario** revisa la página de KMP; con sus comentarios ajusto las guías y la
   plantilla · cubre: — · hecho cuando: el usuario aprueba la plantilla.
+  - Aprobada por el usuario el 2026-12-11 sin cambios: la página de KMP queda como modelo.
 
 ## Fase F — Resto de la v1 → commits 7 a 11
 
 Cada tarea entrega lo mismo que T36–T40 para su algoritmo y cubre los mismos requisitos.
 
-- [ ] T42 — Envolvente convexa: Andrew/Graham + Jarvis, con entrada de puntos por clic ·
+- [x] T42 — Envolvente convexa: Andrew/Graham + Jarvis, con entrada de puntos por clic ·
   (dep: T41)
+  - Cadena monótona de Andrew en la demo; Jarvis en la comparación (Θ(n·h): 224 giros frente a
+    40 con 16 puntos en posición convexa). Experimento: comparaciones al ordenar más giros
+    frente a n·log₂ n. Cota Ω(n log n) por reducción desde ordenamiento (parábola).
+  - Entrada por clic: el reproductor y `Compare` ganan una prop genérica `editor`
+    (`InputEditorProps`, `plan.md`); el motor sigue sin conocer ningún algoritmo.
+  - Evidencia (2026-12-11): 31 pruebas propias (oráculo de fuerza bruta, invariante por paso,
+    editor); video de 63 s y 1,12 MB; revisado en el navegador con clic, en escritorio y 375 px.
 - [ ] T43 — Huffman · (dep: T41)
 - [ ] T44 — A*, comparando heurísticas · (dep: T41)
 - [ ] T45 — Minimax con poda α-β, con interruptor del orden de los hijos · (dep: T41)

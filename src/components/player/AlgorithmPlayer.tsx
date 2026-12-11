@@ -10,7 +10,7 @@ import CodeTabs from './CodeTabs';
 import Controls from './Controls';
 import Counters from './Counters';
 import { generationError } from './generation';
-import InputPanel from './InputPanel';
+import InputPanel, { type InputEditorProps } from './InputPanel';
 import Narration from './Narration';
 import PseudocodePanel from './PseudocodePanel';
 import VariablesPanel from './VariablesPanel';
@@ -31,6 +31,8 @@ export interface AlgorithmPlayerProps<I, S> {
   legend: readonly StateName[];
   /** Implementación en Python resaltada en build (REQ-2.8). */
   python?: ReactNode;
+  /** Editor visual opcional de la entrada, como poner puntos con clic (REQ-3.1). */
+  editor?: ComponentType<InputEditorProps<I>> | undefined;
 }
 
 /**
@@ -49,6 +51,7 @@ export default function AlgorithmPlayer<I, S>({
   Visualizer,
   legend,
   python,
+  editor,
 }: AlgorithmPlayerProps<I, S>) {
   const hintId = useId();
   const [steps, setSteps] = useState(() => generate(input.initial));
@@ -83,7 +86,7 @@ export default function AlgorithmPlayer<I, S>({
       onKeyDown={onKeyDown}
       className="mx-auto w-full max-w-[1100px] rounded-xl border border-line bg-surface p-3 text-ink sm:p-5"
     >
-      <InputPanel spec={input} onSubmit={handleSubmit} />
+      <InputPanel spec={input} onSubmit={handleSubmit} editor={editor} />
 
       <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-3">

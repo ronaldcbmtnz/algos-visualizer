@@ -1,0 +1,346 @@
+---
+title: 'Envolvente convexa'
+summary: 'La «goma elástica» que rodea un conjunto de puntos, en tiempo n log n.'
+area: geometria-computacional
+paradigms: [barrido]
+techniques: [amortizado, reduccion, arbol-de-decision]
+cost:
+  time: '\Theta(n \log n)'
+  timeNote: 'peor caso; el ordenamiento domina, las cadenas son lineales'
+  space: '\Theta(n)'
+lowerBound:
+  bound: '\Omega(n \log n)'
+  model: 'árbol de decisión algebraico (operaciones aritméticas y comparaciones)'
+  optimal: true
+video:
+  src: envolvente-convexa.mp4
+  poster: envolvente-convexa.webp
+  seconds: 63
+difficulty: intermedio
+order: 2
+draft: false
+---
+
+import { Code } from 'astro:components';
+import Callout from '@/components/content/Callout.astro';
+import Cite from '@/components/content/Cite.astro';
+import Complexity from '@/components/content/Complexity.astro';
+import LowerBound from '@/components/content/LowerBound.astro';
+import ManimVideo from '@/components/content/ManimVideo.astro';
+import Proof from '@/components/content/Proof.astro';
+import Question from '@/components/content/Question.astro';
+import Quiz from '@/components/content/Quiz.astro';
+import References from '@/components/content/References.astro';
+import Comparison from './Comparison.tsx';
+import Demo from './Demo.tsx';
+import Experiment from './Experiment.tsx';
+import python from './implementation.py?raw';
+import { refs } from './references';
+
+## ¿Para qué sirve?
+
+Clava unos cuantos clavos en una tabla y rodéalos con una goma elástica: al soltarla, la goma se
+ciñe a los clavos de fuera y deja dentro a los demás. Esa figura es la **envolvente convexa**.
+
+Aparece en muchos sitios: un robot que necesita el contorno de un obstáculo para rodearlo, un
+videojuego que comprueba si dos objetos chocan, un análisis de datos que busca los casos extremos,
+o un mapa que dibuja la zona que cubren unas antenas. Casi siempre es el **primer paso** de otro
+algoritmo geométrico, así que conviene que sea rápido.
+
+## Intuición con un ejemplo
+
+Toma los nueve puntos de la demo y nómbralos de izquierda a derecha: $A$ es el de más a la
+izquierda e $I$ el de más a la derecha. Los dos están por fuerza en la envolvente, así que la goma se
+puede partir en dos tramos que van de $A$ a $I$: la **cadena inferior** y la **cadena superior**.
+
+Construyamos la inferior recorriendo los puntos en orden, como si una recta vertical barriera el
+plano. La regla es una sola: **al recorrer la cadena siempre hay que girar a la izquierda**.
+
+- Tras $A$ y $B$ llega $C$: $A \to B \to C$ gira a la izquierda, así que $C$ entra… por ahora.
+- Llega $D$: $B \to C \to D$ gira a la **derecha**. Eso significa que $C$ queda por encima del
+  segmento $BD$, de modo que no puede estar en la cadena de abajo: lo quitamos.
+- Lo mismo pasará con $D$ cuando llegue $E$, y con $F$ y $G$ cuando llegue $H$.
+
+Al terminar, la cadena inferior es $A\,B\,E\,H\,I$. Barriendo de derecha a izquierda se obtiene la
+superior, $I\,G\,C\,A$, y juntas dan la envolvente $A\,B\,E\,H\,I\,G\,C$. $D$ y $F$ quedan dentro.
+
+La idea clave: **un punto que obliga a girar a la derecha sobra**, y se descubre en cuanto llega el
+siguiente punto, sin volver a mirar los anteriores.
+
+## La idea en 60 segundos
+
+<ManimVideo video={frontmatter.video} title={frontmatter.title}>
+
+Ordenamos los puntos de izquierda a derecha y construimos la envolvente en dos cadenas. Cada punto
+nuevo entra en la cadena y, mientras el recorrido gire a la derecha, el penúltimo sale. Al final,
+lo que ordena una envolvente sirve para ordenar números: por eso nadie puede bajar de $n \log n$.
+
+</ManimVideo>
+
+## Míralo funcionar
+
+<Demo client:visible>
+  <Code
+    slot="python"
+    code={python}
+    lang="python"
+    themes={{ light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' }}
+    defaultColor={false}
+  />
+</Demo>
+
+Prueba esto:
+
+- Con clic en la rejilla, añade un punto muy por debajo de todos: al barrerlo, expulsa de la
+  cadena inferior a varios puntos seguidos.
+- Fíjate en el contador **eliminados**: nunca pasa de $2n$, por muchos puntos que pongas.
+- Pon tres puntos alineados en el borde: el del medio no es un vértice y la regla «girar a la
+  izquierda» (estrictamente) lo descarta.
+
+## Pseudocódigo
+
+El pseudocódigo está dentro del reproductor, junto a la pestaña de Python. Todo gira alrededor de
+una prueba, $\mathrm{Izq}(a, b, c)$: ¿el camino $a \to b \to c$ gira a la izquierda? Se responde
+con el signo de un **producto cruz**,
+
+$$
+(b - a) \times (c - a) = (b_x - a_x)(c_y - a_y) - (b_y - a_y)(c_x - a_x),
+$$
+
+que es positivo si gira a la izquierda, negativo si gira a la derecha y cero si los tres puntos
+están alineados. Solo usa restas y productos: con coordenadas enteras el resultado es exacto, sin
+ángulos ni errores de redondeo.
+
+## El caso general
+
+**Entrada:** un conjunto $S$ de $n$ puntos del plano. **Salida:** los vértices de la envolvente
+convexa de $S$ (el menor polígono convexo que los contiene), en sentido antihorario.
+
+La solución obvia es de fuerza bruta: un par $(p, q)$ es un lado de la envolvente si todos los
+demás puntos quedan al mismo lado de la recta $pq$. Probar los $\binom{n}{2}$ pares contra los
+$n - 2$ puntos restantes cuesta $\Theta(n^3)$.
+
+La **cadena monótona de Andrew** <Cite source={refs.andrew} />, una variante del algoritmo de
+Graham <Cite source={refs.graham} />, lo hace mucho mejor:
+
+1. ordena los puntos por $x$ (y por $y$ si empatan);
+2. construye la cadena inferior barriendo de izquierda a derecha con una pila: cada punto nuevo
+   entra, y antes sale el último mientras los dos últimos y el nuevo no giren a la izquierda;
+3. hace lo mismo de derecha a izquierda para la cadena superior;
+4. une las dos cadenas, sin repetir sus extremos.
+
+## ¿Por qué es correcto?
+
+Si al llegar $p$ el camino $a \to b \to p$ gira a la derecha (o sigue recto), $b$ queda por encima
+(o sobre) el segmento $ap$, así que **no puede ser un vértice de abajo**: y como $a$ y $p$ siguen
+estando, tampoco lo será cuando lleguen más puntos. Al revés, lo que queda en la pila gira siempre
+a la izquierda y deja a todos los puntos barridos por encima: es exactamente la parte de abajo de
+la goma. La cadena superior es el mismo argumento, dado la vuelta.
+
+<Proof title="Lema 1 (invariante de la cadena inferior)">
+
+Sean $p_0, p_1, \dots, p_{n-1}$ los puntos ordenados por $(x, y)$.
+
+**Enunciado.** Después de procesar $p_k$, la pila $L$ contiene, en orden, los vértices de la
+cadena inferior de la envolvente de $\{p_0, \dots, p_k\}$: empieza en $p_0$, termina en $p_k$,
+cada tres consecutivos giran estrictamente a la izquierda y todo $p_j$ con $j \leq k$ queda a la
+izquierda o sobre cada arista $(L_i, L_{i+1})$.
+
+**Inicialización.** Con $k = 0$ o $k = 1$, $L$ es $p_0$ o $p_0 p_1$, y no hay nada que probar.
+
+**Mantenimiento.** Llega $p_k$, el punto más a la derecha de los barridos.
+
+- _Lo que sale no es un vértice._ Si $\mathrm{Izq}(a, b, p_k)$ falla, $b$ queda por encima o sobre
+  el segmento $a\,p_k$, con $a$ a su izquierda y $p_k$ a su derecha. Entonces $b$ no es un vértice
+  de la cadena inferior de ningún conjunto que contenga a $a$ y a $p_k$.
+- _Lo que queda sí lo es._ Cuando el bucle se detiene, el último giro es a la izquierda, y los
+  anteriores ya lo eran. Como $L$ era la cadena inferior de lo barrido, cada punto anterior queda
+  por encima de las aristas de $L$; y la nueva arista $(L_{-1}, p_k)$ deja por encima a todos,
+  porque cualquier punto por debajo de ella habría hecho girar a la derecha a uno de los que
+  salieron o al último que quedó.
+
+**Terminación.** Con $k = n - 1$, $L$ es la cadena inferior de todo $S$. Simétricamente, $U$ es
+la superior, y la envolvente es $L$ seguida de $U$ sin repetir $p_0$ ni $p_{n-1}$.
+
+Este es un esbozo; la prueba completa, con todos los casos de puntos alineados, está en de Berg et
+al. <Cite source={refs.debergs} at="cap. 1" />.
+
+</Proof>
+
+## ¿Cuánto cuesta?
+
+Contamos **comparaciones** al ordenar y **pruebas de giro** (productos cruz) al construir las
+cadenas; el reproductor cuenta las segundas.
+
+- **Ordenar** cuesta $\Theta(n \log n)$ comparaciones con cualquier buen algoritmo de ordenamiento.
+- **Cada cadena** cuesta $\Theta(n)$, aunque haya un `mientras` dentro de un `para`. El análisis es
+  **amortizado**: cada prueba de giro o bien saca un punto de la pila, o bien termina el `mientras`.
+  Cada punto entra en la pila una vez y sale como mucho una vez, así que hay como mucho $n$ pruebas
+  que sacan y $n$ que terminan: $2n$ por cadena.
+
+<Complexity
+  time="\Theta(n \log n)"
+  timeNote="peor caso; el ordenamiento domina, las cadenas son lineales"
+  space="\Theta(n)"
+/>
+
+Si los puntos ya llegan ordenados, el algoritmo es lineal: todo el costo extra es ordenar.
+
+## ¿Se puede hacer mejor?
+
+No, en general. La razón es una **reducción**: si supiéramos calcular envolventes más rápido que
+$n \log n$, también sabríamos **ordenar** números más rápido.
+
+Dados $x_1, \dots, x_n$, colocamos los puntos $(x_i, x_i^2)$ sobre la parábola $y = x^2$. Como la
+parábola es convexa, **todos** son vértices de la envolvente, y al recorrerla en sentido
+antihorario desde el de más a la izquierda aparecen ordenados por $x$. Convertir los números en
+puntos y leer la respuesta cuesta $O(n)$; así que
+
+$$
+T_{\text{ordenar}}(n) \leq T_{\text{envolvente}}(n) + O(n).
+$$
+
+Ordenar necesita $\Omega(n \log n)$ operaciones incluso en el modelo de **árbol de decisión
+algebraico**, donde se puede sumar, multiplicar y comparar, como hace un algoritmo geométrico
+
+<Cite source={refs.benor} />. Luego la envolvente también. Yao probó que la cota se mantiene aunque
+solo se pida **qué** puntos son vértices, sin el orden <Cite source={refs.yao} />.
+
+<LowerBound
+  bound="\Omega(n \log n)"
+  model="árbol de decisión algebraico (operaciones aritméticas y comparaciones)"
+  optimal={true}
+/>
+
+<Callout kind="idea">
+
+Una cota en función de $n$ no lo dice todo. Si la envolvente tiene pocos vértices, $h$, se puede
+hacer en $O(n \log h)$, y eso también es óptimo <Cite source={refs.ks} />: un algoritmo **sensible
+a la salida**. Con $h$ constante, es lineal.
+
+</Callout>
+
+## Compruébalo tú
+
+Para nubes grandes, sumamos las comparaciones del ordenamiento y las pruebas de giro. Las dos
+familias siguen la curva $n \log_2 n$: con puntos al azar casi todos quedan dentro, y sobre una
+circunferencia todos son vértices, pero el costo apenas cambia porque lo domina el ordenamiento.
+
+<Experiment client:visible />
+
+## Frente a Jarvis («envolver el regalo»)
+
+El algoritmo de Jarvis <Cite source={refs.jarvis} /> imita a quien envuelve un regalo: desde el
+punto de más a la izquierda, busca el punto que deja a **todos** los demás a su izquierda, salta a
+él y repite. Cada vértice cuesta $n - 1$ pruebas de giro, así que el total es $\Theta(n\,h)$:
+
+- con pocos vértices ($h$ pequeño) es muy rápido, incluso mejor que Andrew;
+- con todos los puntos en la envolvente ($h = n$) es **cuadrático**.
+
+Pulsa **Peor caso**: con 16 puntos en posición convexa, Jarvis hace 224 pruebas de giro y Andrew 40.
+
+<Comparison client:visible />
+
+## Errores comunes
+
+- **Usar ángulos con `atan2`.** Funciona en la pizarra, pero con números de coma flotante dos
+  ángulos casi iguales se pueden comparar mal. El producto cruz con enteros es exacto.
+- **Confundir $\leq 0$ con $< 0$.** Sacar el punto también cuando el giro es _recto_ deja solo los
+  vértices; no hacerlo deja además los puntos alineados sobre los lados. Las dos versiones son
+  correctas, pero hay que saber cuál se quiere.
+- **Repetir los extremos.** $p_0$ y $p_{n-1}$ están en las dos cadenas: hay que quitar el último de
+  cada una al unirlas.
+- **Pensar que el `mientras` hace el algoritmo cuadrático.** Un punto puede expulsar a muchos de
+  golpe, pero cada punto sale como mucho una vez: el total es lineal.
+
+## Variantes y extensiones
+
+- **Graham** <Cite source={refs.graham} />: ordena por ángulo alrededor del punto más bajo y hace
+  un solo barrido. Es el original; Andrew evita los ángulos.
+- **QuickHull:** divide y vencerás, como QuickSort. Rápido en la práctica, pero cuadrático en el
+  peor caso.
+- **Chan** <Cite source={refs.chan} />: combina Graham y Jarvis por grupos y logra
+  $O(n \log h)$ con una idea mucho más simple que la de Kirkpatrick y Seidel.
+- **En tres dimensiones**, la envolvente se puede calcular en $O(n \log n)$ con un algoritmo
+  incremental aleatorizado <Cite source={refs.debergs} at="cap. 11" />.
+
+## Pon a prueba lo aprendido
+
+<Quiz>
+  <Question
+    id="giro"
+    options={['B se queda y C entra', 'B sale y luego entra C', 'C no entra en la cadena']}
+    answer={1}
+  >
+    En la cadena inferior, $L = [A, B]$ con $A = (0, 0)$, $B = (2, 1)$, y llega $C = (4, 0)$. ¿Qué
+    pasa?
+    <Fragment slot="explanation">
+
+$(B - A) \times (C - A) = 2 \cdot 0 - 1 \cdot 4 = -4 < 0$: el camino gira a la derecha, así que
+$B$ queda por encima del segmento $AC$ y sale. Con la pila reducida a $[A]$, entra $C$.
+
+    </Fragment>
+
+  </Question>
+  <Question
+    id="reduccion"
+    options={[
+      'Porque todos los puntos sobre la parábola están en la envolvente, y el orden de la envolvente es el orden de los números',
+      'Porque la envolvente siempre tiene n vértices',
+      'Porque hay que ordenar los puntos antes de calcularla',
+    ]}
+    answer={0}
+  >
+    ¿Por qué colocar los números $x_i$ en los puntos $(x_i, x_i^2)$ demuestra que la envolvente
+    necesita $\Omega(n \log n)$?
+    <Fragment slot="explanation">
+
+Con la parábola, la envolvente **contiene** la respuesta de un problema de ordenamiento, que se
+lee en $O(n)$. Que Andrew ordene primero no prueba nada: otro algoritmo podría no hacerlo; la
+reducción vale para **cualquiera**.
+
+    </Fragment>
+
+  </Question>
+  <Question
+    id="jarvis"
+    options={[
+      'Muchos puntos dentro de un triángulo',
+      'Todos los puntos sobre una circunferencia',
+      'Puntos ya ordenados por x',
+    ]}
+    answer={1}
+  >
+    ¿Con qué entrada es Jarvis cuadrático?
+    <Fragment slot="explanation">
+
+Jarvis hace $n - 1$ pruebas por cada vértice: $\Theta(n\,h)$. Sobre una circunferencia todos son
+vértices, $h = n$, y el costo es $\Theta(n^2)$. Dentro de un triángulo, $h = 3$ y es lineal.
+
+    </Fragment>
+
+  </Question>
+  <Question
+    id="amortizado"
+    options={[
+      'n log n, por el mientras',
+      'Como mucho 2n por cadena: cada punto entra una vez y sale como mucho una vez',
+      'n², porque cada punto puede expulsar a todos los anteriores',
+    ]}
+    answer={1}
+  >
+    ¿Cuántas pruebas de giro hace, como mucho, la construcción de una cadena?
+    <Fragment slot="explanation">
+
+Cada prueba o saca un punto o termina el `mientras`. Salidas hay como mucho $n$ (cada punto sale
+una vez) y finales de `mientras`, uno por punto: $2n$. Un punto puede expulsar a muchos, pero
+entonces los siguientes expulsan a pocos.
+
+    </Fragment>
+
+  </Question>
+</Quiz>
+
+## Referencias
+
+<References items={Object.values(refs)} />

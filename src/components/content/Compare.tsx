@@ -1,7 +1,7 @@
 import { useCallback, useId, useState, type ComponentType } from 'react';
 import Controls from '@/components/player/Controls';
 import Counters from '@/components/player/Counters';
-import InputPanel from '@/components/player/InputPanel';
+import InputPanel, { type InputEditorProps } from '@/components/player/InputPanel';
 import Narration from '@/components/player/Narration';
 import { generationError } from '@/components/player/generation';
 import { formatValue } from '@/components/player/format';
@@ -28,6 +28,8 @@ export interface CompareProps<I, A, B> {
   input: InputSpec<I>;
   left: CompareSide<I, A>;
   right: CompareSide<I, B>;
+  /** Editor visual opcional de la entrada, como en `AlgorithmPlayer`. */
+  editor?: ComponentType<InputEditorProps<I>> | undefined;
 }
 
 /** Los pasos de los dos algoritmos con la misma entrada. */
@@ -79,7 +81,13 @@ function Pane<S>({
  *
  * Como recibe funciones, cada algoritmo la envuelve en su propia isla, como hace `Demo.tsx`.
  */
-export default function Compare<I, A, B>({ label, input, left, right }: CompareProps<I, A, B>) {
+export default function Compare<I, A, B>({
+  label,
+  input,
+  left,
+  right,
+  editor,
+}: CompareProps<I, A, B>) {
   const [runs, setRuns] = useState<Runs<A, B>>(() => ({
     left: left.generate(input.initial),
     right: right.generate(input.initial),
@@ -107,7 +115,7 @@ export default function Compare<I, A, B>({ label, input, left, right }: CompareP
       aria-label={label}
       className="mx-auto my-6 w-full max-w-[1100px] rounded-xl border border-line bg-surface p-3 text-ink sm:p-5"
     >
-      <InputPanel spec={input} onSubmit={handleSubmit} />
+      <InputPanel spec={input} onSubmit={handleSubmit} editor={editor} />
       <div className="mt-4 grid gap-6 md:grid-cols-2">
         <Pane label={left.label} Visualizer={left.Visualizer} steps={runs.left} />
         <Pane label={right.label} Visualizer={right.Visualizer} steps={runs.right} />

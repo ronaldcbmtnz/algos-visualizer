@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { InputSpec } from '@/core/input';
-import InputPanel from './InputPanel';
+import InputPanel, { type InputEditorProps } from './InputPanel';
 
 interface Search {
   text: string;
@@ -146,5 +146,34 @@ describe('InputPanel', () => {
     render(<InputPanel spec={spec} onSubmit={() => null} />);
 
     expect(field('Texto').tagName).toBe('TEXTAREA');
+  });
+
+  it('un editor visual recibe la entrada en uso y, al cambiarla, la escribe en los campos y la usa', () => {
+    const onSubmit = vi.fn((value: Search) => (value.text === 'mal' ? 'Demasiados pasos.' : null));
+    function Editor({ value, onChange }: InputEditorProps<Search>) {
+      return (
+        <div>
+          <p>En uso: {value.text}</p>
+          <button type="button" onClick={() => onChange({ text: 'otro', pattern: 'o' })}>
+            Cambiar
+          </button>
+          <button type="button" onClick={() => onChange({ text: 'mal', pattern: 'm' })}>
+            Romper
+          </button>
+        </div>
+      );
+    }
+    render(<InputPanel spec={makeSpec()} onSubmit={onSubmit} editor={Editor} />);
+    expect(screen.getByText('En uso: abab')).toBeTruthy();
+
+    fireEvent.click(button('Cambiar'));
+    expect(onSubmit).toHaveBeenLastCalledWith({ text: 'otro', pattern: 'o' });
+    expect(field('Texto').value).toBe('otro');
+    expect(screen.getByText('En uso: otro')).toBeTruthy();
+
+    // Si el reproductor la rechaza, se explica y el editor sigue con la entrada anterior.
+    fireEvent.click(button('Romper'));
+    expect(screen.getByText('Demasiados pasos.')).toBeTruthy();
+    expect(screen.getByText('En uso: otro')).toBeTruthy();
   });
 });

@@ -96,6 +96,12 @@ return recorder.steps;
   semilla da el mismo ejemplo.
 - `worstCase()`: el peor caso conocido, si lo hay, del tamaño que mejor lo muestre.
 
+Si la entrada se edita mejor sobre un dibujo (por ejemplo, poner puntos con clic), escribe un
+editor visual con `InputEditorProps` (`src/components/player/InputPanel.tsx`) y pásalo como
+`editor` a `AlgorithmPlayer` (y a `Compare`, si lo usas). Recibe la entrada en uso y llama a
+`onChange` con la nueva, que debe validar él mismo. El campo de texto se mantiene como alternativa
+con teclado. Ejemplo: `src/algorithms/envolvente-convexa/PointsEditor.tsx`.
+
 ## 6. El pseudocódigo
 
 Cada línea es `{ id, indent, text }`. El `id` es estable: los pasos lo citan, así que al reescribir

@@ -1,6 +1,18 @@
-import { useId, useState, type SubmitEvent } from 'react';
+import { useId, useState, type ComponentType, type SubmitEvent } from 'react';
 import type { InputField, InputSpec } from '@/core/input';
 import { freshSeed } from '@/lib/random';
+
+/**
+ * Props de un editor visual de la entrada (por ejemplo, poner puntos con clic). Es opcional y
+ * genérico: cada algoritmo trae el suyo, y el formulario de texto sigue siendo la vía accesible
+ * con teclado (REQ-8.5).
+ */
+export interface InputEditorProps<I> {
+  /** La entrada en uso: la última que se aplicó con éxito. */
+  value: I;
+  /** Usa una entrada nueva: la escribe en los campos y regenera la ejecución. */
+  onChange: (value: I) => void;
+}
 
 /** Props de `InputPanel`. */
 export interface InputPanelProps<I> {
@@ -11,6 +23,8 @@ export interface InputPanelProps<I> {
    * porque genera demasiados pasos); en ese caso se conserva la ejecución anterior.
    */
   onSubmit: (value: I) => string | null;
+  /** Editor visual opcional, que se muestra bajo los botones (REQ-3.1). */
+  editor?: ComponentType<InputEditorProps<I>> | undefined;
 }
 
 /** Error visible: junto a un campo o, sin campo, bajo el formulario. */
@@ -45,15 +59,17 @@ function ErrorMessage({ id, message }: { id?: string; message: string }) {
  * botones «Aplicar», «Ejemplo aleatorio», «Peor caso» (si el algoritmo lo tiene) y «Restaurar».
  * Una entrada inválida se explica junto al campo que la causa y no regenera la ejecución.
  */
-export default function InputPanel<I>({ spec, onSubmit }: InputPanelProps<I>) {
+export default function InputPanel<I>({ spec, onSubmit, editor: Editor }: InputPanelProps<I>) {
   const id = useId();
   const [raw, setRaw] = useState<Record<string, string>>(() => spec.format(spec.initial));
   const [error, setError] = useState<FormError | null>(null);
+  const [current, setCurrent] = useState<I>(spec.initial);
 
   /** Intenta usar `value`; si el reproductor la rechaza, muestra el motivo bajo el formulario. */
   function apply(value: I) {
     const message = onSubmit(value);
     setError(message === null ? null : { message, field: null });
+    if (message === null) setCurrent(value);
   }
 
   /** Pone `value` en los campos y la usa: ejemplo aleatorio, peor caso o restaurar. */
@@ -165,6 +181,12 @@ export default function InputPanel<I>({ spec, onSubmit }: InputPanelProps<I>) {
         </button>
         <p className="text-sm text-ink-muted">{spec.limits}</p>
       </div>
+
+      {Editor !== undefined && (
+        <div className="mt-3">
+          <Editor value={current} onChange={load} />
+        </div>
+      )}
     </form>
   );
 }

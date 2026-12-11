@@ -193,6 +193,13 @@ interface AlgorithmPlayerProps<I, S> {
   Visualizer: ComponentType<{ step: Step<S> }>;
   legend: readonly StateName[];      // estados que usa este algoritmo (guía visual §3)
   python?: ReactNode;                // slot: HTML de Shiki renderizado en build (REQ-2.8)
+  editor?: ComponentType<InputEditorProps<I>>;  // opcional: editor visual de la entrada (T42)
+}
+
+// components/player/InputPanel.tsx — editor visual opcional (decidido el 2026-12-11, T42)
+interface InputEditorProps<I> {
+  value: I;                          // la entrada en uso (la última aplicada con éxito)
+  onChange: (value: I) => void;      // la escribe en los campos y regenera la ejecución
 }
 ```
 
