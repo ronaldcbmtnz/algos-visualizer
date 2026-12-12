@@ -1,0 +1,394 @@
+---
+title: 'Códigos de Huffman'
+summary: 'Comprime un texto dando códigos cortos a los símbolos frecuentes, con el mínimo de bits posible.'
+area: compresion
+paradigms: [voraz]
+techniques: [intercambio, arbol-de-decision]
+cost:
+  time: '\Theta(m + n \log n)'
+  timeNote: 'm letras y n símbolos distintos, con un montículo; sin contar la escritura de la salida'
+  space: '\Theta(n)'
+lowerBound:
+  bound: '\Omega(n \log n)'
+  model: 'algoritmos que solo conocen las frecuencias por pruebas de sí o no'
+  optimal: true
+video:
+  src: huffman.mp4
+  poster: huffman.webp
+  seconds: 63
+difficulty: intermedio
+order: 3
+draft: false
+---
+
+import { Code } from 'astro:components';
+import Callout from '@/components/content/Callout.astro';
+import Cite from '@/components/content/Cite.astro';
+import Complexity from '@/components/content/Complexity.astro';
+import LowerBound from '@/components/content/LowerBound.astro';
+import ManimVideo from '@/components/content/ManimVideo.astro';
+import Proof from '@/components/content/Proof.astro';
+import Question from '@/components/content/Question.astro';
+import Quiz from '@/components/content/Quiz.astro';
+import References from '@/components/content/References.astro';
+import Comparison from './Comparison.tsx';
+import Demo from './Demo.tsx';
+import Experiment from './Experiment.tsx';
+import python from './implementation.py?raw';
+import { refs } from './references';
+
+## ¿Para qué sirve?
+
+En ASCII, cada letra ocupa 8 bits, sea muy frecuente o rarísima. Pero en un texto en español la
+«e» y la «a» aparecen muchísimo más que la «w»: si las letras frecuentes tuvieran códigos cortos y
+las raras códigos largos, el texto ocuparía menos. Es la idea del código Morse, donde la «e» es un
+solo punto.
+
+La dificultad es poder leer los bits sin separadores. La solución son los **códigos de prefijo**:
+ningún código es el principio de otro, así que al leer de izquierda a derecha siempre se sabe dónde
+termina cada letra. Huffman encuentra el código de prefijo que **menos bits** usa para un texto
+dado. Por eso es la última etapa de muchos compresores, como el DEFLATE de los archivos ZIP y PNG.
+
+## Intuición con un ejemplo
+
+Toma «ferrocarril»: 11 letras y 8 símbolos distintos. En ASCII ocupa 88 bits. Con 8 símbolos
+bastaría un código fijo de 3 bits por letra: 33 bits. Pero la «r» aparece 4 veces y las demás
+letras, una sola: no parece justo que la «r» pague lo mismo que la «f».
+
+Huffman construye el código de abajo arriba. Empieza con una hoja por símbolo y repite: **une los
+dos árboles menos frecuentes** bajo un nodo nuevo cuya frecuencia es la suma. Primero une «f» y «e»
+(1 y 1), después «o» y «c», después «a» e «i»; luego «l» (1) con el árbol de «f» y «e» (2), y así
+hasta que queda un solo árbol, de frecuencia 11.
+
+Cada símbolo queda en una hoja, y su código es el camino desde la raíz: 0 hacia la izquierda, 1
+hacia la derecha. La «r» acaba a profundidad 2 (código `11`), las letras raras a profundidad 3 o 4,
+y el texto ocupa **31 bits**. Como cada símbolo es una hoja, ningún camino pasa por otro símbolo:
+es un código de prefijo.
+
+La idea clave: **los dos símbolos más raros pueden ir juntos al fondo del árbol**, donde los códigos
+son más largos. Unirlos y tratarlos como un solo símbolo reduce el problema en uno.
+
+## La idea en 60 segundos
+
+<ManimVideo video={frontmatter.video} title={frontmatter.title}>
+
+Huffman da códigos cortos a los símbolos frecuentes y largos a los raros, sin que ningún código sea
+el principio de otro. Lo construye de abajo arriba: mientras quede más de un árbol en la cola, une
+los dos menos frecuentes. Con «ferrocarril», 31 bits en vez de los 88 de ASCII, y ningún código de
+prefijo usa menos.
+
+</ManimVideo>
+
+## Míralo funcionar
+
+<Demo client:visible>
+  <Code
+    slot="python"
+    code={python}
+    lang="python"
+    themes={{ light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' }}
+    defaultColor={false}
+  />
+</Demo>
+
+Prueba esto:
+
+- Avanza hasta el paso 12: «r» y el árbol de «o», «c», «a» e «i» pesan 4, y sale primero «r»
+  porque es más antiguo. Con otro desempate el código cambia, pero no los bits totales.
+- Pulsa **Peor caso**: con frecuencias de Fibonacci el árbol sale como una oruga, y el código más
+  largo tiene 6 bits.
+- Escribe una sola letra repetida, como «aaaa»: el árbol es una hoja y su código es `0`.
+
+## Pseudocódigo
+
+El pseudocódigo está dentro del reproductor, con la pestaña de Python. Tiene dos partes.
+
+- **`Huffman`** construye el árbol con una **cola de prioridad** $Q$, que siempre entrega el árbol
+  de menor frecuencia. Con un montículo binario, sacar y meter cuestan $O(\log n)$.
+- **`Códigos`** recorre el árbol y escribe un 0 por cada paso a la izquierda y un 1 por cada paso a
+  la derecha.
+
+Los empates se resuelven siempre igual, sacando primero el árbol más antiguo, para que la demo y el
+Python den el mismo código. Cualquier otra regla da también un código óptimo, aunque quizá distinto.
+
+<Callout kind="note">
+
+Es el mismo algoritmo de CLRS <Cite source={refs.clrs} at="§15.3" /> y de Kleinberg y
+Tardos <Cite source={refs.kt} at="§4.8" />. CLRS escribe la frecuencia como $c.\mathit{freq}$, y
+Kleinberg y Tardos, como $f_x$ (una fracción del total); aquí, $f(c)$ cuenta las veces que aparece
+$c$.
+
+</Callout>
+
+## El caso general
+
+**Entrada:** un texto de $m$ letras con $n$ símbolos distintos; el símbolo $c$ aparece $f(c) > 0$
+veces. **Salida:** un código de prefijo que escriba el texto con el mínimo de bits.
+
+Un código de prefijo es lo mismo que un árbol binario $T$ con los símbolos en las hojas: el código
+de $c$ es el camino hasta su hoja, y su largo es la profundidad $d_T(c)$. El texto codificado ocupa
+
+$$
+B(T) = \sum_{c} f(c)\, d_T(c) \ \text{bits},
+$$
+
+y hay que encontrar un árbol que lo minimice. Huffman hace $n - 1$ fusiones: cada una saca de la
+cola los dos árboles de menor frecuencia, $x$ e $y$, y mete uno nuevo con $f(x) + f(y)$.
+
+Unas longitudes $\ell_1, \dots, \ell_n$ son las de algún código de prefijo si y solo si cumplen la
+**desigualdad de Kraft**, $\sum_i 2^{-\ell_i} \leq 1$ <Cite source={refs.coverThomas} at="cap. 5" />.
+Las pruebas automáticas de esta página la usan como oráculo: buscan exhaustivamente las longitudes
+que la cumplen con el menor costo, y Huffman siempre lo alcanza.
+
+## ¿Por qué es correcto?
+
+La demostración sigue el esquema de los algoritmos voraces, también llamados golosos: **se toma un
+óptimo cualquiera y se transforma, con intercambios que no lo empeoran, en uno que hace la misma
+primera elección que Huffman**. Después, el problema que queda es igual al original con un símbolo
+menos, y se aplica lo mismo.
+
+<Proof title="Lema 1 (elección voraz, por intercambio)">
+
+**Enunciado.** Sean $x$ e $y$ los dos símbolos de menor frecuencia. Hay un árbol óptimo en el que
+$x$ e $y$ son hermanos en el nivel más profundo.
+
+**Prueba.** Sea $T$ un árbol óptimo. Todo nodo interno de $T$ tiene dos hijos: si tuviera uno
+solo, subiendo ese hijo se ahorrarían bits. Así que en el nivel más profundo hay dos hojas
+hermanas, $a$ y $b$. Supongamos $f(x) \leq f(y)$ y $f(a) \leq f(b)$; como $x$ e $y$ son las dos
+menos frecuentes, $f(x) \leq f(a)$ y $f(y) \leq f(b)$.
+
+Intercambiamos $x$ con $a$. Solo cambian sus dos profundidades: con $\Delta f = f(a) - f(x)$ y
+$\Delta d = d_T(a) - d_T(x)$,
+
+$$
+B(T) - B(T') = \Delta f \cdot \Delta d \geq 0,
+$$
+
+porque $\Delta f \geq 0$ ($x$ es de los menos frecuentes) y $\Delta d \geq 0$ ($a$ estaba en el
+nivel más profundo). Intercambiando después $y$ con $b$ pasa lo mismo. El árbol final no cuesta
+más que $T$, así que también es óptimo, y en él $x$ e $y$ son hermanos en el fondo. Si $x$ o $y$
+ya estaban en el fondo, el intercambio correspondiente no cambia nada.
+
+</Proof>
+
+<Proof title="Lema 2 (subestructura óptima)">
+
+**Enunciado.** Sea $C'$ el alfabeto en el que $x$ e $y$ se sustituyen por un símbolo nuevo $z$ con
+$f(z) = f(x) + f(y)$. Si $T'$ es óptimo para $C'$, el árbol $T$ que resulta de colgar $x$ e $y$ de
+la hoja $z$ es óptimo para el alfabeto original.
+
+**Prueba.** $x$ e $y$ quedan un nivel por debajo de $z$, así que
+$B(T) = B(T') + f(x) + f(y)$. Si hubiera un árbol mejor que $T$, por el Lema 1 habría uno, $T^*$,
+con $x$ e $y$ hermanos en el fondo. Uniéndolos en $z$ se obtendría un árbol para $C'$ que cuesta
+$B(T^*) - f(x) - f(y) < B(T) - f(x) - f(y) = B(T')$, en contra de que $T'$ es óptimo.
+
+</Proof>
+
+<Proof title="Teorema (Huffman es óptimo y termina)">
+
+**Correctitud**, por inducción sobre el número $n$ de símbolos. Con $n = 1$ solo hay un árbol
+posible, una hoja, así que es óptimo; su código es `0` porque cada letra necesita al menos un bit.
+Con $n \geq 2$, la primera fusión une los dos menos frecuentes, $x$ e $y$. Desde ese momento
+Huffman se comporta exactamente como si el alfabeto fuera $C'$, con $z$ en lugar de $x$ e $y$. Por
+inducción, termina con un árbol óptimo para $C'$, y por el Lema 2, al colgar $x$ e $y$ de $z$, con
+uno óptimo para el alfabeto original.
+
+**Terminación.** El número de árboles de la cola es un potencial: un entero positivo que baja en
+uno en cada vuelta, porque se sacan dos árboles y se mete uno. Tras $n - 1$ vueltas vale 1 y el
+bucle termina. Correctitud parcial más terminación: Huffman es
+correcto <Cite source={refs.huffman} />.
+
+</Proof>
+
+## ¿Cuánto cuesta?
+
+Contamos **comparaciones entre frecuencias dentro de la cola de prioridad**, el contador
+«comparaciones» del reproductor. Hay tres partes:
+
+- **Contar las letras:** un recorrido del texto, $\Theta(m)$.
+- **Construir el árbol:** $n - 1$ vueltas, cada una con dos `SacarMínimo` y un `Meter` en un
+  montículo binario. Es $\Theta(n \log n)$ (Lema 3).
+- **Leer los códigos:** un recorrido del árbol, que tiene $2n - 1$ nodos.
+
+Escribir el texto codificado cuesta además lo que ocupa la salida, $B(T)$ bits. El espacio es el
+del árbol y la cola: $\Theta(n)$.
+
+<Proof title="Lema 3 (como mucho 2n + 5(n − 1)⌊log₂ n⌋ comparaciones)">
+
+**Construir el montículo** con el método de Floyd hunde cada nodo como mucho su altura, con dos
+comparaciones por nivel (con los dos hijos), y en un árbol binario completo de $n$ nodos las
+alturas suman como mucho $n - 1$: menos de $2n$ comparaciones <Cite source={refs.clrs} at="§6.3" />.
+
+**Cada vuelta**, con $k \leq n$ árboles en la cola, hace dos `SacarMínimo` (el último elemento sube
+a la cima y se hunde, con dos comparaciones por nivel: como mucho $2\lfloor \log_2 k \rfloor$ cada
+uno) y un `Meter` (el nuevo sube, con una comparación por nivel: como mucho
+$\lfloor \log_2 k \rfloor$). En total, como mucho $5 \lfloor \log_2 n \rfloor$ por vuelta, y hay
+$n - 1$ vueltas.
+
+</Proof>
+
+<Complexity
+  time="\Theta(m + n \log n)"
+  timeNote="m letras y n símbolos distintos, con un montículo; sin contar la escritura de la salida"
+  space="\Theta(n)"
+/>
+
+En la demo, con $n = 8$, la cola hace 44 comparaciones; la cota del Lema 3 da 121.
+
+## ¿Se puede hacer mejor?
+
+Hay dos preguntas distintas: si se pueden usar **menos bits** y si se puede gastar **menos tiempo**.
+
+**En bits, no, entre los códigos de prefijo:** Huffman es óptimo (Teorema). Además, ningún código
+que escriba cada símbolo por separado y se pueda decodificar baja de la **entropía**, $mH$ bits,
+con $H = \sum_c \frac{f(c)}{m} \log_2 \frac{m}{f(c)}$, y Huffman queda a menos de un bit por letra:
+$mH \leq B < m(H + 1)$ si hay dos o más símbolos. Con uno solo, $H = 0$ y hace falta un bit por
+letra <Cite source={refs.shannon} />. Con «ferrocarril», $mH \approx 30{,}1$ bits y Huffman usa 31.
+
+**En tiempo, depende del modelo**, igual que al ordenar:
+
+- **Si las frecuencias solo se conocen comparándolas**, con pruebas de sí o no, hacen falta
+  $\Omega(n \log n)$ pruebas. Con frecuencias $2^1, 2^2, \dots, 2^n$ en cualquier orden, el árbol
+  de Huffman es una oruga, porque $2^1 + \dots + 2^k < 2^{k+1}$, y la profundidad de cada símbolo
+  dice su puesto en el orden. Además, todo árbol óptimo da a cada símbolo esa misma profundidad:
+  como $2^n$ pesa más que todas las demás juntas, si su hoja no colgara de la raíz, cambiarla por
+  el otro subárbol de la raíz ahorraría bits, y lo mismo vale, por inducción, para el resto. Así,
+  cualquier algoritmo correcto distingue los $n!/2$ órdenes posibles (los dos menores comparten
+  profundidad), y su árbol de decisión tiene al menos $n!/2$ hojas y altura
+  $\log_2(n!/2) = \Omega(n \log n)$. En este modelo, Huffman con un montículo es **óptimo**.
+- **Si las frecuencias salen de contar un texto**, son enteros entre 1 y $m$, y se pueden ordenar
+  por conteo en $O(n + m)$, usando los valores como índices. Con las frecuencias ya ordenadas basta
+  con dos colas (ver abajo), y todo cuesta $\Theta(m)$, lo mínimo para leer el texto. Fuera del
+  modelo de comparaciones, el $n \log n$ deja de ser obligatorio.
+
+<LowerBound
+  bound="\Omega(n \log n)"
+  model="algoritmos que solo conocen las frecuencias por pruebas de sí o no"
+  optimal={true}
+/>
+
+<Callout kind="idea">
+
+Con las frecuencias ya ordenadas no hace falta un montículo. Los nodos nuevos salen en orden
+creciente de frecuencia, así que basta una cola para las hojas y otra para los nodos nuevos: el
+siguiente mínimo está siempre al frente de una de las dos, y el árbol se construye en tiempo
+lineal <Cite source={refs.vanLeeuwen} />.
+
+</Callout>
+
+## Compruébalo tú
+
+La gráfica cuenta las comparaciones de la cola con $n$ símbolos distintos, de 16 a 2048. La línea
+discontinua es la cota del Lema 3; la medida queda por debajo, en torno a $3{,}3\, n \log_2 n$. Las
+tres familias de frecuencias dan casi lo mismo: el montículo no aprovecha que las frecuencias
+vengan ordenadas, aunque con dos colas se podría.
+
+<Experiment client:visible />
+
+## Frente a Shannon-Fano
+
+El método de Fano, conocido como **Shannon-Fano**, reparte de arriba abajo: ordena los símbolos de
+más a menos frecuente y parte cada grupo en dos, con frecuencias lo más parecidas
+posible <Cite source={refs.fano} />. Parece tan razonable como Huffman, y también es voraz, pero
+no siempre es óptimo. Con «ferrocarril», el primer reparto separa la «r» y la «f» del resto. La
+«f», que aparece una sola vez, se queda con un código de 2 bits, y Shannon-Fano gasta 32 bits
+frente a 31. Por el Teorema, nunca gasta menos que
+Huffman <Cite source={refs.coverThomas} at="cap. 5" />.
+
+<Comparison client:visible />
+
+## Errores comunes
+
+- **Unir siempre el último árbol con la siguiente hoja.** Solo funciona si las frecuencias crecen
+  muy deprisa, como las de Fibonacci. En «ferrocarril», el árbol de «f» y «e» espera en la cola
+  mientras se unen «o» y «c»: hay que mirar siempre los dos menores de toda la cola.
+- **Pensar que el código de Huffman es único.** Con empates hay varios árboles óptimos: los códigos
+  cambian, pero los bits totales no.
+- **Esperar siempre una gran mejora.** Si los $n$ símbolos son igual de frecuentes y $n$ es una
+  potencia de 2, Huffman da exactamente el código fijo de $\log_2 n$ bits.
+- **Usar códigos que no son de prefijo.** Con `a = 0`, `b = 01` y `c = 1`, los bits `01` pueden ser
+  «b» o «ac»: el texto no se puede leer.
+- **Creer que Huffman llega a la entropía.** Queda hasta un bit por letra por encima. Si un símbolo
+  es casi el único, esa diferencia pesa mucho, y conviene codificar el texto entero, no letra a
+  letra.
+
+## Variantes y extensiones
+
+- **Frecuencias ordenadas:** con dos colas, el árbol sale en tiempo lineal
+  <Cite source={refs.vanLeeuwen} />.
+- **Longitud máxima:** DEFLATE no admite códigos de más de 15 bits. El óptimo con un límite se
+  calcula con el algoritmo de fusión de paquetes (_package-merge_)
+  <Cite source={refs.larmoreHirschberg} />.
+- **Huffman adaptativo:** actualiza el árbol mientras lee el texto, sin una primera pasada para
+  contar las letras.
+- **Codificación aritmética:** codifica el texto entero como un intervalo de números y se acerca a
+  la entropía mucho más que Huffman cuando un símbolo domina <Cite source={refs.coverThomas} at="cap. 13" />.
+- **Códigos con más de dos símbolos:** con $k$ símbolos de salida se unen los $k$ menos frecuentes
+  a la vez, añadiendo símbolos ficticios de frecuencia 0 para que las cuentas cuadren.
+
+## Pon a prueba lo aprendido
+
+<Quiz>
+  <Question id="traza" options={['0', '1', '10', '11']} answer={0}>
+    Con el texto «aaabbc», ¿qué código recibe la «a»?
+    <Fragment slot="explanation">
+
+Primero se unen «c» (1) y «b» (2) en un árbol de frecuencia 3. Queda un empate a 3 con la «a», y
+sale primero la «a», que es más antigua: va a la izquierda y su código es `0`. La «c» queda con
+`10` y la «b» con `11`, y el texto ocupa $3 + 2 + 4 = 9$ bits.
+
+    </Fragment>
+
+  </Question>
+  <Question
+    id="prefijo"
+    options={[
+      'Porque los símbolos están en las hojas: el camino a una hoja nunca pasa por otra hoja',
+      'Porque todos los códigos tienen la misma longitud',
+      'Porque entre letra y letra se escribe un bit separador',
+    ]}
+    answer={0}
+  >
+    ¿Por qué ningún código de Huffman es el principio de otro?
+    <Fragment slot="explanation">
+
+Un código es el camino de la raíz a una hoja. Si el código de $a$ fuera el principio del de $b$, el
+camino a $b$ pasaría por la hoja de $a$, y una hoja no tiene hijos.
+
+    </Fragment>
+
+  </Question>
+  <Question id="fibonacci" options={['3', '4', '6', '7']} answer={2}>
+    Con frecuencias 1, 1, 2, 3, 5, 8 y 13, ¿cuántos bits tiene el código más largo?
+    <Fragment slot="explanation">
+
+Cada fusión da el árbol más pequeño de la cola, que se une enseguida con la siguiente hoja: el
+árbol es una oruga y los dos símbolos más raros acaban a profundidad $n - 1 = 6$. Pulsa **Peor
+caso** en la demo para verlo.
+
+    </Fragment>
+
+  </Question>
+  <Question
+    id="fano"
+    options={[
+      'Nunca usa menos bits que Huffman, y a veces usa más',
+      'Siempre usa los mismos bits que Huffman',
+      'Usa menos bits que Huffman porque reparte de arriba abajo',
+    ]}
+    answer={0}
+  >
+    ¿Qué se puede asegurar de Shannon-Fano?
+    <Fragment slot="explanation">
+
+Huffman es óptimo entre todos los códigos de prefijo (Teorema), así que ninguno gasta menos bits.
+Shannon-Fano a veces empata y a veces pierde: con «ferrocarril», 32 bits frente a 31.
+
+    </Fragment>
+
+  </Question>
+</Quiz>
+
+## Referencias
+
+<References items={Object.values(refs)} />

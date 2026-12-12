@@ -91,15 +91,21 @@ export interface TreeSpacing {
   levelGap?: number;
 }
 
-/**
- * Coloca un árbol: las hojas en columnas consecutivas y cada padre centrado sobre sus hijos. Basta
- * para los árboles pequeños de las visualizaciones (Huffman, Minimax). Los nodos salen en
- * preorden, así cada padre aparece antes que sus hijos.
- */
-export function layoutTree(
-  root: TreeNode,
-  { siblingGap = 56, levelGap = 72 }: TreeSpacing = {},
-): { nodes: PlacedNode[]; width: number; height: number } {
+/** Lo que devuelven `layoutTree` y `layoutForest`. */
+export interface TreeLayout {
+  /** Nodos en preorden, árbol tras árbol: cada padre aparece antes que sus hijos. */
+  nodes: PlacedNode[];
+  /** Distancia entre la primera y la última hoja. */
+  width: number;
+  /** Distancia entre las raíces y el nivel más profundo. */
+  height: number;
+}
+
+/** Coloca varios árboles seguidos, con las hojas de todos en columnas consecutivas. */
+function placeTrees(
+  roots: readonly TreeNode[],
+  { siblingGap = 56, levelGap = 72 }: TreeSpacing,
+): TreeLayout {
   const nodes: PlacedNode[] = [];
   let leaves = 0;
   let depth = 0;
@@ -119,8 +125,26 @@ export function layoutTree(
     return placed;
   }
 
-  place(root, 0, null);
-  return { nodes, width: (leaves - 1) * siblingGap, height: depth * levelGap };
+  for (const root of roots) place(root, 0, null);
+  return { nodes, width: Math.max(0, leaves - 1) * siblingGap, height: depth * levelGap };
+}
+
+/**
+ * Coloca un árbol: las hojas en columnas consecutivas y cada padre centrado sobre sus hijos. Basta
+ * para los árboles pequeños de las visualizaciones (Huffman, Minimax). Los nodos salen en
+ * preorden, así cada padre aparece antes que sus hijos.
+ */
+export function layoutTree(root: TreeNode, spacing: TreeSpacing = {}): TreeLayout {
+  return placeTrees([root], spacing);
+}
+
+/**
+ * Coloca un bosque (Huffman mientras fusiona árboles): los árboles uno al lado del otro, en el
+ * orden dado, con todas las raíces arriba y la separación entre árboles igual que entre hojas
+ * vecinas. Es lo mismo que colgarlos de una raíz invisible, sin dibujarla.
+ */
+export function layoutForest(roots: readonly TreeNode[], spacing: TreeSpacing = {}): TreeLayout {
+  return placeTrees(roots, spacing);
 }
 
 /** Rectángulo de datos que se quiere ver. */

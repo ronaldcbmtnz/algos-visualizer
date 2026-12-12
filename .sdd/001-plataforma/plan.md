@@ -65,8 +65,8 @@ src/
 │   ├── player/                 # AlgorithmPlayer, Controls, Timeline, Narration, PseudocodePanel,
 │   │                           #   VariablesPanel, Counters (sobre InfoList), CodeTabs, InputPanel
 │   ├── svg/                    # Figure (lienzo y patrones), StateMark, Edge, CompareLink, Legend,
-│   │                           #   ArrayRow, TableView, TreeView, GraphView, GridView, Points2D,
-│   │                           #   geometry.ts (posiciones, funciones puras)
+│   │                           #   ArrayRow, TableView, TreeView (árbol o bosque), GraphView,
+│   │                           #   GridView, Points2D, geometry.ts (posiciones, funciones puras)
 │   ├── content/                # Proof, Complexity, LowerBound, Callout, Cite + References
 │   │                           #   (autor-año), Quiz + Question (+ quiz.ts), ComplexityPlot
 │   │                           #   (+ experiment.ts), Compare, ManimVideo. ComplexityPlot y
@@ -94,7 +94,7 @@ src/
     └── dev/[demo].astro        # demos de desarrollo: solo con `npm run dev`, no se publican
 manim/
 ├── requirements.txt            # manim==0.22.1 (Python 3.13)
-├── estilo.py                   # lee ../src/styles/palette.json; fuentes, celdas con estado,
+├── estilo.py                   # lee ../src/styles/palette.json; fuentes, celdas y nodos con estado,
 │                               #   narración en pantalla y cortinilla (AlgosScene)
 ├── fuentes/                    # Atkinson Hyperlegible Next y JetBrains Mono en TTF (OFL)
 ├── scenes/<slug>.py            # una escena por algoritmo; modelo: scenes/maximo.py

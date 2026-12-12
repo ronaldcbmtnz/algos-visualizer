@@ -18,12 +18,16 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import textwrap
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal, get_args
+from typing import Literal, Self, get_args
+from xml.sax.saxutils import escape
 
 import manimpango
+import numpy as np
 from manim import (
     BOLD,
     DOWN,
@@ -35,6 +39,7 @@ from manim import (
     Circle,
     Create,
     CubicBezier,
+    DashedLine,
     DashedVMobject,
     FadeIn,
     FadeOut,
@@ -175,9 +180,20 @@ def fit_safe(mobject: Mobject, *, width: float = SAFE_WIDTH, height: float = SAF
 # --------------------------------------------------------------------------------------------
 
 
+# Atkinson Hyperlegible Next no trae el alfabeto griego (solo π y Ω), y Pango no sabe tomar los
+# glifos que faltan de otra fuente: sin esto, «α-β» saldría como cajas con el código del carácter.
+_GREEK_NOT_IN_SANS = re.compile(r"[Ͱ-ΨΪ-ορ-Ͽ]+")
+
+
 def text(content: str, *, size: float = BODY_SIZE, color: ManimColor = INK, bold: bool = False) -> Text:
-    """Prosa con Atkinson Hyperlegible Next."""
-    return Text(content, font=FONT_SANS, font_size=size, color=color, weight=BOLD if bold else "NORMAL")
+    """Prosa con Atkinson Hyperlegible Next; las letras griegas que no tiene, con JetBrains Mono."""
+    weight = BOLD if bold else "NORMAL"
+    if not _GREEK_NOT_IN_SANS.search(content):
+        return Text(content, font=FONT_SANS, font_size=size, color=color, weight=weight)
+    markup = _GREEK_NOT_IN_SANS.sub(
+        lambda m: f'<span font_family="{FONT_MONO}">{m.group(0)}</span>', escape(content)
+    )
+    return MarkupText(markup, font=FONT_SANS, font_size=size, color=color, weight=weight)
 
 
 def mono(content: str, *, size: float = BODY_SIZE, color: ManimColor = INK, bold: bool = False) -> Text:
@@ -249,8 +265,23 @@ def _cross(size: float, color: ManimColor, width: float) -> VGroup:
     )
 
 
-class Cell(VGroup):
-    """Celda cuadrada con un valor y un estado, como ``StateMark`` con ``shape="rect"``.
+def _hatch_circle(radius: float, spacing: float, color: ManimColor) -> VGroup:
+    """Rayado diagonal (estado «visitado») recortado a un círculo de radio ``radius``."""
+    lines = VGroup()
+    # Rectas x − y = c: con u = x + y, el corte con x² + y² = r² da u = ±√(2r² − c²).
+    steps = math.floor(math.sqrt(2) * radius / spacing)
+    for k in range(-steps, steps + 1):
+        c = k * spacing
+        s = math.sqrt(max(0.0, 2 * radius**2 - c**2))
+        if s > 1e-3:
+            start = ((-s + c) / 2, (-s - c) / 2, 0)
+            end = ((s + c) / 2, (s - c) / 2, 0)
+            lines.add(Line(start, end, stroke_width=3.0, stroke_color=color))
+    return lines
+
+
+class _StateMark(VGroup):
+    """Base de ``Cell`` y ``Node``: una forma con su valor y las señales de estado de la web.
 
     - sin estado: superficie con contorno ``lineStrong``;
     - con estado: su color, contorno ``outline`` y el texto en su color ``on``;
@@ -261,26 +292,35 @@ class Cell(VGroup):
     - «descartado»: contorno discontinuo y opacidad del 50 %.
 
     La estructura interna no cambia con el estado (solo colores y opacidades), así que
-    ``self.play(cell.animate.set_state("current"))`` anima el cambio sin saltos.
+    ``self.play(mark.animate.set_state("current"))`` anima el cambio sin saltos.
     """
 
-    def __init__(self, value: str | int, state: StateName | None = None, *, side: float = CELL_SIDE) -> None:
-        self.side = side
+    def _build(
+        self,
+        shape: VMobject,
+        dashed: VMobject,
+        hatch: VGroup,
+        inner: VMobject,
+        value: str | int,
+        font_size: float,
+        badge_at: np.ndarray,
+        size: float,
+        state: StateName | None,
+    ) -> None:
         self.state: StateName | None = None
-        self.box = Square(side_length=side)
-        self.dashed = DashedVMobject(Square(side_length=side), num_dashes=16, dashed_ratio=0.55)
-        self.hatch = _hatch(side, spacing=side / 6, color=STATES["visited"].on)
-        self.inner = Square(side_length=side * 0.84, fill_opacity=0)
-        self.label = mono(str(value), size=CELL_FONT_SIZE * side / CELL_SIDE, bold=True)
-        self.label.move_to(self.box)
-        badge_disc = Circle(radius=side * 0.2, fill_color=SURFACE, fill_opacity=1, stroke_color=INK)
-        self.badge = VGroup(badge_disc, _cross(side * 0.16, INK, STROKE))
-        self.badge.move_to(self.box.get_corner(UP + RIGHT) + side * 0.05 * (DOWN + LEFT))
-        super().__init__(self.box, self.hatch, self.inner, self.dashed, self.label, self.badge)
+        self.shape = shape
+        self.dashed = dashed
+        self.hatch = hatch
+        self.inner = inner
+        self.font_size = font_size
+        self.label = mono(str(value), size=font_size, bold=True).move_to(shape)
+        badge_disc = Circle(radius=size * 0.2, fill_color=SURFACE, fill_opacity=1, stroke_color=INK)
+        self.badge = VGroup(badge_disc, _cross(size * 0.16, INK, STROKE)).move_to(badge_at)
+        VGroup.__init__(self, shape, hatch, inner, dashed, self.label, self.badge)
         self.set_state(state)
 
-    def set_state(self, state: StateName | None) -> Cell:
-        """Cambia el estado; devuelve la celda para encadenar (y para ``.animate``)."""
+    def set_state(self, state: StateName | None) -> Self:
+        """Cambia el estado; devuelve la figura para encadenar (y para ``.animate``)."""
         if state == "hint":
             raise ValueError("El estado «pista» solo se usa como fondo de texto: usa highlight().")
         self.state = state
@@ -289,8 +329,10 @@ class Cell(VGroup):
         border = INK if state == "current" else (OUTLINE if style else LINE_STRONG)
         discarded = state == "discarded"
 
-        self.box.set_fill(fill, opacity=1)
-        self.box.set_stroke(border, width=STROKE_CURRENT if state == "current" else STROKE, opacity=0 if discarded else 1)
+        self.shape.set_fill(fill, opacity=1)
+        self.shape.set_stroke(
+            border, width=STROKE_CURRENT if state == "current" else STROKE, opacity=0 if discarded else 1
+        )
         self.dashed.set_stroke(OUTLINE, width=STROKE, opacity=1 if discarded else 0)
         self.hatch.set_stroke(opacity=0.35 if state == "visited" else 0)
         self.inner.set_stroke(OUTLINE, width=STROKE, opacity=1 if state == "accepted" else 0)
@@ -298,10 +340,111 @@ class Cell(VGroup):
         self.badge.set_opacity(1 if state == "conflict" else 0)
         # «Descartado» se atenúa entero, como el grupo con opacity 0,5 de la web.
         if discarded:
-            for part in (self.box, self.label):
+            for part in (self.shape, self.label):
                 part.set_opacity(0.5)
             self.dashed.set_stroke(opacity=0.5)
         return self
+
+    def set_value(self, value: str | int) -> Self:
+        """Cambia el texto de dentro (también con ``.animate``), con el color de su estado."""
+        self.label.become(mono(str(value), size=self.font_size, bold=True).move_to(self.shape))
+        self.label.text = str(value)  # become() copia los glifos, no el texto
+        return self.set_state(self.state)
+
+
+class Cell(_StateMark):
+    """Celda cuadrada con un valor y un estado, como ``StateMark`` con ``shape="rect"``."""
+
+    def __init__(self, value: str | int, state: StateName | None = None, *, side: float = CELL_SIDE) -> None:
+        self.side = side
+        self.box = Square(side_length=side)
+        self._build(
+            shape=self.box,
+            dashed=DashedVMobject(Square(side_length=side), num_dashes=16, dashed_ratio=0.55),
+            hatch=_hatch(side, spacing=side / 6, color=STATES["visited"].on),
+            inner=Square(side_length=side * 0.84, fill_opacity=0),
+            value=value,
+            font_size=CELL_FONT_SIZE * side / CELL_SIDE,
+            badge_at=self.box.get_corner(UP + RIGHT) + side * 0.05 * (DOWN + LEFT),
+            size=side,
+            state=state,
+        )
+
+
+NODE_RADIUS = 0.36
+NODE_FONT_SIZE = 28
+
+
+class Node(_StateMark):
+    """Nodo circular con un valor y un estado (árboles), como ``StateMark`` con ``shape="circle"``."""
+
+    def __init__(
+        self, value: str | int = "", state: StateName | None = None, *, radius: float = NODE_RADIUS
+    ) -> None:
+        self.radius = radius
+        self.disc = Circle(radius=radius)
+        self._build(
+            shape=self.disc,
+            dashed=DashedVMobject(Circle(radius=radius), num_dashes=18, dashed_ratio=0.55),
+            hatch=_hatch_circle(radius, spacing=radius / 3, color=STATES["visited"].on),
+            inner=Circle(radius=radius * 0.8, fill_opacity=0),
+            value=value,
+            font_size=NODE_FONT_SIZE * radius / NODE_RADIUS,
+            badge_at=self.disc.get_center() + radius * 0.72 * (UP + RIGHT),
+            size=2 * radius,
+            state=state,
+        )
+
+
+def tree_edge(a: Mobject, b: Mobject, state: StateName | None = None) -> VGroup:
+    """Arista de borde a borde entre dos nodos, con el aspecto de ``Edge`` en la web:
+    neutra en ``lineStrong``; con estado, en su color; «aceptado» con trazo doble y «descartado»
+    discontinua y atenuada."""
+    start, end = a.get_center(), b.get_center()
+    direction = (end - start) / np.linalg.norm(end - start)
+    p = start + direction * getattr(a, "radius", a.width / 2)
+    q = end - direction * getattr(b, "radius", b.width / 2)
+    if state == "accepted":
+        return VGroup(
+            Line(p, q, stroke_color=STATES["accepted"].fill, stroke_width=STROKE * 2.4),
+            Line(p, q, stroke_color=SURFACE, stroke_width=STROKE * 0.8),
+        )
+    if state == "discarded":
+        line = DashedLine(p, q, dash_length=0.12, stroke_color=LINE_STRONG, stroke_width=STROKE)
+        return VGroup(line.set_stroke(opacity=0.5))
+    color = STATES[state].fill if state is not None else LINE_STRONG
+    return VGroup(Line(p, q, stroke_color=color, stroke_width=STROKE + (1 if state else 0)))
+
+
+def layout_tree(
+    children: Mapping[int, Sequence[int]],
+    root: int = 0,
+    *,
+    sibling_gap: float = 1.15,
+    level_gap: float = 1.3,
+) -> dict[int, np.ndarray]:
+    """Coloca un árbol como ``layoutTree`` de la web: las hojas en columnas consecutivas y cada
+    padre centrado sobre sus hijos. La raíz queda en y = 0, cada nivel ``level_gap`` más abajo, y
+    el conjunto centrado en x = 0."""
+    xs: dict[int, float] = {}
+    ys: dict[int, float] = {}
+    leaves = 0
+
+    def place(v: int, depth: int) -> None:
+        nonlocal leaves
+        kids = children.get(v, ())
+        ys[v] = -depth * level_gap
+        if not kids:
+            xs[v] = leaves * sibling_gap
+            leaves += 1
+            return
+        for kid in kids:
+            place(kid, depth + 1)
+        xs[v] = (xs[kids[0]] + xs[kids[-1]]) / 2
+
+    place(root, 0)
+    shift = (max(xs.values()) + min(xs.values())) / 2
+    return {v: np.array([xs[v] - shift, ys[v], 0.0]) for v in xs}
 
 
 class CellRow(VGroup):
@@ -476,6 +619,7 @@ __all__ = [
     "text", "mono", "wrap", "highlight",
     # Primitivas
     "CELL_SIDE", "CELL_GAP", "Cell", "CellRow", "pointer", "compare_link", "legend", "logo",
+    "NODE_RADIUS", "Node", "tree_edge", "layout_tree",
     # Escena
     "reading_time", "AlgosScene",
 ]

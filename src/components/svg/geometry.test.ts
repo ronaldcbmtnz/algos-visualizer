@@ -4,6 +4,7 @@ import {
   CELL_SIZE,
   boundsOf,
   cellCenter,
+  layoutForest,
   layoutTree,
   makeScale,
   rowHeight,
@@ -74,6 +75,36 @@ describe('layoutTree', () => {
     const { nodes, width, height } = layoutTree({ id: 'x', label: 'x' });
     expect(nodes).toHaveLength(1);
     expect([width, height]).toEqual([0, 0]);
+  });
+});
+
+describe('layoutForest', () => {
+  const a: TreeNode = {
+    id: 'a',
+    label: 2,
+    children: [
+      { id: 'a1', label: 1 },
+      { id: 'a2', label: 1 },
+    ],
+  };
+  const b: TreeNode = { id: 'b', label: 4 };
+
+  it('pone los árboles uno al lado del otro, con todas las raíces arriba', () => {
+    const { nodes, width, height } = layoutForest([a, b], { siblingGap: 10, levelGap: 20 });
+    const at = (id: string) => nodes.find((p) => p.node.id === id)!;
+
+    // Las hojas de todos los árboles van en columnas consecutivas, como en un solo árbol.
+    expect([at('a1').x, at('a2').x, at('b').x]).toEqual([0, 10, 20]);
+    expect(at('a').x).toBe(5);
+    expect([at('a').y, at('b').y, at('a1').y]).toEqual([0, 0, 20]);
+    // Las raíces no tienen padre: no hay arista entre árboles.
+    expect([at('a').parent, at('b').parent]).toEqual([null, null]);
+    expect([width, height]).toEqual([20, 20]);
+  });
+
+  it('con un solo árbol coincide con layoutTree, y un bosque vacío no ocupa nada', () => {
+    expect(layoutForest([a])).toEqual(layoutTree(a));
+    expect(layoutForest([])).toEqual({ nodes: [], width: 0, height: 0 });
   });
 });
 

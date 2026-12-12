@@ -241,6 +241,29 @@ describe('TreeView y GraphView', () => {
     ).toBe('6 4');
   });
 
+  it('dibuja un bosque: todos los nodos, sin aristas entre los árboles', () => {
+    const svg = draw(
+      <TreeView
+        forest={[
+          {
+            id: 'z',
+            label: 2,
+            children: [
+              { id: 'f', label: 'f', edgeLabel: 0 },
+              { id: 'e', label: 'e', edgeLabel: 1 },
+            ],
+          },
+          { id: 'r', label: 'r', state: 'frontier' },
+        ]}
+      />,
+    );
+
+    expect(svg.querySelectorAll('g[data-state]').length).toBeGreaterThanOrEqual(4);
+    // Solo las dos aristas del primer árbol: la raíz «r» no cuelga de nadie.
+    expect(svg.querySelectorAll('g line')).toHaveLength(2);
+    expect(marks(svg, 'frontier')[0]?.textContent).toBe('r');
+  });
+
   it('el grafo dibuja sus aristas dirigidas con flecha', () => {
     const svg = draw(
       <GraphView
