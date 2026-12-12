@@ -5,15 +5,16 @@ import { millerRabinInput } from './input';
 import { pseudocode } from './pseudocode';
 import Visualizer from './Visualizer';
 
+/** Isla de la demo: el reproductor con Miller-Rabin. */
 export default function Demo({ python }: { python?: ReactNode }) {
   return (
     <AlgorithmPlayer
-      label="Demo: Miller–Rabin y mapa de testigos"
+      label="Demo: Miller-Rabin"
       generate={generateSteps}
       input={millerRabinInput}
       pseudocode={pseudocode}
       Visualizer={Visualizer}
-      legend={['current', 'conflict', 'accepted']}
+      legend={['current', 'visited', 'accepted', 'conflict']}
       python={python}
     />
   );

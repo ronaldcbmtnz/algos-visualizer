@@ -1,85 +1,70 @@
-"""A* en una rejilla con cuatro heurísticas admisibles."""
+"""A* en una rejilla: camino mínimo de S a G con un montículo.
 
+Mismos nombres que el pseudocódigo. Una casilla es un par (fila, columna) y cada paso, en
+horizontal o en vertical, cuesta 1.
+"""
+
+from heapq import heappop, heappush
 from math import hypot
 
+Casilla = tuple[int, int]
 
-def a_star(grid: list[str], heuristic: str = "manhattan") -> tuple[list[tuple[int, int]] | None, int]:
-    """Busca un camino mínimo con movimientos ortogonales de costo uno.
+HEURISTICAS = {
+    "cero": lambda df, dc: 0,
+    "manhattan": lambda df, dc: df + dc,
+    "euclidea": lambda df, dc: hypot(df, dc),
+    "chebyshev": lambda df, dc: max(df, dc),
+}
 
-    >>> a_star(["S.G"])[1]
-    2
-    >>> a_star(["S#G", "..."])[0]
-    [(0, 0), (1, 0), (1, 1), (1, 2), (0, 2)]
+
+def buscar(mapa: list[str], simbolo: str) -> Casilla:
+    """Posición de un símbolo del mapa.
+
+    >>> buscar(["..S", "G.."], "S")
+    (0, 2)
+    >>> buscar(["..S", "G.."], "G")
+    (1, 0)
     """
-    rows = len(grid)
-    columns = len(grid[0])
-    if heuristic not in {"cero", "manhattan", "euclidea", "chebyshev"}:
-        raise ValueError("Heurística desconocida.")
-    start = next(
-        (r, c)
-        for r, line in enumerate(grid)
-        for c, cell in enumerate(line)
-        if cell == "S"
-    )
-    goal = next(
-        (r, c)
-        for r, line in enumerate(grid)
-        for c, cell in enumerate(line)
-        if cell == "G"
-    )
+    return next((f, fila.index(simbolo)) for f, fila in enumerate(mapa) if simbolo in fila)
 
-    def estimate(position: tuple[int, int]) -> float:
-        dr = abs(position[0] - goal[0])
-        dc = abs(position[1] - goal[1])
-        if heuristic == "cero":
-            return 0
-        if heuristic == "euclidea":
-            return hypot(dr, dc)
-        if heuristic == "chebyshev":
-            return max(dr, dc)
-        return dr + dc
 
-    frontier = {start}
-    costs = {start: 0}
-    parents: dict[tuple[int, int], tuple[int, int]] = {}
-    closed: set[tuple[int, int]] = set()
+def a_estrella(mapa: list[str], heuristica: str = "manhattan") -> tuple[list[Casilla] | None, int]:
+    """Devuelve un camino mínimo (o None si no hay) y cuántas casillas se expandieron.
 
-    while frontier:
-        current = min(
-            frontier,
-            key=lambda position: (
-                costs[position] + estimate(position),
-                estimate(position),
-                position[0],
-                position[1],
-            ),
-        )
-        frontier.remove(current)
-        if current in closed:
-            continue
-        if current == goal:
-            path = [goal]
-            while path[-1] != start:
-                path.append(parents[path[-1]])
-            path.reverse()
-            return path, costs[goal]
-        closed.add(current)
-        for neighbor in (
-            (current[0] - 1, current[1]),
-            (current[0], current[1] + 1),
-            (current[0] + 1, current[1]),
-            (current[0], current[1] - 1),
-        ):
-            row, column = neighbor
-            if not (0 <= row < rows and 0 <= column < columns):
+    >>> a_estrella(["S#G", "..."])
+    ([(0, 0), (1, 0), (1, 1), (1, 2), (0, 2)], 5)
+    >>> mapa = [".......", "...#...", ".S.#.G.", "...#...", "......."]
+    >>> [a_estrella(mapa, h)[1] for h in ("manhattan", "cero")]
+    [13, 30]
+    >>> a_estrella(["S#.", "##.", "..G"])
+    (None, 1)
+    """
+    inicio, meta = buscar(mapa, "S"), buscar(mapa, "G")
+
+    def h(u: Casilla) -> float:
+        return HEURISTICAS[heuristica](abs(u[0] - meta[0]), abs(u[1] - meta[1]))
+
+    g = {inicio: 0}
+    padre: dict[Casilla, Casilla] = {}
+    cerradas: set[Casilla] = set()
+    frontera = [(h(inicio), h(inicio), inicio)]  # (f, h, casilla): los empates en f, por h
+    while frontera:
+        _, _, u = heappop(frontera)
+        if u in cerradas:
+            continue  # copia antigua: ya salió con una g mejor
+        cerradas.add(u)
+        if u == meta:
+            camino = [u]
+            while camino[-1] != inicio:
+                camino.append(padre[camino[-1]])
+            return camino[::-1], len(cerradas)
+        for df, dc in ((-1, 0), (0, 1), (1, 0), (0, -1)):
+            v = (u[0] + df, u[1] + dc)
+            dentro = 0 <= v[0] < len(mapa) and 0 <= v[1] < len(mapa[0])
+            if not dentro or mapa[v[0]][v[1]] == "#" or v in cerradas:
                 continue
-            if grid[row][column] == "#":
-                continue
-            tentative = costs[current] + 1
-            if tentative >= costs.get(neighbor, float("inf")):
-                continue
-            parents[neighbor] = current
-            costs[neighbor] = tentative
-            closed.discard(neighbor)
-            frontier.add(neighbor)
-    return None, -1
+            if g[u] + 1 < g.get(v, float("inf")):
+                g[v] = g[u] + 1
+                padre[v] = u
+                heappush(frontera, (g[v] + h(v), h(v), v))
+    return None, len(cerradas)

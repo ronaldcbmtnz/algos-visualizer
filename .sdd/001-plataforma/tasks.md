@@ -265,10 +265,18 @@ Cada tarea entrega lo mismo que T36–T40 para su algoritmo y cubre los mismos r
   - Evidencia (2026-12-11): 37 pruebas propias y 3 de bosques (`layoutForest` y `TreeView`), 6
     doctests; video de 63 s y 1,17 MB, música a −23,9 LUFS; revisado en el navegador en claro,
     oscuro y 360 px; el build publica la página.
-- [ ] T44 — A*, comparando heurísticas · (dep: T41)
-  - Decidido el 2026-12-12: rejilla ortogonal de costo 1; h=0, Manhattan, euclídea y Chebyshev;
-    comparar costo del camino y casillas expandidas. Implementación, demo, pruebas, página y escena
-    Manim añadidas; pendiente renderizar/revisar el video y validar el sitio.
+- [x] T44 — A*, comparando heurísticas · (dep: T41)
+  - Decidido el 2026-12-12: rejilla ortogonal de costo 1; h = 0, Manhattan, euclídea y Chebyshev;
+    se comparan el costo del camino y las casillas expandidas.
+  - Revisado y rehecho el 2026-12-12: ejemplo de 5 × 7 con un muro en medio (13 casillas con
+    Manhattan y 30 con h = 0); muros con clic (`editor`); comparación lado a lado con Dijkstra;
+    la heurística se puede escribir como «h = 0» o «Euclídea», que antes se rechazaban.
+  - Teoría: consistente ⇒ admisible, g definitivo al salir de la frontera, y terminación. Costo
+    con montículo, como el Python. Dos cotas: Ω(V) por adversario y la eficiencia óptima de
+    Dechter y Pearl; la ficha da la primera.
+  - Evidencia (2026-12-12): 34 pruebas propias (BFS como oráculo en 150 mapas, con y sin camino;
+    f no decreciente, g mínima al expandir y conjunto expandido exacto), 6 doctests; video de
+    59 s y 1,36 MB; revisado en el navegador en escritorio y a 360 px.
 - [x] T45 — Minimax con poda α-β, con interruptor del orden de los hijos · (dep: T41)
   - Decidido con el usuario el 2026-12-11: entrada «b y hojas» (árbol uniforme de hasta 16
     hojas); el interruptor son dos botones («Mejor/Peor jugada primero») hechos con la prop
@@ -285,10 +293,20 @@ Cada tarea entrega lo mismo que T36–T40 para su algoritmo y cubre los mismos r
   - Evidencia (2026-12-11): 42 pruebas propias, 6 doctests; video de 73 s y 1,32 MB, música a
     −23,6 LUFS; revisado en el navegador en claro, oscuro y 360 px; el build publica la página y
     las de teoría de juegos, ramificación y poda y recurrencias.
-- [ ] T46 — Miller-Rabin, con mapa de testigos · (dep: T41)
-  - Decidido el 2026-12-12: mapa de números impares frente a bases, con 2047 como mentiroso fuerte
-    para la base 2 y testigo 3. Implementación, mapa, pruebas, página y escena Manim añadidas;
-    pendiente renderizar/revisar el video y validar el sitio.
+- [x] T46 — Miller-Rabin, con mapa de testigos · (dep: T41)
+  - Revisado y rehecho el 2026-12-12: el ejemplo pasa de 2047 (s = 1: nunca se elevaba al
+    cuadrado) a 561, de Carmichael, con la base mentirosa 50 y el testigo 2 (263, 166, 67, 1). La
+    demo dibuja las bases, los bits de d y la cadena de cuadrados.
+  - El mapa de testigos es una figura fija, sin JavaScript: todos los impares de 5 a 49 con todas
+    sus bases. 2047 queda como «prueba esto».
+  - Teoría: un testigo es una prueba (raíces de 1), al menos la mitad de las bases son testigos
+    (subgrupos, demostrado) y como mucho mienten 1/4 (Monier y Rabin, citado). Cota Ω(log n) por
+    adversario con 127; AKS y tamaño de la entrada en bits.
+  - Comparación y experimento con la división de prueba. `ComplexityPlot` gana la prop opcional
+    `variable`, para ejes que no son n (aquí, los bits b).
+  - Evidencia (2026-12-12): 34 pruebas propias (definición con `BigInt` para todas las bases hasta
+    301, cota de 1/4 hasta 999), 8 doctests; video de 58 s; revisado en el navegador en claro,
+    oscuro y 360 px.
 
 ## Fase G — Cierre → commit 12
 

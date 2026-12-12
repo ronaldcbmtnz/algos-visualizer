@@ -1,27 +1,28 @@
 ---
 title: 'A* (A estrella)'
-summary: 'Encuentra un camino mínimo explorando primero las casillas que parecen acercarse a la meta.'
+summary: 'Encuentra un camino mínimo explorando primero lo que parece acercarse a la meta.'
 area: grafos
 paradigms: [busqueda-informada]
-techniques: [admisibilidad]
+techniques: [admisibilidad, adversario]
 cost:
-  time: '\mathcal{O}(V^2)'
-  timeNote: 'esta implementación selecciona el mínimo de la frontera mediante un recorrido lineal'
+  time: '\mathcal{O}((V + E) \log V)'
+  timeNote: 'peor caso, con un montículo; en una rejilla, O(V log V)'
   space: '\Theta(V)'
 lowerBound:
   bound: '\Omega(V)'
-  model: 'rejilla explícita de V casillas, en el peor caso'
+  model: 'leer la rejilla casilla a casilla, en el peor caso'
   optimal: false
 video:
   src: a-estrella.mp4
   poster: a-estrella.webp
-  seconds: 47
+  seconds: 59
 difficulty: intermedio
 order: 4
 draft: false
 ---
 
 import { Code } from 'astro:components';
+import Callout from '@/components/content/Callout.astro';
 import Cite from '@/components/content/Cite.astro';
 import Complexity from '@/components/content/Complexity.astro';
 import LowerBound from '@/components/content/LowerBound.astro';
@@ -30,6 +31,7 @@ import Proof from '@/components/content/Proof.astro';
 import Question from '@/components/content/Question.astro';
 import Quiz from '@/components/content/Quiz.astro';
 import References from '@/components/content/References.astro';
+import Comparison from './Comparison.tsx';
 import Demo from './Demo.tsx';
 import Experiment from './Experiment.tsx';
 import python from './implementation.py?raw';
@@ -37,38 +39,55 @@ import { refs } from './references';
 
 ## ¿Para qué sirve?
 
-Imagina que un robot debe cruzar un almacén cuadriculado sin atravesar estanterías. Explorar cada
-pasillo en cualquier orden funciona, pero puede hacerle recorrer zonas que lo alejan de la salida.
-A\* conserva las rutas prometedoras y usa una estimación de lo que falta para llegar a la meta.
+Un robot tiene que cruzar un almacén sin chocar con las estanterías. El navegador del móvil busca
+cómo llegar a una dirección. Un personaje de un videojuego rodea un muro para alcanzarte. Los tres
+buscan lo mismo: **el camino más corto entre dos puntos de un mapa**.
 
-Lo importante es que no adivina la respuesta: si la estimación nunca exagera la distancia real,
-A\* encuentra un camino de costo mínimo. Puedes cambiar la estimación y ver cuánto afecta a las
-casillas que explora.
+Dijkstra lo encuentra, pero a ciegas: explora en todas las direcciones por igual, también
+alejándose del destino. Sin embargo, casi siempre sabemos algo más: hacia dónde está la meta. A\* es
+Dijkstra con brújula: usa esa pista para explorar mucho menos **sin perder la garantía** de
+encontrar el mejor camino.
 
 ## Intuición con un ejemplo
 
-En el mapa, S es la salida, G la meta, `#` una pared y `.` una casilla libre. Solo se puede mover
-hacia arriba, abajo, izquierda o derecha, y cada paso cuesta 1.
+En el mapa de la demo, S y G están en la misma fila, a 4 casillas de distancia, pero hay un muro
+justo en medio. Cada paso, en horizontal o en vertical, cuesta 1.
 
-Desde una casilla, A\* guarda el costo ya recorrido, $g$, y calcula el costo estimado restante,
-$h$. Prioriza la frontera por $f = g + h$. Una heurística más informativa suele guiar mejor, pero
-solo puede garantizar el camino óptimo si no sobrestima la distancia.
+Para cada casilla llevamos dos números:
 
-Pulsa **Usar h = 0**: sin pista, A\* se convierte en Dijkstra y explora en orden de distancia
-recorrida. Después prueba Manhattan, euclídea y Chebyshev. Las cuatro son admisibles en esta
-rejilla, así que devuelven el mismo costo aunque expandan cantidades distintas de casillas.
+- $g$: cuántos pasos llevamos desde S;
+- $h$: cuántos pasos **como mínimo** faltan hasta G. Aquí usamos la distancia **Manhattan**: filas de
+  diferencia más columnas de diferencia, como si no hubiera muros.
+
+Su suma, $f = g + h$, es lo que mediría **en el mejor de los casos** un camino por esa casilla. La
+regla es una sola: explorar siempre la casilla de menor $f$.
+
+1. En S, $g = 0$ y $h = 4$: ningún camino puede medir menos de 4.
+2. La casilla de la derecha tiene $g = 1$ y $h = 3$, así que $f = 4$: sigue siendo posible. Las otras
+   tres vecinas se alejan de G y tienen $f = 6$. Vamos a la derecha.
+3. Nos topamos con el muro. Ya no queda nada con $f = 4$: el camino de 4 pasos **no existe**, y
+   pasamos a las casillas con $f = 6$.
+4. Tampoco hay camino de 6. Al rodear el muro por el borde, $f = 8$, y por ahí se llega a G.
+
+El camino mide 8, y sabemos que es el mejor **porque ya descartamos todo lo que prometía menos**. En
+total se expanden 13 casillas. Sin la pista, con $h = 0$, harían falta 30 de las 32 libres.
+
+La idea clave: **si $h$ nunca exagera, lo que promete menos que el camino encontrado ya se exploró**.
 
 ## La idea en 60 segundos
 
 <ManimVideo video={frontmatter.video} title={frontmatter.title}>
 
-A\* combina el costo recorrido $g$ con una estimación restante $h$. En una rejilla de movimientos
-ortogonales, h=0, Manhattan, euclídea y Chebyshev nunca sobrestiman. Por eso las cuatro encuentran
-un camino mínimo; la comparación muestra cuánto cambia la exploración.
+A\* suma lo que ya costó llegar a una casilla, $g$, y lo que falta como mínimo, $h$. Siempre explora
+la casilla de menor $f = g + h$, así que va hacia la meta y solo se desvía cuando un muro la obliga.
+Con $h = 0$ no hay pista y se explora casi todo el mapa. El camino es igual de corto en los dos
+casos, pero A\* mira 13 casillas en vez de 30.
 
 </ManimVideo>
 
 ## Míralo funcionar
+
+El número de cada casilla es su $f$.
 
 <Demo client:visible>
   <Code
@@ -82,157 +101,297 @@ un camino mínimo; la comparación muestra cuánto cambia la exploración.
 
 Prueba esto:
 
-- Cambia de heurística en los botones y compara las casillas expandidas en el mismo mapa.
-- Avanza por los pasos: las casillas azules están en la frontera, las rayadas ya se cerraron y la
-  línea verde es el camino encontrado.
-- Pulsa **Peor caso**: la rejilla abierta y h=0 hacen visible cuánto trabajo puede evitar una
-  buena guía.
+- Fíjate en la $f$ de las casillas que van saliendo de la frontera: 4, 6, 8… **nunca baja**. Es el
+  corazón de la demostración.
+- Quita con un clic la casilla central del muro: la brújula acierta y A\* va derecho a G.
+- Cambia de heurística y compara la tabla: el costo del camino es siempre el mismo; lo que cambia es
+  cuántas casillas hay que mirar.
 
 ## Pseudocódigo
 
-El reproductor muestra el pseudocódigo y la pestaña de Python. A\* elige siempre el nodo de la
-frontera con menor $f = g + h$; al encontrar una ruta más barata a un vecino, actualiza su padre y
-su costo. Los empates se resuelven de manera determinista.
+El pseudocódigo está dentro del reproductor, junto a la pestaña de Python. La línea clave es
+«sacar la de menor $g + h$»: si se cambia por «la de menor $g$», queda exactamente Dijkstra. La
+frontera se guarda en un montículo. En Python, cuando aparece una ruta mejor a una casilla, se mete
+otra copia y la antigua se ignora al salir.
+
+En los empates de $f$ gana la casilla de menor $h$, la que parece más cerca de G. No cambia el
+resultado, pero ahorra mucho trabajo.
 
 ## El caso general
 
-**Entrada:** una rejilla con inicio S, meta G y muros. **Salida:** una secuencia de casillas
-adyacentes de S a G de costo mínimo, o «no hay camino». Cada movimiento ortogonal cuesta 1.
+**Entrada:** un grafo con costos no negativos, un inicio $S$, una meta $G$ y una **heurística** $h$,
+que estima el costo desde cada vértice hasta $G$. **Salida:** un camino de costo mínimo de $S$ a
+$G$, o «no hay camino». Lo propusieron Hart, Nilsson y Raphael <Cite source={refs.hart} />.
 
-Para una casilla $u$, $g(u)$ es el costo de la mejor ruta conocida desde S. La función $h(u)$
-estima el costo desde $u$ hasta G. A\* ordena la frontera por $f(u)=g(u)+h(u)$, expande el menor y
-actualiza los costos de sus vecinos. En una rejilla finita, si $h$ es admisible y consistente, la
-primera vez que se extrae G ya se conoce un camino óptimo <Cite source={refs.hart} />.
+La garantía depende de $h$. Hay dos condiciones:
 
-La demo compara cuatro funciones:
+- **Admisible:** nunca exagera. Si $h^*(u)$ es el costo real mínimo de $u$ a $G$, entonces
+  $h(u) \leq h^*(u)$.
+- **Consistente:** al dar un paso de $u$ a $v$, la estimación no baja más de lo que cuesta el paso,
+  $h(u) \leq c(u, v) + h(v)$, y $h(G) = 0$. Es una desigualdad triangular.
 
-- $h=0$ no estima nada y reproduce Dijkstra.
-- Manhattan suma las diferencias de fila y columna.
-- La distancia euclídea mide la línea recta.
-- Chebyshev toma la mayor de las dos diferencias.
+Toda heurística consistente es admisible (Lema 1). En nuestra rejilla no hay diagonales, y las cuatro
+de la demo son consistentes, porque ninguna cambia más de 1 al moverse a una casilla vecina:
 
-Como aquí no hay diagonales, todas son cotas inferiores de la distancia real; además, cada una
-cambia como máximo 1 al recorrer una arista, así que es consistente.
+| Heurística | $h(u)$, con $\Delta_f$ filas y $\Delta_c$ columnas de diferencia |
+| ---------- | ---------------------------------------------------------------- |
+| $h = 0$    | $0$: no da ninguna pista; es Dijkstra                            |
+| Chebyshev  | $\max(\Delta_f, \Delta_c)$                                       |
+| Euclídea   | $\sqrt{\Delta_f^2 + \Delta_c^2}$                                 |
+| Manhattan  | $\Delta_f + \Delta_c$                                            |
+
+Van de menor a mayor. Cuanto más alta es la estimación sin pasarse, más casillas descarta: aquí
+Manhattan es la más **informada**, porque es la distancia exacta cuando no hay muros.
 
 ## ¿Por qué es correcto?
 
-La frontera siempre prioriza la ruta con menor suma de costo conocido y distancia restante
-estimada. Si $h$ nunca sobrestima y es consistente, un camino más barato hacia la meta no puede
-quedar escondido detrás de un camino cuyo $f$ ya es mayor: A\* no cierra un nodo antes de conocer
-su mejor costo.
+El valor $f$ de una casilla es una promesa optimista: «por aquí no puedes hacerlo en menos de $f$».
+Con una heurística consistente, esas promesas salen de la frontera **de menor a mayor**. Cuando sale
+G, su $h$ es 0, así que su $f$ ya no es una promesa, sino el costo real del camino encontrado. Todo lo
+que sigue en la frontera promete, como mucho, igualarlo: nadie lo puede mejorar.
 
-<Proof title="Teorema (A* devuelve un camino mínimo)">
+Falta un detalle: que al sacar una casilla ya conozcamos la mejor ruta hasta ella, para poder cerrarla
+y no mirarla más. Es el Lema 2, y es donde hace falta la consistencia.
 
-Sea $h$ admisible y consistente, con $h(G)=0$. A\* devuelve un camino de costo mínimo en la rejilla,
-si existe.
+<Proof title="Lema 1 (consistente implica admisible)">
 
-**Inicialización.** La frontera contiene S con $g(S)=0$, que es el costo exacto de la ruta vacía.
+**Enunciado.** Si $h$ es consistente, $h(u) \leq d(u, v) + h(v)$ para todo par $u$, $v$, donde $d$ es
+el costo mínimo entre ellos. En particular, $h(u) \leq h^*(u)$.
 
-**Mantenimiento.** Al expandir $u$, para cada vecino $v$ se propone
-$g(u)+1$. Si mejora el costo conocido, se registra esa ruta. Por consistencia,
-$h(u)\leq 1+h(v)$; por tanto, el valor $f$ no disminuye a lo largo de una ruta. Cerrar el nodo con
-menor $f$ no descarta una ruta mejor que todavía no se haya descubierto.
-
-**Terminación y optimalidad.** Cuando G sale de la frontera, su $h$ es cero y su $f$ es el costo
-de la ruta encontrada. Si existiera una ruta más barata, su primer nodo aún no cerrado tendría
-$f$ no mayor que ese costo, y habría salido antes que G. Contradicción. Si la frontera se vacía
-antes, ningún camino conecta S con G.
+**Prueba.** Sea $u = x_0, x_1, \dots, x_k = v$ un camino mínimo. Por consistencia, en cada arista
+$h(x_i) \leq c(x_i, x_{i+1}) + h(x_{i+1})$. Al encadenar las $k$ desigualdades queda
+$h(u) \leq d(u, v) + h(v)$. Con $v = G$ y $h(G) = 0$, resulta $h(u) \leq h^*(u)$.
 
 </Proof>
 
+<Proof title="Lema 2 (al salir de la frontera, g es definitivo)">
+
+**Enunciado.** Sea $g^*(u)$ el costo mínimo de $S$ a $u$. Si $h$ es consistente, cuando A\* saca $u$ de
+la frontera se cumple $g(u) = g^*(u)$.
+
+**Prueba.** Por inducción sobre el orden en que salen los vértices. El primero es $S$, con
+$g(S) = 0 = g^*(S)$.
+
+Supongamos que se cumple para todos los que salieron antes que $u$ y que, sin embargo,
+$g(u) > g^*(u)$. Tomemos un camino mínimo de $S$ a $u$, y sea $y$ su primer vértice que aún no ha
+salido. El anterior, $x$, ya salió, con $g(x) = g^*(x)$ por hipótesis, y al examinar sus vecinos dejó a
+$y$ en la frontera con $g(y) = g^*(y)$. Entonces $y \neq u$, y
+
+$$
+f(y) = g^*(y) + h(y) \leq g^*(y) + d(y, u) + h(u) = g^*(u) + h(u) < g(u) + h(u) = f(u).
+$$
+
+La primera desigualdad es el Lema 1, y la igualdad que sigue vale porque $y$ está en un camino mínimo
+a $u$. Pero $y$ está en la frontera con menor $f$ que $u$, así que A\* habría sacado $y$:
+contradicción.
+
+</Proof>
+
+<Proof title="Teorema (A* termina y devuelve un camino mínimo)">
+
+**Terminación.** Cada vértice se cierra una sola vez, y en cada vuelta se cierra uno: hay como mucho
+$V$ vueltas.
+
+**Si devuelve un camino, es mínimo.** El camino se devuelve cuando sale $G$. Por el Lema 2, su costo
+es $g(G) = g^*(G)$, el mínimo.
+
+**Si devuelve «no hay camino», no lo hay.** La frontera está vacía y $G$ no salió. Si hubiera un
+camino de $S$ a $G$, tomemos su primer vértice no cerrado: el anterior está cerrado, así que al
+examinar sus vecinos lo puso en la frontera, y de ella solo se sale cerrándose. Contradicción.
+
+</Proof>
+
+<Callout kind="note">
+
+Otra forma de verlo: A\* es Dijkstra con los costos $c'(u, v) = c(u, v) - h(u) + h(v)$. La
+consistencia dice justo que esos costos no son negativos, y cualquier camino de $S$ a $u$ cambia en
+la misma cantidad, $h(u) - h(S)$, así que el más corto sigue siendo el más corto.
+
+</Callout>
+
 ## ¿Cuánto cuesta?
 
-Contamos **casillas expandidas** y **aristas examinadas**; son los contadores de la demo. Con
-$V$ casillas, la implementación guarda a lo sumo una entrada por casilla abierta y busca el menor
-$f$ recorriendo esa frontera. En el peor caso, esa selección cuesta $O(V)$ por expansión y hay
-$O(V)$ expansiones: el tiempo total de esta implementación es $O(V^2)$. Los costos, padres y
-estados ocupan $O(V)$ espacio.
+Contamos **casillas expandidas** (las que salen de la frontera) y **vecinas examinadas**, los dos
+contadores de la demo.
+
+Por el Lema 2, cada vértice se expande como mucho una vez, y cada arista se examina una vez desde cada
+extremo. Con un montículo binario, meter y sacar cuesta $O(\log V)$, y se mete algo como mucho una vez
+por arista examinada: el total es $O((V + E) \log V)$, igual que Dijkstra
+
+<Cite source={refs.clrs} at="§22.3" />. En una rejilla cada casilla tiene como mucho 4 vecinas, $E =
+O(V)$, y queda $O(V \log V)$. Se guardan $g$, el padre y el estado de cada casilla: $\Theta(V)$.
 
 <Complexity
-  time="\mathcal{O}(V^2)"
-  timeNote="peor caso en esta implementación con búsqueda lineal del mínimo"
+  time="\mathcal{O}((V + E) \log V)"
+  timeNote="peor caso, con un montículo; en una rejilla, O(V log V)"
   space="\Theta(V)"
 />
 
-Una cola de prioridad binaria puede reducir la implementación habitual a
-$O((V+E)\log V)$, con $E=O(V)$ en una rejilla. La demo prioriza una traza sencilla para comparar
-las heurísticas, no esa optimización de estructura de datos <Cite source={refs.clrs} at="cap. 20" />.
+El peor caso no distingue a A\* de Dijkstra; **la diferencia está en cuántas casillas se expanden**. Si
+$C^*$ es el costo del camino mínimo, A\* solo expande casillas con $g^*(u) + h(u) \leq C^*$: las que
+prometen más salen después que G. En una rejilla abierta de $n \times n$ con S y G en esquinas
+opuestas, Manhattan expande $2n - 1$ casillas y $h = 0$ las expande todas, $n^2$.
+
+<Callout kind="warning">
+
+Muchos problemas no dan el grafo entero, sino que lo generan al explorarlo (un cubo de Rubik, un
+puzle deslizante). Ahí $V$ es astronómico, y lo que importa es que el número de estados expandidos
+puede crecer **exponencialmente** con la longitud de la solución
+
+<Cite source={refs.russellNorvig} at="cap. 3" />. Como A\* los guarda todos, suele quedarse antes
+sin memoria que sin tiempo.
+
+</Callout>
 
 ## ¿Se puede hacer mejor?
 
-En el peor caso, una rejilla explícita de $V$ casillas puede obligar a inspeccionar una cantidad
-lineal de su entrada: una casilla no examinada puede ser un muro o el único paso que conecta dos
-regiones. Por tanto, en el modelo que cuenta lecturas de casillas, la cota inferior es
-$\Omega(V)$ <Cite source={refs.clrs} at="cap. 20" />. Este argumento no dice que todo mapa requiera leerlo entero; una búsqueda puede
-terminar mucho antes cuando encuentra la meta.
+Hay dos respuestas, según lo que se cuente.
 
-Esta versión cuesta $O(V^2)$ por su selección lineal de la frontera, así que no alcanza esa
-cota. Con una cola de prioridad, A\* consigue $O(V\log V)$ en esta rejilla. En general, el número
-de nodos expandidos depende de la heurística y puede ser exponencial en la longitud de una
-solución <Cite source={refs.dechterPearl} />.
+**Contando casillas leídas, hace falta $\Omega(V)$ en el peor caso.** Es un argumento adversario.
+Imagina un mapa en zigzag: pasillos largos unidos por un solo hueco, de modo que el único camino de S
+a G recorre al menos la mitad de las casillas. Si un algoritmo responde «hay camino» sin haber mirado
+una casilla de ese camino, el adversario pone ahí un muro y la respuesta es falsa. Así que tiene que
+leerlas todas, al menos $V/2$.
 
 <LowerBound
   bound="\Omega(V)"
-  model="lecturas de casillas en una rejilla explícita"
+  model="leer la rejilla casilla a casilla, en el peor caso"
   optimal={false}
 />
 
+A\* queda a un factor $\log V$ de esa cota, por el montículo. En nuestra rejilla, donde todos los
+pasos cuestan 1, una búsqueda en anchura (BFS) sí la alcanza; con costos cualesquiera ya no sirve.
+
+**Contando vértices expandidos, A\* no se puede mejorar** si se exige siempre la respuesta óptima y la
+única pista es una $h$ consistente. Dechter y Pearl lo llaman **eficiencia óptima**: cualquier otro
+algoritmo con esas condiciones tiene que expandir todos los vértices que cumplen
+$g^*(u) + h(u) < C^*$ <Cite source={refs.dechterPearl} />. A\* expande esos y, además, algunos de los
+que empatan con $C^*$.
+
+<Proof title="Esbozo (nadie puede saltarse un vértice prometedor)">
+
+Sea $B$ un algoritmo que siempre devuelve el camino mínimo, y supongamos que en algún grafo termina
+con costo $C^*$ sin expandir un vértice $u$ con $g^*(u) + h(u) < C^*$.
+
+El adversario añade una arista de $u$ a $G$ con costo $h(u)$. La heurística sigue siendo consistente,
+porque $h(u) \leq h(u) + h(G)$. Como $B$ nunca miró los vecinos de $u$, no puede notar la diferencia:
+hace lo mismo y devuelve $C^*$. Pero ahora hay un camino de costo $g^*(u) + h(u) < C^*$, así que $B$
+se equivoca. Contradicción.
+
+El argumento vale para grafos en general, donde el adversario puede añadir aristas. La prueba
+completa, con todas las clases de algoritmos, está en Dechter y Pearl
+
+<Cite source={refs.dechterPearl} />.
+
+</Proof>
+
 ## Compruébalo tú
 
-La gráfica compara las expansiones en rejillas abiertas de distintos tamaños. La línea punteada
-$n^2$ representa el número total de casillas; cambia la heurística para ver cuántas necesita
-visitar cada búsqueda.
+Medimos las casillas expandidas en una rejilla abierta de $n \times n$, de esquina a esquina. Con
+Manhattan el crecimiento es **lineal**. Con Euclídea y Chebyshev, que también son admisibles, es
+**cuadrático**, casi como sin pista. La razón es que en una rejilla sin diagonales las dos se quedan
+cortas, y casi todas las casillas siguen prometiendo menos de $C^*$. Que una heurística sea admisible
+garantiza la respuesta, no la velocidad.
 
 <Experiment client:visible />
 
+## Frente a Dijkstra
+
+Dijkstra es la búsqueda sin brújula: A\* con $h = 0$. Los dos encuentran un camino mínimo; mira cómo
+Dijkstra crece por igual en todas las direcciones mientras A\* tira hacia G. En este mapa, 30 casillas frente
+a 13.
+
+Prueba también a encerrar G entre muros. Si no hay camino, la pista no sirve de nada: los dos tienen
+que recorrer todo lo que se alcanza desde S antes de poder asegurarlo.
+
+<Comparison client:visible />
+
 ## Errores comunes
 
-- **Creer que cualquier heurística conserva la optimalidad.** Tiene que ser admisible; una
-  estimación que sobrestima puede hacer que A\* pase por alto el camino mínimo.
-- **Comparar solo el valor de $h$.** A\* ordena por $g+h$, no por la distancia estimada aislada.
-- **Usar Manhattan con diagonales de costo 1.** En ese mapa sobrestimaría algunas distancias; aquí
-  solo se permiten movimientos ortogonales.
-- **Confundir menos expansiones con una implementación siempre más rápida.** La estructura de
-  datos también cuesta; aquí medimos expansiones, no tiempo de reloj.
+- **Usar una heurística que exagera.** Manhattan en un mapa con diagonales de costo 1 sobrestima, y
+  A\* puede devolver un camino que no es el mínimo. Ahí la adecuada es Chebyshev.
+- **Dar por terminada la búsqueda al _descubrir_ G.** Hay que esperar a que **salga** de la frontera.
+  Al descubrirla solo se conoce un camino; puede haber otro mejor.
+- **Pensar que basta con que sea admisible para cerrar casillas.** Si $h$ es admisible pero no
+  consistente, una casilla cerrada puede necesitar una ruta mejor, y hay que volver a abrirla.
+- **Ordenar solo por $h$.** Eso es la búsqueda voraz: va muy rápido hacia G, pero ignora lo que ya
+  costó llegar y no garantiza el camino mínimo.
 
 ## Variantes y extensiones
 
-- Con una cola de prioridad, A\* procesa la frontera sin buscar linealmente su mínimo.
-- Con $h=0$, A\* se reduce a Dijkstra; con una heurística que puede sobrestimar se obtiene una
-  búsqueda más codiciosa, pero se pierde la garantía de optimalidad.
-- En movimiento octogonal se usan otras distancias, por ejemplo la diagonal, ajustadas al costo
-  de cada movimiento.
-- La ponderación $f=g+w h$, con $w>1$, intercambia optimalidad por una búsqueda más dirigida <Cite source={refs.dechterPearl} />.
+- **A\* ponderado** <Cite source={refs.pohl} />: ordena por $g + w\,h$ con $w > 1$. Explora menos, a
+  cambio de un camino que puede costar hasta $w$ veces el mínimo
+  <Cite source={refs.russellNorvig} at="cap. 3" />.
+- **IDA\*:** repite una búsqueda en profundidad con un límite de $f$ cada vez mayor. Casi no usa
+  memoria, justo lo que le falta a A\*.
+- **Búsqueda bidireccional:** avanza a la vez desde S y desde G hasta encontrarse.
+- **Heurísticas por relajación:** resolver un problema más fácil da una $h$ admisible. Manhattan es
+  eso mismo: la distancia exacta si se quitan los muros.
 
 ## Pon a prueba lo aprendido
 
 <Quiz>
-  <Question id="f" options={['g − h', 'g + h', 'h solamente']} answer={1}>
-    ¿Qué valor usa A* para ordenar la frontera?
+  <Question id="traza" options={['4', '5', '6', '8']} answer={2}>
+    En el mapa de la demo, ¿cuánto vale $f$ en la casilla que está justo encima de S?
     <Fragment slot="explanation">
 
-      Suma el costo recorrido, $g$, y la estimación restante, $h$. Así equilibra lo que ya costó la
-      ruta con lo que falta.
+Está a 1 paso de S, $g = 1$. Hasta G hay 1 fila y 4 columnas, $h = 5$. Luego $f = 1 + 5 = 6$:
+alejarse un paso de la meta cuesta 2, el paso de ida y el de volver.
 
     </Fragment>
 
   </Question>
-  <Question id="cero" options={['A* se convierte en Dijkstra', 'A* deja de terminar', 'A* ignora los costos g']} answer={0}>
-    ¿Qué ocurre si h=0 en todas las casillas?
+  <Question
+    id="admisible"
+    options={[
+      'Porque lo que queda en la frontera promete, como mínimo, el mismo costo',
+      'Porque ya se expandieron todas las casillas del mapa',
+      'Porque la heurística es exacta en todas las casillas',
+    ]}
+    answer={0}
+  >
+    Cuando G sale de la frontera, ¿por qué sabemos que su camino es mínimo?
     <Fragment slot="explanation">
 
-      Entonces $f=g$, así que se expande siempre la frontera con menor costo recorrido: es el
-      criterio de Dijkstra.
+Sale la de menor $f$, así que las demás tienen una $f$ igual o mayor. Como $h$ nunca exagera, $f$ es
+una cota inferior de cualquier camino que pase por ellas: ninguno puede costar menos.
 
     </Fragment>
 
   </Question>
-  <Question id="admisible" options={['Que nunca sobrestima el costo restante', 'Que siempre vale cero', 'Que es mayor que la distancia real']} answer={0}>
-    ¿Qué significa que una heurística sea admisible?
+  <Question
+    id="cero"
+    options={[
+      'Expande las mismas casillas y tarda más por calcular h',
+      'Puede devolver un camino que no es mínimo',
+      'Se comporta como Dijkstra y expande más casillas',
+    ]}
+    answer={2}
+  >
+    ¿Qué pasa si usamos $h = 0$ en todas las casillas?
     <Fragment slot="explanation">
 
-      Para cada casilla, su estimación no supera el costo real mínimo hasta G. Esa condición permite
-      preservar la optimalidad de A*.
+Entonces $f = g$ y siempre sale la casilla más cercana a S: es Dijkstra. $h = 0$ nunca exagera, así
+que el camino sigue siendo mínimo, pero sin pista hay que expandir todo lo que está más cerca de S
+que G.
+
+    </Fragment>
+
+  </Question>
+  <Question
+    id="sin-camino"
+    options={[
+      'Una rejilla abierta, sin muros',
+      'Un mapa donde G está encerrada y no se puede llegar',
+      'Un mapa donde S y G son vecinas',
+    ]}
+    answer={1}
+  >
+    ¿En cuál de estos mapas A\* con Manhattan no ahorra nada frente a Dijkstra?
+    <Fragment slot="explanation">
+
+Si G es inalcanzable, la única forma de saberlo es vaciar la frontera: los dos expanden todo lo que
+se alcanza desde S. En la rejilla abierta, en cambio, es donde Manhattan más ahorra.
 
     </Fragment>
 
