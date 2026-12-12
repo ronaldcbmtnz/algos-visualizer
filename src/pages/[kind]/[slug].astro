@@ -4,7 +4,7 @@
  * entradas con al menos un algoritmo publicado.
  */
 import AlgorithmCard from '@/components/layout/AlgorithmCard.astro';
-import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import PageHeader from '@/components/layout/PageHeader.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getPublishedAlgorithms, type AlgorithmEntry } from '@/lib/algorithms';
 import { FACET_BY_KIND, hasValue, usedValues } from '@/lib/catalog';
@@ -41,21 +41,22 @@ if (entry === undefined) throw new Error(`«${slug}» no existe en ${kind}.`);
 ---
 
 <BaseLayout title={entry.name} description={entry.description}>
-  <div class="mx-auto max-w-[1100px] px-4 py-8 sm:px-6">
-    <div class="max-w-[70ch]">
-      <Breadcrumbs
-        items={[
-          { label: 'Catálogo', href: '/' },
-          { label: category.title, href: taxonomyPath(kind) },
-          { label: entry.name },
-        ]}
-      />
-      <p class="mt-4 text-sm font-bold text-ink-muted">{category.singular}</p>
-      <h1 class="text-4xl leading-tight font-bold tracking-tight">{entry.name}</h1>
-      <p class="mt-2 text-xl text-ink-muted">{entry.description}</p>
-    </div>
-    <h2 class="mt-10 text-2xl font-bold tracking-tight">Algoritmos</h2>
-    <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  <PageHeader
+    crumbs={[
+      { label: 'Catálogo', href: '/' },
+      { label: category.title, href: taxonomyPath(kind) },
+      { label: entry.name },
+    ]}
+    kind={category.singular}
+    title={entry.name}
+    description={entry.description}
+    width="wide"
+  />
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <h2 class="text-2xl font-extrabold tracking-tight">
+      {algorithms.length} {algorithms.length === 1 ? 'algoritmo' : 'algoritmos'}
+    </h2>
+    <div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {algorithms.map((algorithm) => (
         <AlgorithmCard entry={algorithm} />
       ))}

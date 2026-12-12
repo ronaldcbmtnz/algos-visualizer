@@ -16,7 +16,7 @@ export interface PseudocodePanelProps {
  */
 export default function PseudocodePanel({ lines, activeLine }: PseudocodePanelProps) {
   return (
-    <ol className="list-none overflow-x-auto rounded-lg border border-line bg-sunken p-0 py-2 font-mono text-[15px] leading-normal text-ink">
+    <ol className="list-none overflow-x-auto rounded-xl border border-line bg-sunken p-0 py-2.5 font-mono text-[15px] leading-relaxed text-ink">
       {lines.map((line) => {
         const active = line.id === activeLine;
         return (

@@ -63,9 +63,9 @@ const meta = video ? `${formatDuration(video.seconds)} · sin voz` : 'pendiente'
 
 <figure class="manim-video my-8" data-manim-video>
   {video ? (
-    <div class="rounded-xl border border-line bg-surface p-1.5 sm:p-2">
+    <div class="rounded-2xl border border-line bg-surface p-1.5 sm:p-2.5">
       <video
-        class="block aspect-video h-auto w-full rounded-lg bg-sunken"
+        class="block aspect-video h-auto w-full rounded-xl bg-sunken"
         controls
         playsinline
         preload="none"
@@ -82,7 +82,7 @@ const meta = video ? `${formatDuration(video.seconds)} · sin voz` : 'pendiente'
       </video>
     </div>
   ) : (
-    <div class="grid aspect-video place-items-center rounded-xl border-2 border-dashed border-line-strong bg-sunken p-4 text-center text-ink-muted">
+    <div class="cuaderno grid aspect-video place-items-center rounded-2xl border-2 border-dashed border-line-strong p-4 text-center text-ink-muted">
       <p class="m-0">El video todavía no está listo. Mientras tanto, el resumen cuenta la idea.</p>
     </div>
   )}
@@ -94,8 +94,8 @@ const meta = video ? `${formatDuration(video.seconds)} · sin voz` : 'pendiente'
   >
     No se pudo cargar el video. El resumen de abajo cuenta lo mismo.
   </p>
-  <figcaption id={summaryId} class="mt-3">
-    <span class="block text-sm font-bold text-ink-muted">Resumen del video · {meta}</span>
+  <figcaption id={summaryId} class="mt-4 px-1">
+    <span class="block text-sm font-bold text-primary">Resumen del video · {meta}</span>
     <slot />
   </figcaption>
 </figure>

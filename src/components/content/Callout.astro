@@ -23,15 +23,27 @@ const { symbol, label } = KINDS[kind];
 <aside
   aria-label={title ?? label}
   class:list={[
-    'my-6 rounded-r-lg border-l-4 bg-sunken px-4 py-3 text-ink',
-    kind === 'warning' ? 'border-ink' : 'border-line-strong',
+    'my-7 rounded-xl border border-l-4 border-line px-4 py-3.5 text-ink sm:px-5',
+    {
+      note: 'border-l-line-strong bg-sunken',
+      warning: 'border-l-ink bg-sunken',
+      idea: 'border-l-primary bg-primary-wash',
+    }[kind],
   ]}
 >
-  <p class="flex items-center gap-2 font-bold">
-    <span aria-hidden="true">{symbol}</span>
+  <p class="flex items-center gap-2.5 font-bold">
+    <span
+      aria-hidden="true"
+      class:list={[
+        'inline-grid size-7 shrink-0 place-items-center rounded-full border-[1.5px] text-sm',
+        kind === 'idea' ? 'border-primary text-primary' : 'border-ink text-ink',
+      ]}
+    >
+      {symbol}
+    </span>
     {title ?? label}
   </p>
-  <div class="prosa mt-1 [&>*:first-child]:mt-0">
+  <div class="prosa mt-1.5 [&>*:first-child]:mt-0">
     <slot />
   </div>
 </aside>

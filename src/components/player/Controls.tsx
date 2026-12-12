@@ -10,9 +10,9 @@ export interface ControlsProps {
 }
 
 const BUTTON =
-  'inline-flex size-10 shrink-0 items-center justify-center rounded-lg border transition-colors aria-disabled:cursor-not-allowed aria-disabled:opacity-40';
-const NEUTRAL = `${BUTTON} border-line text-ink hover:border-line-strong hover:bg-sunken`;
-const PRIMARY = `${BUTTON} border-primary bg-primary text-on-primary hover:opacity-90`;
+  'inline-flex shrink-0 items-center justify-center rounded-full border transition-colors aria-disabled:cursor-not-allowed aria-disabled:opacity-40';
+const NEUTRAL = `${BUTTON} size-10 border-transparent text-ink hover:border-line-strong hover:bg-surface`;
+const PRIMARY = `${BUTTON} size-12 border-primary bg-primary text-on-primary hover:bg-[color-mix(in_oklab,var(--primary)_88%,var(--ink))]`;
 
 /** Icono de 20 px con el color del texto; decorativo, porque el botón ya tiene nombre. */
 function Icon({ children, filled = false }: { children: ReactNode; filled?: boolean }) {
@@ -47,7 +47,11 @@ export default function Controls({ playback }: ControlsProps) {
 
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-      <div role="group" aria-label="Navegación por los pasos" className="flex items-center gap-1">
+      <div
+        role="group"
+        aria-label="Navegación por los pasos"
+        className="flex items-center gap-0.5 rounded-full border border-line bg-sunken p-1"
+      >
         <button
           type="button"
           className={NEUTRAL}
@@ -124,30 +128,32 @@ export default function Controls({ playback }: ControlsProps) {
         onPhase={playback.goToPhase}
       />
 
-      <fieldset className="flex items-center gap-1">
+      <fieldset className="flex items-center gap-1.5">
         <legend className="sr-only">Velocidad</legend>
-        <span aria-hidden="true" className="mr-1 text-sm text-ink-muted">
+        <span aria-hidden="true" className="text-sm text-ink-muted">
           Velocidad
         </span>
-        {SPEEDS.map((speed) => (
-          <label
-            key={speed}
-            className="cursor-pointer rounded-md border border-line px-2 py-1 font-mono text-sm text-ink hover:border-line-strong has-checked:border-ink has-checked:bg-ink has-checked:font-bold has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus"
-          >
-            <input
-              type="radio"
-              name={speedGroup}
-              value={speed}
-              checked={speed === playback.speed}
-              onChange={() => playback.setSpeed(speed)}
-              className="sr-only"
-            />
-            {formatSpeed(speed)}
-          </label>
-        ))}
+        <span className="flex items-center gap-0.5 rounded-full border border-line bg-sunken p-0.5">
+          {SPEEDS.map((speed) => (
+            <label
+              key={speed}
+              className="cursor-pointer rounded-full border border-transparent px-2.5 py-0.5 font-mono text-sm text-ink hover:border-line-strong has-checked:border-ink has-checked:bg-ink has-checked:font-bold has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus"
+            >
+              <input
+                type="radio"
+                name={speedGroup}
+                value={speed}
+                checked={speed === playback.speed}
+                onChange={() => playback.setSpeed(speed)}
+                className="sr-only"
+              />
+              {formatSpeed(speed)}
+            </label>
+          ))}
+        </span>
       </fieldset>
 
-      <p className="text-sm text-ink-muted tabular-nums">
+      <p className="rounded-full bg-primary-wash px-3 py-1 text-sm font-bold text-primary tabular-nums">
         Paso {index + 1} de {total}
       </p>
     </div>

@@ -137,7 +137,7 @@ export default function ComplexityPlot<I>({
   }
 
   return (
-    <figure className="my-6 rounded-xl border border-line bg-surface p-3 text-ink sm:p-4">
+    <figure className="my-6 rounded-2xl border border-line bg-surface p-3 text-ink sm:p-5">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <fieldset className="flex flex-wrap items-center gap-1">
           <legend className="sr-only">Entradas</legend>
@@ -147,7 +147,7 @@ export default function ComplexityPlot<I>({
           {families.map((f, index) => (
             <label
               key={f.label}
-              className="cursor-pointer rounded-md border border-line px-2 py-1 text-sm hover:border-line-strong has-checked:border-ink has-checked:bg-ink has-checked:font-bold has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus"
+              className="cursor-pointer rounded-full border border-line-strong px-2.5 py-0.5 text-sm hover:border-ink has-checked:border-ink has-checked:bg-ink has-checked:font-bold has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus"
             >
               <input
                 type="radio"
@@ -167,7 +167,7 @@ export default function ComplexityPlot<I>({
           <button
             type="button"
             onClick={() => setSeed(freshSeed())}
-            className="rounded-lg border border-line px-3 py-1 text-sm hover:border-line-strong hover:bg-sunken"
+            className="rounded-full border border-line-strong px-3 py-1 text-sm hover:border-ink hover:bg-surface"
           >
             Otras entradas aleatorias
           </button>

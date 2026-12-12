@@ -23,7 +23,7 @@ export default function CodeTabs({ pseudocode, python }: CodeTabsProps) {
   if (python === undefined || python === null) {
     return (
       <div>
-        <p className="mb-2 text-sm font-bold text-ink-muted">Pseudocódigo</p>
+        <p className="mb-2 text-sm font-bold text-ink">Pseudocódigo</p>
         {pseudocode}
       </div>
     );
@@ -57,7 +57,7 @@ export default function CodeTabs({ pseudocode, python }: CodeTabsProps) {
       <div
         role="tablist"
         aria-label="Código del algoritmo"
-        className="flex gap-1 border-b border-line"
+        className="inline-flex gap-0.5 rounded-full border border-line bg-sunken p-1"
       >
         {TABS.map((label, index) => (
           <button
@@ -73,7 +73,7 @@ export default function CodeTabs({ pseudocode, python }: CodeTabsProps) {
             tabIndex={index === selected ? 0 : -1}
             onClick={() => setSelected(index)}
             onKeyDown={handleKeyDown}
-            className="-mb-px rounded-t-md border border-transparent px-3 py-1.5 text-sm text-ink-muted hover:text-ink aria-selected:border-line aria-selected:border-b-surface aria-selected:bg-surface aria-selected:font-bold aria-selected:text-ink"
+            className="rounded-full border border-transparent px-3.5 py-1 text-sm text-ink-muted transition-colors hover:text-ink aria-selected:border-line-strong aria-selected:bg-surface aria-selected:font-bold aria-selected:text-ink"
           >
             {label}
           </button>

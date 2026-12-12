@@ -84,25 +84,25 @@ export default function AlgorithmPlayer<I, S>({
     <section
       aria-label={label}
       onKeyDown={onKeyDown}
-      className="mx-auto w-full max-w-[1100px] rounded-xl border border-line bg-surface p-3 text-ink sm:p-5"
+      className="reproductor mx-auto my-2 w-full max-w-[1100px] rounded-2xl border border-line bg-surface p-3 text-ink sm:p-5"
     >
       <InputPanel spec={input} onSubmit={handleSubmit} editor={editor} />
 
-      <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="mt-5 grid gap-5 border-t border-line pt-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-3">
           <div
             role="group"
             tabIndex={0}
             aria-label="Visualización"
             aria-describedby={hintId}
-            className="overflow-x-auto rounded-lg border border-line bg-paper p-2"
+            className="cuaderno overflow-x-auto rounded-xl border border-line p-3"
           >
             <Visualizer step={step} />
           </div>
           <Controls playback={playback} />
           <Narration text={step.narration} index={playback.index} total={playback.total} />
           <Legend states={legend} />
-          <p id={hintId} className="text-sm text-ink-muted">
+          <p id={hintId} className="text-sm leading-relaxed text-ink-muted">
             Con el foco en el reproductor: ← y → avanzan o retroceden un paso, Espacio reproduce o
             pausa, e Inicio y Fin van al primer y al último paso.
           </p>

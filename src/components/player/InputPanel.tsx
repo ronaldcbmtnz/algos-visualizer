@@ -34,9 +34,9 @@ interface FormError {
 }
 
 const BUTTON =
-  'rounded-lg border px-3 py-1.5 text-sm transition-colors hover:border-line-strong hover:bg-sunken';
+  'rounded-full border px-3.5 py-1.5 text-sm transition-colors hover:border-ink hover:bg-surface';
 const FIELD =
-  'mt-1 block w-full rounded-md border border-line-strong bg-paper px-2.5 py-1.5 font-mono text-[15px] text-ink aria-invalid:border-ink aria-invalid:border-2';
+  'mt-1.5 block w-full rounded-lg border border-line-strong bg-paper px-3 py-2 font-mono text-[15px] text-ink transition-colors hover:border-ink aria-invalid:border-ink aria-invalid:border-2';
 
 /** Mensaje de error: ✕ y barra lateral además del color, y texto en tinta para que contraste. */
 function ErrorMessage({ id, message }: { id?: string; message: string }) {
@@ -142,20 +142,17 @@ export default function InputPanel<I>({ spec, onSubmit, editor: Editor }: InputP
             </div>
           );
         })}
-        <button
-          type="submit"
-          className="mt-6 rounded-lg border border-primary bg-primary px-4 py-1.5 text-sm font-bold text-on-primary hover:opacity-90"
-        >
+        <button type="submit" className="boton boton-principal mt-7 min-h-0 py-2 text-sm">
           Aplicar
         </button>
       </div>
 
       {error !== null && error.field === null && <ErrorMessage message={error.message} />}
 
-      <div className="mt-2 flex flex-wrap items-center gap-2">
+      <div className="mt-3 flex flex-wrap items-center gap-2">
         <button
           type="button"
-          className={`${BUTTON} border-line text-ink`}
+          className={`${BUTTON} border-line-strong bg-paper text-ink`}
           onClick={() => load(spec.random(freshSeed()))}
         >
           Ejemplo aleatorio
@@ -163,7 +160,7 @@ export default function InputPanel<I>({ spec, onSubmit, editor: Editor }: InputP
         {spec.worstCase !== undefined && (
           <button
             type="button"
-            className={`${BUTTON} border-line text-ink`}
+            className={`${BUTTON} border-line-strong bg-paper text-ink`}
             onClick={() => {
               const value = spec.worstCase?.();
               if (value !== undefined) load(value);
@@ -174,7 +171,7 @@ export default function InputPanel<I>({ spec, onSubmit, editor: Editor }: InputP
         )}
         <button
           type="button"
-          className={`${BUTTON} border-line text-ink`}
+          className={`${BUTTON} border-line-strong bg-paper text-ink`}
           onClick={() => load(spec.initial)}
         >
           Restaurar

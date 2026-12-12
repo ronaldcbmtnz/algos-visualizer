@@ -1,18 +1,52 @@
 ---
-import { SITE_NAME } from '@/lib/site';
+import { REPO_URL } from '@/lib/credits';
+import { TAXONOMY_KINDS, TAXONOMY_KIND_LIST, taxonomyPath } from '@/lib/taxonomy';
+import { withBase } from '@/lib/url';
+import Wordmark from './Wordmark.astro';
 
-const REPO_URL = 'https://github.com/ronaldcbmtnz/algos-visualizer';
+const links = [
+  { label: 'Catálogo', href: withBase('/') },
+  ...TAXONOMY_KIND_LIST.map((kind) => ({
+    label: TAXONOMY_KINDS[kind].title,
+    href: withBase(taxonomyPath(kind)),
+  })),
+  { label: 'Acerca de', href: withBase('/acerca/') },
+];
 ---
 
-<footer class="mt-16 border-t border-line">
-  <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-base text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
-    <p>{SITE_NAME} · Diseño y Análisis de Algoritmos · MATCOM</p>
-    <p class="flex flex-wrap gap-x-2">
-      <a href={REPO_URL} class="underline underline-offset-4 hover:text-ink">
-        Código fuente
-      </a>
-      <span aria-hidden="true">·</span>
-      <span>Licencia MIT</span>
-    </p>
+<footer class="mt-24 border-t border-line bg-sunken">
+  <div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-base text-ink-muted sm:px-6 md:grid-cols-[1.4fr_1fr]">
+    <div class="max-w-md">
+      <p class="flex items-center gap-2.5 text-xl tracking-tight text-ink">
+        <img src={withBase('/favicon.svg')} alt="" width="26" height="26" class="rounded-[6px]" />
+        <Wordmark />
+      </p>
+      <p class="mt-3">
+        Algoritmos explicados para la asignatura Diseño y Análisis de Algoritmos de la Facultad de
+        Matemática y Computación, Universidad de La Habana.
+      </p>
+    </div>
+    <div class="grid grid-cols-2 gap-6 text-sm">
+      <nav aria-label="Secciones del sitio">
+        <ul class="list-none space-y-1.5 p-0">
+          {links.map(({ label, href }) => (
+            <li>
+              <a href={href} class="underline-offset-4 hover:text-ink hover:underline">
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <ul class="list-none space-y-1.5 p-0">
+        <li>
+          <a href={REPO_URL} class="underline underline-offset-4 hover:text-ink">
+            Código fuente
+          </a>
+        </li>
+        <li>Licencia MIT</li>
+        <li>Sin cookies ni analítica</li>
+      </ul>
+    </div>
   </div>
 </footer>

@@ -23,19 +23,19 @@ const DIFFICULTY = {
 
 <aside
   aria-label="Ficha resumen"
-  class="rounded-xl border border-line bg-surface p-4 text-ink sm:p-5"
+  class="ficha overflow-hidden rounded-2xl border border-line bg-surface text-ink"
 >
-  <div class="grid gap-5 md:grid-cols-2">
-    <div>
-      <p class="mb-2 text-sm font-bold text-ink-muted">Costo</p>
+  <div class="grid md:grid-cols-2">
+    <div class="p-4 sm:p-5">
+      <p class="mb-2.5 text-sm font-bold text-primary">Costo</p>
       <Complexity
         time={data.cost.time}
         {...(data.cost.timeNote ? { timeNote: data.cost.timeNote } : {})}
         space={data.cost.space}
       />
     </div>
-    <div>
-      <p class="mb-2 text-sm font-bold text-ink-muted">Cota inferior del problema</p>
+    <div class="border-t border-line p-4 sm:p-5 md:border-t-0 md:border-l">
+      <p class="mb-2.5 text-sm font-bold text-primary">Cota inferior del problema</p>
       <LowerBound
         bound={data.lowerBound.bound}
         model={data.lowerBound.model}
@@ -43,7 +43,7 @@ const DIFFICULTY = {
       />
     </div>
   </div>
-  <dl class="mt-5 space-y-1.5 border-t border-line pt-4 text-sm">
+  <dl class="space-y-1.5 border-t border-line bg-sunken px-4 py-4 text-sm sm:px-5">
     <div class="flex flex-wrap items-center gap-1.5">
       <dt class="text-ink-muted">Área:</dt>
       <dd>
@@ -69,8 +69,15 @@ const DIFFICULTY = {
     {data.difficulty && (
       <div class="flex flex-wrap items-center gap-1.5">
         <dt class="text-ink-muted">Dificultad:</dt>
-        <dd>{DIFFICULTY[data.difficulty]}</dd>
+        <dd class="font-bold">{DIFFICULTY[data.difficulty]}</dd>
       </div>
     )}
   </dl>
 </aside>
+
+<style>
+  /* En la ficha, la fórmula principal de cada bloque se lee de un vistazo. */
+  .ficha :global(dd:first-of-type .katex) {
+    font-size: 1.3em;
+  }
+</style>

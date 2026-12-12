@@ -3,7 +3,7 @@
  * Página índice de una categoría de la taxonomía (`/areas/`, `/paradigmas/`, `/tecnicas/`): las
  * entradas que tienen al menos un algoritmo publicado (REQ-1.3), con su descripción.
  */
-import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import PageHeader from '@/components/layout/PageHeader.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getPublishedAlgorithms } from '@/lib/algorithms';
 import { FACET_BY_KIND, hasValue, usedValues } from '@/lib/catalog';
@@ -27,30 +27,36 @@ const countOf = (slug: string) => algorithms.filter((data) => hasValue(data, kin
 ---
 
 <BaseLayout title={title}>
-  <div class="mx-auto max-w-[70ch] px-4 py-8 sm:px-0">
-    <Breadcrumbs items={[{ label: 'Catálogo', href: '/' }, { label: title }]} />
-    <h1 class="mt-4 text-4xl leading-tight font-bold tracking-tight">{title}</h1>
-    <p class="mt-2 text-xl text-ink-muted">{description}</p>
+  <PageHeader
+    crumbs={[{ label: 'Catálogo', href: '/' }, { label: title }]}
+    title={title}
+    description={description}
+  />
+  <div class="mx-auto max-w-[70ch] px-4 py-10 sm:px-0">
     {used.length === 0 ? (
-      <p class="mt-8 text-ink-muted">Todavía no hay algoritmos publicados.</p>
+      <p class="rounded-2xl border border-dashed border-line-strong bg-surface p-5 text-ink-muted">
+        Todavía no hay algoritmos publicados.
+      </p>
     ) : (
-      <ul class="mt-8 list-none space-y-6 p-0">
+      <ul class="list-none space-y-3 p-0">
         {used.map((slug) => {
           const count = countOf(slug);
           return (
-            <li>
-              <h2 class="text-xl font-bold">
-                <a
-                  href={withBase(taxonomyPath(kind, slug))}
-                  class="underline decoration-line-strong underline-offset-4 hover:decoration-ink"
-                >
-                  {entries[slug]?.name}
-                </a>
-              </h2>
-              <p class="mt-1 text-ink-muted">{entries[slug]?.description}</p>
-              <p class="mt-1 text-sm text-ink-muted">
-                {count} {count === 1 ? 'algoritmo' : 'algoritmos'}
-              </p>
+            <li class="group relative rounded-2xl border border-line bg-surface p-5 transition-colors hover:border-primary-line">
+              <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h2 class="text-xl font-extrabold tracking-tight">
+                  <a
+                    href={withBase(taxonomyPath(kind, slug))}
+                    class="underline decoration-transparent decoration-2 underline-offset-4 group-hover:decoration-primary-line hover:decoration-primary"
+                  >
+                    {entries[slug]?.name}
+                  </a>
+                </h2>
+                <p class="text-sm font-bold text-ink-muted tabular-nums">
+                  {count} {count === 1 ? 'algoritmo' : 'algoritmos'}
+                </p>
+              </div>
+              <p class="mt-1.5 text-ink-muted">{entries[slug]?.description}</p>
             </li>
           );
         })}

@@ -1,9 +1,11 @@
 ---
 /**
- * Tarjeta de un algoritmo en el catálogo (REQ-1.1): nombre, resumen, área, paradigmas y técnicas.
- * Los atributos `data-*` son los que usa el filtro de la portada.
+ * Tarjeta de un algoritmo en el catálogo (REQ-1.1): nombre, resumen, costo y cota inferior, área,
+ * paradigmas y técnicas. Los atributos `data-*` son los que usa el filtro de la portada, y el
+ * primer enlace de la tarjeta es siempre el del título.
  */
 import type { AlgorithmEntry } from '@/lib/algorithms';
+import { renderTex } from '@/lib/tex';
 import { withBase } from '@/lib/url';
 import Tag from './Tag.astro';
 
@@ -16,6 +18,10 @@ interface Props {
 const { entry, headingLevel = 3 } = Astro.props;
 const { id, data } = entry;
 const Heading = headingLevel === 2 ? 'h2' : 'h3';
+// La ficha valida que existan, pero se leen con cuidado para que una entrada mínima (como las de
+// las pruebas del catálogo) siga dibujando la tarjeta.
+const cost = data.cost?.time;
+const bound = data.lowerBound;
 ---
 
 <article
@@ -23,19 +29,51 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
   data-area={data.area}
   data-paradigms={data.paradigms.join(' ')}
   data-techniques={data.techniques.join(' ')}
-  class="flex flex-col rounded-xl border border-line bg-surface p-4 text-ink"
+  class="tarjeta group flex flex-col rounded-2xl border border-line bg-surface text-ink transition-colors hover:border-primary-line"
 >
-  <Heading class="text-lg leading-snug font-bold">
-    <a
-      href={withBase(`/algoritmos/${id}/`)}
-      class="underline decoration-line-strong underline-offset-4 hover:decoration-ink"
-    >
-      {data.title}
-    </a>
-  </Heading>
-  {data.draft && <p class="mt-1 text-sm font-bold text-ink-muted">Borrador · no se publica</p>}
-  <p class="mt-2 text-base text-ink-muted">{data.summary}</p>
-  <dl class="mt-3 space-y-1.5 text-sm">
+  <div class="flex flex-1 flex-col p-5">
+    <Heading class="text-xl leading-snug font-extrabold tracking-tight">
+      <a
+        href={withBase(`/algoritmos/${id}/`)}
+        class="underline decoration-transparent decoration-2 underline-offset-4 group-hover:decoration-primary-line hover:decoration-primary"
+      >
+        {data.title}
+      </a>
+    </Heading>
+    {data.draft && <p class="mt-1 text-sm font-bold text-ink-muted">Borrador: no se publica</p>}
+    <p class="mt-2 text-base text-ink-muted">{data.summary}</p>
+    {cost && <div class="min-h-5 flex-1" />}
+    {cost && (
+      <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line text-sm">
+        <div class="bg-sunken px-3 py-2.5">
+          <dt class="text-ink-muted">Tiempo</dt>
+          <dd class="tarjeta-formula mt-0.5">
+            <Fragment set:html={renderTex(cost)} />
+          </dd>
+        </div>
+        {bound && (
+          <div class="bg-sunken px-3 py-2.5">
+            <dt class="text-ink-muted">Cota inferior</dt>
+            <dd class="tarjeta-formula mt-0.5 flex flex-wrap items-center gap-x-2">
+              <Fragment set:html={renderTex(bound.bound)} />
+              {bound.optimal && (
+                <span class="inline-flex items-center gap-1 text-xs font-bold text-ink">
+                  <span
+                    aria-hidden="true"
+                    class="inline-grid size-4 place-items-center rounded-full bg-state-accepted text-[0.65rem] text-state-accepted-on ring-1 ring-outline"
+                  >
+                    ✓
+                  </span>
+                  óptimo
+                </span>
+              )}
+            </dd>
+          </div>
+        )}
+      </dl>
+    )}
+  </div>
+  <dl class="space-y-1.5 border-t border-line px-5 py-4 text-sm">
     <div class="flex flex-wrap items-center gap-1.5">
       <dt class="text-ink-muted">Área:</dt>
       <dd>
@@ -60,3 +98,9 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
     </div>
   </dl>
 </article>
+
+<style>
+  .tarjeta-formula :global(.katex) {
+    font-size: 1.2em;
+  }
+</style>

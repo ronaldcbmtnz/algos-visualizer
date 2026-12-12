@@ -63,7 +63,7 @@ function Pane<S>({
         role="group"
         tabIndex={0}
         aria-label={`Visualización: ${label}`}
-        className="overflow-x-auto rounded-lg border border-line bg-paper p-2"
+        className="cuaderno overflow-x-auto rounded-xl border border-line p-3"
       >
         <Visualizer step={step} />
       </div>
@@ -113,7 +113,7 @@ export default function Compare<I, A, B>({
   return (
     <section
       aria-label={label}
-      className="mx-auto my-6 w-full max-w-[1100px] rounded-xl border border-line bg-surface p-3 text-ink sm:p-5"
+      className="mx-auto my-6 w-full max-w-[1100px] rounded-2xl border border-line bg-surface p-3 text-ink sm:p-5"
     >
       <InputPanel spec={input} onSubmit={handleSubmit} editor={editor} />
       <div className="mt-4 grid gap-6 md:grid-cols-2">

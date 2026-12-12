@@ -26,7 +26,15 @@ const { bound, model, optimal } = Astro.props;
   <dd>{model}</dd>
   <dt class="font-bold">¿Óptimo?</dt>
   <dd>
-    <span aria-hidden="true" class="font-bold">
+    <span
+      aria-hidden="true"
+      class:list={[
+        'mr-1 inline-grid size-5 place-items-center rounded-full text-xs font-bold ring-1 ring-outline',
+        optimal
+          ? 'bg-state-accepted text-state-accepted-on'
+          : 'bg-state-conflict text-state-conflict-on',
+      ]}
+    >
       {optimal ? '✓' : '✕'}
     </span>
     {optimal ? 'Sí: el algoritmo alcanza esta cota.' : 'No: el algoritmo no alcanza esta cota.'}

@@ -22,6 +22,9 @@ los SVG y Manim, así que los tres comparten los mismos colores sin copiarlos.
    ahora", en KMP, en A* y en el video.
 4. **Calma.** Fondos cálidos, sin sombras fuertes ni degradados; la animación acompaña el cambio
    de estado y no decora.
+5. **El cuaderno.** Los algoritmos ocurren sobre una cuadrícula de puntos, como en un cuaderno
+   (clase `.cuaderno`): la franja de la portada, la cabecera de las páginas interiores y el
+   escenario de cada visualización. La prosa va siempre sobre papel liso.
 
 ## 2. Base de la interfaz
 
@@ -49,6 +52,16 @@ Contrastes medidos (WCAG):
 | texto sobre botón primario | 7,9:1 | 6,8:1 |
 
 Todos superan AA (4,5:1).
+
+**Tintes derivados.** Para fondos y bordes suaves no se crean colores nuevos: `global.css` los
+mezcla a partir de los tokens con `color-mix()`, así siguen al tema activo y no tocan
+`palette.json` (que también leen los videos).
+
+| Variable CSS (clase Tailwind) | Mezcla | Uso |
+|---|---|---|
+| `--primary-wash` (`bg-primary-wash`) | 9 % de `primary` sobre `surface` | Opción elegida, recuadro «Idea clave», «Paso k de N» |
+| `--primary-line` (`border-primary-line`) | 35 % de `primary` sobre `line` | Subrayado de enlaces y borde de tarjetas al pasar el ratón |
+| `--dot` | 85 % de `line-strong` | Puntos de la cuadrícula del cuaderno |
 
 ## 3. Estados de los algoritmos
 
@@ -105,7 +118,8 @@ salvo Descartado, que se atenúa a propósito.
 | Uso | Fuente | Tamaño / interlineado |
 |---|---|---|
 | Prosa | Atkinson Hyperlegible Next (pensada para máxima legibilidad) | 18 px / 1,65; ancho máximo de 70 caracteres |
-| Títulos | Atkinson Hyperlegible Next, peso 700 | Escala 1,25: 36, 29, 23 y 18 px |
+| Rótulos (portada, título de página) | Atkinson Hyperlegible Next, peso 800, interletrado −0,03 em | 42–74 px en la portada (`.rotulo`), 36–54 px en las páginas (`.titulo-pagina`) |
+| Títulos de sección | Atkinson Hyperlegible Next, peso 800 (h2) y 700 | Escala 1,25: 30, 22 y 18 px |
 | Código, pseudocódigo, variables | JetBrains Mono | 15 px / 1,5 |
 | Etiquetas en visualizaciones | Atkinson Hyperlegible Next, peso 700 | Mínimo 14 px |
 | Fórmulas | KaTeX (su propia fuente) | Al tamaño del texto |
@@ -123,7 +137,17 @@ Las fuentes van autoalojadas (constitución, principio 6).
   ▶ reproducir/pausa · ▶ siguiente · ⏭ fin · barra de progreso con marcas de fase · selector de
   velocidad · "Paso k de N".
 - **Narración:** justo bajo los controles, en un recuadro con `aria-live="polite"` (REQ-2.10).
-- **Ficha resumen** (REQ-4.7): tarjeta al inicio de la página con costo, cota y etiquetas.
+- **Ficha resumen** (REQ-4.7): tarjeta al inicio de la página con costo, cota y etiquetas. Si el
+  algoritmo es óptimo, la cota lleva la insignia ✓ en el color de «aceptado» (cuyo significado
+  incluye «óptimo»); si no, ✕ en «conflicto».
+- **Secciones numeradas:** el índice «En esta página» y cada título de sección de un algoritmo
+  llevan el mismo número, en `primary` y JetBrains Mono; desde 1280 px el número cuelga en el
+  margen izquierdo.
+- **Portada:** a la izquierda el titular y los dos accesos (el primer algoritmo y el catálogo); a
+  la derecha, la traza de KMP. Debajo, el catálogo: cada tarjeta muestra el tiempo y la cota
+  inferior con KaTeX.
+- **Cabecera:** fija arriba desde 768 px, con fondo translúcido; la sección actual se marca con
+  negrita y una barra de 3 px en `primary`.
 
 ## 6. Movimiento
 
@@ -138,6 +162,11 @@ Las fuentes van autoalojadas (constitución, principio 6).
 - Con `prefers-reduced-motion: reduce` se quitan transiciones y pulsos y el cambio es instantáneo
   (REQ-8.4).
 - Nada parpadea más de 3 veces por segundo.
+- **Traza de la portada:** es el único movimiento que no responde a una acción. Se reproduce una
+  vez al cargar (un paso cada 290 ms): el puntero recorre el texto, cada letra pasa por «actual» y
+  queda «visitado» (o «conflicto»), y cada aparición surge en «aceptado» al leer su última letra.
+  Es solo CSS y el estado final es el estilo base, así que sin JavaScript se reproduce igual y con
+  movimiento reducido se ve directamente el resultado. «Repetir» la vuelve a empezar.
 
 ## 7. Videos (Manim)
 

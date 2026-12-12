@@ -58,7 +58,7 @@ export default function Timeline({ index, total, phases, onSeek, onPhase }: Time
               type="button"
               onClick={() => onPhase(phase)}
               aria-current={phase === currentPhase ? 'step' : undefined}
-              className="rounded px-1.5 py-0.5 text-ink underline decoration-line-strong underline-offset-2 hover:bg-sunken aria-[current=step]:font-bold aria-[current=step]:decoration-ink aria-[current=step]:decoration-2"
+              className="rounded-full border border-transparent px-2 py-0.5 text-ink underline decoration-line-strong underline-offset-2 hover:border-line-strong aria-[current=step]:border-ink aria-[current=step]:font-bold aria-[current=step]:no-underline"
             >
               {mark.name}
             </button>

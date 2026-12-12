@@ -18,7 +18,7 @@ export default function Narration({ text, index, total }: NarrationProps) {
     <div
       aria-live="polite"
       aria-atomic="true"
-      className="rounded-lg border border-line bg-paper px-4 py-3 text-base leading-relaxed text-ink"
+      className="rounded-xl border border-l-4 border-line border-l-primary bg-paper px-4 py-3 text-base leading-relaxed text-ink"
     >
       <span className="sr-only">
         Paso {index + 1} de {total}.{' '}

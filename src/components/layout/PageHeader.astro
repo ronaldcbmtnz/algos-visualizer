@@ -1,0 +1,36 @@
+---
+/**
+ * Cabecera de las páginas interiores: una franja de «cuaderno» con las migas de pan, el título y
+ * la descripción. Lo que se pase en el slot (avisos, la ficha resumen) va debajo, dentro de la
+ * misma columna.
+ */
+import Breadcrumbs from './Breadcrumbs.astro';
+
+interface Props {
+  /** Migas de pan, del más general al actual. */
+  crumbs: readonly { label: string; href?: string }[];
+  title: string;
+  description?: string | undefined;
+  /** Categoría a la que pertenece la página («Área», «Paradigma»…), sobre el título. */
+  kind?: string | undefined;
+  /** Ancho de la columna: la de lectura (70 caracteres) o la ancha del catálogo. */
+  width?: 'prose' | 'wide';
+}
+
+const { crumbs, title, description, kind, width = 'prose' } = Astro.props;
+---
+
+<div class="cuaderno border-b border-line">
+  <div
+    class:list={[
+      'mx-auto px-4 pt-8 pb-10 sm:pt-10',
+      width === 'prose' ? 'max-w-[70ch] sm:px-0' : 'max-w-6xl sm:px-6',
+    ]}
+  >
+    <Breadcrumbs items={crumbs} />
+    {kind && <p class="mt-6 text-base font-bold text-primary">{kind}</p>}
+    <h1 class:list={['titulo-pagina', kind ? 'mt-1' : 'mt-6']}>{title}</h1>
+    {description && <p class="mt-3 max-w-[60ch] text-xl text-ink-muted">{description}</p>}
+    <slot />
+  </div>
+</div>

@@ -15,7 +15,7 @@ const { kind, slug } = Astro.props;
 
 <a
   href={withBase(taxonomyPath(kind, slug))}
-  class="inline-block rounded-full border border-line px-2.5 py-0.5 text-sm text-ink no-underline hover:border-line-strong hover:bg-sunken"
+  class="inline-block rounded-full border border-line-strong bg-paper px-2.5 py-0.5 text-sm text-ink no-underline transition-colors hover:border-primary hover:bg-primary-wash hover:text-primary"
 >
   {taxonomyName(kind, slug)}
 </a>

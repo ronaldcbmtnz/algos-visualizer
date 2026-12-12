@@ -1,31 +1,48 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import EnConstruccion from '@/components/home/EnConstruccion.mdx';
+import HeroTrace from '@/components/home/HeroTrace.astro';
 import Catalog from '@/components/layout/Catalog.astro';
 import { getPublishedAlgorithms } from '@/lib/algorithms';
+import { withBase } from '@/lib/url';
 
 const algorithms = await getPublishedAlgorithms();
+const first = algorithms[0];
 ---
 
 <BaseLayout>
-  <div class="mx-auto max-w-[70ch] px-4 sm:px-0">
-    <section class="pt-12 pb-4">
-      <p class="text-base font-bold tracking-wide text-ink-muted">
-        Diseño y Análisis de Algoritmos · MATCOM
-      </p>
-      <h1 class="mt-2 text-4xl leading-tight font-bold tracking-tight sm:text-5xl">
-        Algoritmos que se entienden paso a paso
-      </h1>
-      <p class="mt-4 text-xl text-ink-muted">
-        Visualizaciones interactivas, demostraciones de correctitud, análisis de costo y cotas
-        inferiores, con ejemplos antes que fórmulas.
-      </p>
-    </section>
-  </div>
-  <div class="mx-auto max-w-[1100px] px-4 sm:px-6">
+  <section aria-labelledby="titulo-portada" class="cuaderno border-b border-line">
+    <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-12 pb-14 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:pt-20 lg:pb-20">
+      <div>
+        <h1 id="titulo-portada" class="rotulo text-[clamp(2.6rem,1.3rem+4.4vw,4.6rem)]">
+          Algoritmos que se entienden paso a paso
+        </h1>
+        <p class="mt-6 max-w-[42ch] text-xl leading-relaxed text-ink-muted">
+          Visualizaciones interactivas, demostraciones de correctitud, análisis de costo y cotas
+          inferiores, con ejemplos antes que fórmulas.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          {first && (
+            <a href={withBase(`/algoritmos/${first.id}/`)} class="boton boton-principal">
+              Empezar por {first.data.title}
+            </a>
+          )}
+          <a href="#catalogo" class="boton">
+            Ver el catálogo
+          </a>
+        </div>
+        <p class="mt-10 max-w-[48ch] text-base text-ink-muted">
+          Un proyecto de estudiantes de Diseño y Análisis de Algoritmos en MATCOM, Universidad de La
+          Habana.
+        </p>
+      </div>
+      <HeroTrace />
+    </div>
+  </section>
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
     <Catalog entries={algorithms} />
   </div>
-  <div class="mx-auto mt-10 max-w-[70ch] px-4 pb-12 sm:px-0">
+  <div class="mx-auto mt-16 max-w-[70ch] px-4 pb-4 sm:px-0">
     <article class="prosa">
       <EnConstruccion />
     </article>

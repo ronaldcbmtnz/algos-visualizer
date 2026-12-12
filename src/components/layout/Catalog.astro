@@ -40,23 +40,44 @@ const groups: { name: string; label: string; kind: TaxonomyKind; values: string[
   },
 ];
 const CHIP =
-  'cursor-pointer rounded-full border border-line px-2.5 py-0.5 text-sm text-ink hover:border-line-strong has-checked:border-ink has-checked:bg-ink has-checked:font-bold has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus';
+  'cursor-pointer rounded-full border border-line-strong bg-paper px-3 py-1 text-sm text-ink transition-colors hover:border-ink has-checked:border-ink has-checked:bg-ink has-checked:font-bold has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus';
 ---
 
-<section aria-labelledby="catalogo" data-catalog class="mt-10">
-  <h2 id="catalogo" class="text-2xl font-bold tracking-tight">
-    Catálogo
-  </h2>
+<section aria-labelledby="catalogo" data-catalog class="mt-16">
+  <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+    <div>
+      <h2 id="catalogo" class="rotulo scroll-mt-24 text-[2.5rem]">
+        Catálogo
+      </h2>
+      <p class="mt-2 text-ink-muted">
+        Cada tarjeta resume el costo del algoritmo y la cota inferior del problema.
+      </p>
+    </div>
+    {entries.length > 0 && (
+      <p
+        data-catalog-count
+        aria-live="polite"
+        class="text-sm font-bold text-ink-muted tabular-nums"
+      >
+        {countText(entries.length, entries.length)}
+      </p>
+    )}
+  </div>
   {entries.length === 0 ? (
-    <p class="mt-2 text-ink-muted">
+    <p class="mt-4 rounded-2xl border border-dashed border-line-strong bg-surface p-5 text-ink-muted">
       Todavía no hay algoritmos publicados: los primeros seis están en preparación.
     </p>
   ) : (
     <>
-      <form data-catalog-filters hidden aria-label="Filtros del catálogo" class="mt-4 space-y-3">
+      <form
+        data-catalog-filters
+        hidden
+        aria-label="Filtros del catálogo"
+        class="mt-6 grid gap-x-6 gap-y-4 rounded-2xl border border-line bg-surface p-4 sm:p-5 md:grid-cols-3"
+      >
         {groups.map((group) => (
-          <fieldset class="flex flex-wrap items-center gap-1.5">
-            <legend class="mb-1 text-sm font-bold text-ink-muted">{group.label}</legend>
+          <fieldset class="flex flex-wrap content-start items-center gap-1.5">
+            <legend class="mb-2 text-sm font-bold text-ink">{group.label}</legend>
             {group.values.map((value) => (
               <label class={CHIP}>
                 <input type="checkbox" name={group.name} value={value} class="sr-only" />
@@ -66,20 +87,21 @@ const CHIP =
           </fieldset>
         ))}
       </form>
-      <p data-catalog-count aria-live="polite" class="mt-4 text-sm text-ink-muted">
-        {countText(entries.length, entries.length)}
-      </p>
-      <div class="mt-2 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {entries.map((entry) => (
           <AlgorithmCard entry={entry} />
         ))}
       </div>
-      <div data-catalog-empty hidden class="mt-4 rounded-lg border border-line bg-surface p-4">
+      <div
+        data-catalog-empty
+        hidden
+        class="mt-4 rounded-2xl border border-dashed border-line-strong bg-surface p-5"
+      >
         <p>Ningún algoritmo cumple todos los filtros a la vez.</p>
         <button
           type="button"
           data-catalog-clear
-          class="mt-2 rounded-lg border border-primary bg-primary px-4 py-1.5 text-sm font-bold text-on-primary hover:opacity-90"
+          class="boton boton-principal mt-3 min-h-0 py-1.5 text-sm"
         >
           Quitar filtros
         </button>

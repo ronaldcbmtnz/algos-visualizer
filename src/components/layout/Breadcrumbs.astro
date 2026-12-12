@@ -11,16 +11,23 @@ const { items } = Astro.props;
 ---
 
 <nav aria-label="Migas de pan" class="text-sm text-ink-muted">
-  <ol class="flex list-none flex-wrap items-center gap-1 p-0">
+  <ol class="flex list-none flex-wrap items-center gap-1.5 p-0">
     {items.map((item, index) => (
-      <li class="flex items-center gap-1">
-        {index > 0 && <span aria-hidden="true">›</span>}
+      <li class="flex items-center gap-1.5">
+        {index > 0 && (
+          <span aria-hidden="true" class="text-line-strong">
+            /
+          </span>
+        )}
         {item.href === undefined ? (
-          <span aria-current="page" class="text-ink">
+          <span aria-current="page" class="font-bold text-ink">
             {item.label}
           </span>
         ) : (
-          <a href={withBase(item.href)} class="underline underline-offset-2 hover:text-ink">
+          <a
+            href={withBase(item.href)}
+            class="underline decoration-line-strong underline-offset-4 hover:text-ink hover:decoration-ink"
+          >
             {item.label}
           </a>
         )}

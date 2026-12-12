@@ -4,18 +4,19 @@
  * inspiraron el sitio y el origen y la licencia de cada recurso de terceros.
  */
 import References from '@/components/content/References.astro';
-import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import PageHeader from '@/components/layout/PageHeader.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { GENERAL_REFERENCES, REPO_URL, TEAM, THIRD_PARTY } from '@/lib/credits';
 import { SITE_NAME } from '@/lib/site';
 ---
 
 <BaseLayout title="Acerca de">
-  <div class="mx-auto max-w-[70ch] px-4 py-8 sm:px-0">
-    <Breadcrumbs items={[{ label: 'Catálogo', href: '/' }, { label: 'Acerca de' }]} />
-    <h1 class="mt-4 text-4xl leading-tight font-bold tracking-tight">Acerca de {SITE_NAME}</h1>
-
-    <article class="prosa mt-6">
+  <PageHeader
+    crumbs={[{ label: 'Catálogo', href: '/' }, { label: 'Acerca de' }]}
+    title={`Acerca de ${SITE_NAME}`}
+  />
+  <div class="mx-auto max-w-[70ch] px-4 py-4 sm:px-0">
+    <article class="prosa">
       <h2>Para qué existe</h2>
       <p>
         {SITE_NAME} explica algoritmos más allá de cómo se ejecutan: por qué son correctos, cuánto
