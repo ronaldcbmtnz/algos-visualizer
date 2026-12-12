@@ -4,42 +4,55 @@ import type { Step } from '@/core/steps';
 import type { StateName } from '@/lib/palette';
 import type { AStarState } from './algorithm';
 
-const CELL_SIZE = 32;
+/** Casilla con sitio para una f como «12,4» a 14 px. */
+const CELL_SIZE = 40;
+const MARGIN = 12;
 
-function markStatus(status: AStarState['status'][number][number]): StateName | null {
-  if (status === 'open') return 'frontier';
-  if (status === 'closed') return 'visited';
-  return status;
+function stateOf(s: AStarState, row: number, column: number): StateName | null {
+  if (s.path.some(([r, c]) => r === row && c === column)) return 'accepted';
+  if (s.comparing?.[0] === row && s.comparing[1] === column) return 'comparing';
+  switch (s.status[row]![column]!) {
+    case 'open':
+      return 'frontier';
+    case 'closed':
+      return 'visited';
+    case 'current':
+      return 'current';
+    case null:
+      return null;
+  }
 }
 
-function describe(state: AStarState): string {
-  const open = state.status.flat().filter((status) => status === 'open').length;
-  const closed = state.status.flat().filter((status) => status === 'closed').length;
-  const path =
-    state.path.length === 0
-      ? 'Todavía no hay camino confirmado.'
-      : `Camino de ${state.path.length - 1} pasos.`;
-  return `Mapa de ${state.grid.length} filas. Casillas en frontera: ${open}; cerradas: ${closed}. ${path}`;
-}
-
+/** Dibuja la rejilla: S, G, muros y, en cada casilla descubierta, su f = g + h. */
 export default function Visualizer({ step }: { step: Step<AStarState> }) {
-  const state = step.state;
-  const cells: GridCell[][] = state.grid.map((row, r) =>
-    [...row].map((cell, c) => ({
+  const s = step.state;
+  const columns = s.grid[0]!.length;
+  const cells: GridCell[][] = s.grid.map((line, row) =>
+    [...line].map((cell, column) => ({
       wall: cell === '#',
-      state:
-        state.comparing?.[0] === r && state.comparing[1] === c
-          ? 'comparing'
-          : markStatus(state.status[r]![c]!),
-      label: cell === 'S' || cell === 'G' ? cell : (state.labels[r]![c] ?? undefined),
+      state: stateOf(s, row, column),
+      label:
+        cell === 'S' || cell === 'G'
+          ? cell
+          : s.labels[row]![column] === null
+            ? undefined
+            : String(s.labels[row]![column]).replace('.', ','),
     })),
   );
-  const width = state.grid[0]!.length * CELL_SIZE + 32;
-  const height = state.grid.length * CELL_SIZE + 32;
+  const count = (status: 'open' | 'closed') =>
+    s.status.flat().filter((value) => value === status).length;
+  const label =
+    `Mapa de ${s.grid.length} × ${columns} casillas con el valor de f en las descubiertas. ` +
+    `En la frontera: ${count('open')}; cerradas: ${count('closed')}. ` +
+    (s.path.length === 0 ? 'Aún no hay camino.' : `Camino de ${s.path.length - 1} pasos.`);
 
   return (
-    <Figure width={width} height={height} label={describe(state)}>
-      <GridView cells={cells} x={16} y={16} cellSize={CELL_SIZE} path={state.path} />
+    <Figure
+      width={columns * CELL_SIZE + 2 * MARGIN}
+      height={s.grid.length * CELL_SIZE + 2 * MARGIN}
+      label={label}
+    >
+      <GridView cells={cells} x={MARGIN} y={MARGIN} cellSize={CELL_SIZE} path={s.path} />
     </Figure>
   );
 }

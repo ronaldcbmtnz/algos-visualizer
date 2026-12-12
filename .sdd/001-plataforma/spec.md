@@ -317,3 +317,7 @@ Preguntas que no bloquean esta feature:
 - **P:** ¿Qué significa el mapa de testigos de Miller–Rabin?
   **R:** Una matriz de números impares frente a bases, distinguiendo testigos y bases que pasan.
   Incluir 2047, que pasa con la base 2 pero es compuesto y queda expuesto con la base 3.
+  - **Revisión del mismo día:** el mapa muestra los impares de 5 a 49 con todas sus bases, para que
+    se vea la proporción real de mentirosas. 2047 ya no es una fila del mapa, porque solo cabrían 42
+    de sus 2044 bases: se propone para probarlo en la demo y en la comparación. El ejemplo por
+    defecto pasa a ser 561, porque con 2047 (s = 1) nunca se eleva al cuadrado.

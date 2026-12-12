@@ -14,6 +14,8 @@ export interface ComplexityPlotProps<I> {
   sizes: readonly number[];
   /** Familias de entradas que puede elegir el estudiante. */
   families: readonly PlotFamily<I>[];
+  /** Nombre del tamaño si no es n, por ejemplo `{ symbol: 'b', label: 'b (bits de n)' }`. */
+  variable?: { symbol: string; label: string };
   /** Semilla inicial; con la misma, el build y el navegador dibujan lo mismo. */
   initialSeed?: number;
 }
@@ -26,6 +28,8 @@ const PLOT_WIDTH = WIDTH - MARGIN.left - MARGIN.right;
 const PLOT_HEIGHT = HEIGHT - MARGIN.top - MARGIN.bottom;
 /** Separación mínima entre las etiquetas finales; si no la hay, quedan la leyenda y el recuadro. */
 const LABEL_GAP = 18;
+
+const DEFAULT_VARIABLE = { symbol: 'n', label: 'n (tamaño de la entrada)' };
 
 /** Clave de línea para la leyenda y el recuadro: continua para lo medido, discontinua la teoría. */
 function LineKey({ dashed }: { dashed: boolean }) {
@@ -60,6 +64,7 @@ export default function ComplexityPlot<I>({
   measure,
   sizes,
   families,
+  variable = DEFAULT_VARIABLE,
   initialSeed = 1,
 }: ComplexityPlotProps<I>) {
   const id = useId();
@@ -97,7 +102,7 @@ export default function ComplexityPlot<I>({
     const p = points[index];
     return p === undefined
       ? ''
-      : `n = ${formatNumber(p.n)}: medido ${formatNumber(p.measured)}, ${theoryName} ${formatNumber(p.theory)}.`;
+      : `${variable.symbol} = ${formatNumber(p.n)}: medido ${formatNumber(p.measured)}, ${theoryName} ${formatNumber(p.theory)}.`;
   };
 
   function moveTo(index: number) {
@@ -246,7 +251,7 @@ export default function ComplexityPlot<I>({
             fill="var(--ink-muted)"
             fontSize={14}
           >
-            n (tamaño de la entrada)
+            {variable.label}
           </text>
 
           {focused !== undefined && (
@@ -319,7 +324,9 @@ export default function ComplexityPlot<I>({
                 focused.n > xMax / 2 ? 'translateX(calc(-100% - 12px))' : 'translateX(12px)',
             }}
           >
-            <p className="text-ink-muted">n = {formatNumber(focused.n)}</p>
+            <p className="text-ink-muted">
+              {variable.symbol} = {formatNumber(focused.n)}
+            </p>
             <p className="flex items-center gap-2">
               <LineKey dashed={false} />
               <strong className="tabular-nums">{formatNumber(focused.measured)}</strong>
@@ -346,7 +353,7 @@ export default function ComplexityPlot<I>({
           <thead>
             <tr className="border-b border-line-strong text-left">
               <th scope="col" className="py-1 pr-4">
-                n
+                {variable.symbol}
               </th>
               <th scope="col" className="py-1 pr-4">
                 medido

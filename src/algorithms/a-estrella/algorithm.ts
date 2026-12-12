@@ -1,3 +1,12 @@
+/**
+ * A* en una rejilla con movimientos ortogonales de costo 1 y cuatro heurísticas consistentes.
+ *
+ * La frontera se ordena por f = g + h; los empates los gana la menor h (la casilla que parece más
+ * cerca de la meta) y, si persisten, la fila y la columna menores. Así la ejecución es
+ * determinista. Aquí el mínimo se busca recorriendo la frontera, que en estos mapas es diminuta;
+ * la versión en Python usa un montículo, que saca las casillas en el mismo orden, y es la que
+ * analiza la página.
+ */
 import { StepRecorder, type Step, type VarValue } from '@/core/steps';
 
 export type HeuristicName = 'cero' | 'manhattan' | 'euclidea' | 'chebyshev';
@@ -5,24 +14,35 @@ export type Position = readonly [row: number, column: number];
 type CellStatus = 'open' | 'closed' | 'current' | null;
 
 export interface AStarInput {
+  /** Filas separadas por saltos de línea: S inicio, G meta, `.` libre y `#` muro. */
   grid: string;
   heuristic: HeuristicName;
 }
 
+/** Lo que dibuja el visualizador en cada paso. */
 export interface AStarState {
   grid: readonly string[];
   start: Position;
   goal: Position;
+  /** Estado de cada casilla: en la frontera, cerrada, la que se expande, o ninguno. */
   status: readonly (readonly CellStatus[])[];
+  /** f de cada casilla descubierta, redondeada a un decimal. */
   labels: readonly (readonly (number | null)[])[];
+  /** Vecina que se examina en este paso, o `null`. */
   comparing: Position | null;
+  /** Camino encontrado, de S a G; vacío hasta el final. */
   path: readonly Position[];
 }
 
+/** Resultado de la implementación de referencia. */
 export interface AStarResult {
   path: Position[] | null;
   cost: number | null;
+  /** Casillas expandidas, en orden (incluida G si se llega). */
+  expanded: Position[];
+  /** Casillas sacadas de la frontera: la medida de la comparación y del experimento. */
   expansions: number;
+  /** Vecinas examinadas, muros incluidos. */
   edgeChecks: number;
 }
 
@@ -33,15 +53,16 @@ export const HEURISTICS: readonly { id: HeuristicName; label: string }[] = [
   { id: 'chebyshev', label: 'Chebyshev' },
 ];
 
+export function heuristicLabel(name: HeuristicName): string {
+  return HEURISTICS.find((item) => item.id === name)!.label;
+}
+
 export function gridRows(grid: string): string[] {
   return grid.trim().split(/\r?\n/);
 }
 
-function key([row, column]: Position): string {
-  return `${row},${column}`;
-}
-
-function heuristic(a: Position, b: Position, name: HeuristicName): number {
+/** Estimación h de la distancia entre dos casillas. */
+export function heuristic(a: Position, b: Position, name: HeuristicName): number {
   const row = Math.abs(a[0] - b[0]);
   const column = Math.abs(a[1] - b[1]);
   switch (name) {
@@ -56,224 +77,202 @@ function heuristic(a: Position, b: Position, name: HeuristicName): number {
   }
 }
 
-function endpoints(rows: readonly string[]): { start: Position; goal: Position } {
-  const starts: Position[] = [];
-  const goals: Position[] = [];
-  rows.forEach((row, r) =>
-    [...row].forEach((cell, c) => {
-      if (cell === 'S') starts.push([r, c]);
-      if (cell === 'G') goals.push([r, c]);
-    }),
-  );
+/** Posición de la única S y la única G. */
+export function endpoints(rows: readonly string[]): { start: Position; goal: Position } {
+  const find = (symbol: string) =>
+    rows.flatMap((row, r) =>
+      [...row].flatMap((cell, c): Position[] => (cell === symbol ? [[r, c]] : [])),
+    );
+  const starts = find('S');
+  const goals = find('G');
   if (starts.length !== 1 || goals.length !== 1) {
     throw new RangeError('El mapa debe tener exactamente una S y una G.');
   }
   return { start: starts[0]!, goal: goals[0]! };
 }
 
-type Frame = {
+/** Casillas ortogonales dentro de la rejilla: arriba, derecha, abajo, izquierda. */
+export function neighborsOf([row, column]: Position, rows: readonly string[]): Position[] {
+  const all: Position[] = [
+    [row - 1, column],
+    [row, column + 1],
+    [row + 1, column],
+    [row, column - 1],
+  ];
+  return all.filter(([r, c]) => r >= 0 && r < rows.length && c >= 0 && c < rows[0]!.length);
+}
+
+interface Frame {
   state: AStarState;
   line: string;
+  phase: string;
   narration: string;
   vars: Record<string, VarValue>;
-};
+  counters: Record<string, number>;
+}
 
-function runAStar(input: AStarInput, emit: (frame: Frame) => void): AStarResult {
+interface Node {
+  position: Position;
+  g: number;
+  h: number;
+  parent: Node | null;
+  closed: boolean;
+}
+
+const show = ([row, column]: Position) => `(${row}, ${column})`;
+const round = (value: number) => Math.round(value * 10) / 10;
+/** Número para la narración, con coma decimal. */
+const num = (value: number) => String(round(value)).replace('.', ',');
+
+/** Orden de la frontera: menor f, luego menor h, luego fila y columna. */
+function comesBefore(a: Node, b: Node): boolean {
+  const byF = a.g + a.h - (b.g + b.h);
+  if (byF !== 0) return byF < 0;
+  if (a.h !== b.h) return a.h < b.h;
+  return (a.position[0] - b.position[0] || a.position[1] - b.position[1]) < 0;
+}
+
+/** Ejecuta A*; si se da `emit`, entrega un fotograma por cada momento que se muestra. */
+function runAStar(input: AStarInput, emit?: (frame: Frame) => void): AStarResult {
   const grid = gridRows(input.grid);
   const { start, goal } = endpoints(grid);
-  const rows = grid.length;
-  const columns = grid[0]!.length;
-  const status: CellStatus[][] = Array.from({ length: rows }, () =>
-    Array<CellStatus>(columns).fill(null),
-  );
-  const labels: (number | null)[][] = Array.from({ length: rows }, () =>
-    Array<number | null>(columns).fill(null),
-  );
-  const startKey = key(start);
-  const goalKey = key(goal);
-  const positions = new Map<string, Position>([
-    [startKey, start],
-    [goalKey, goal],
-  ]);
-  const gScore = new Map<string, number>([[startKey, 0]]);
-  const parents = new Map<string, string>();
-  const open = new Set<string>([startKey]);
-  const closed = new Set<string>();
-  let expansions = 0;
+  const matrix = <T>(value: T): T[][] => grid.map((row) => Array<T>(row.length).fill(value));
+  const status = matrix<CellStatus>(null);
+  const labels = matrix<number | null>(null);
+  const nodes = matrix<Node | null>(null);
+  const open = new Set<Node>();
+  const expanded: Position[] = [];
   let edgeChecks = 0;
   let comparing: Position | null = null;
   let path: Position[] = [];
-  status[start[0]]![start[1]] = 'open';
 
-  const positionOf = (id: string): Position => {
-    const known = positions.get(id);
-    if (known !== undefined) return known;
-    const [row, column] = id.split(',').map(Number);
-    const position: Position = [row!, column!];
-    positions.set(id, position);
-    return position;
-  };
-  const costOf = (id: string) => gScore.get(id)!;
-  const estimateOf = (position: Position) => heuristic(position, goal, input.heuristic);
-  const scoreOf = (id: string) => costOf(id) + estimateOf(positionOf(id));
-  const showPosition = ([row, column]: Position) => `(${row}, ${column})`;
-
-  const record = (line: string, narration: string, vars: Record<string, VarValue> = {}) => {
-    emit({
-      state: {
-        grid,
-        start,
-        goal,
-        status: status.map((row) => [...row]),
-        labels: labels.map((row) => [...row]),
-        comparing,
-        path: [...path],
-      },
+  const record = (
+    line: string,
+    narration: string,
+    vars: Record<string, VarValue>,
+    phase = 'búsqueda',
+  ) => {
+    emit?.({
+      state: { grid, start, goal, status, labels, comparing, path },
       line,
+      phase,
       narration,
-      vars: { expansiones: expansions, aristas: edgeChecks, ...vars },
+      vars,
+      counters: { 'casillas expandidas': expanded.length, 'vecinas examinadas': edgeChecks },
     });
   };
+  const put = (node: Node) => {
+    const [row, column] = node.position;
+    nodes[row]![column] = node;
+    labels[row]![column] = round(node.g + node.h);
+    status[row]![column] = 'open';
+    open.add(node);
+  };
 
+  const h0 = heuristic(start, goal, input.heuristic);
+  put({ position: start, g: 0, h: h0, parent: null, closed: false });
   record(
     'init',
-    `Empezamos en S y calculamos h con la heurística ${HEURISTICS.find((item) => item.id === input.heuristic)!.label}.`,
-    { heurística: HEURISTICS.find((item) => item.id === input.heuristic)!.label, abiertos: 1 },
+    `Empezamos en S con g = 0. La heurística (${heuristicLabel(input.heuristic)}) estima que faltan ` +
+      `h = ${num(h0)}, así que f = ${num(h0)}. S es la única casilla de la frontera.`,
+    { u: null, g: 0, h: round(h0), f: round(h0), frontera: 1 },
   );
 
   while (open.size > 0) {
-    let currentKey: string | null = null;
-    for (const candidate of open) {
-      if (
-        currentKey === null ||
-        scoreOf(candidate) < scoreOf(currentKey) ||
-        (scoreOf(candidate) === scoreOf(currentKey) &&
-          (estimateOf(positionOf(candidate)) < estimateOf(positionOf(currentKey)) ||
-            (estimateOf(positionOf(candidate)) === estimateOf(positionOf(currentKey)) &&
-              (positionOf(candidate)[0] < positionOf(currentKey)[0] ||
-                (positionOf(candidate)[0] === positionOf(currentKey)[0] &&
-                  positionOf(candidate)[1] < positionOf(currentKey)[1])))))
-      ) {
-        currentKey = candidate;
-      }
-    }
-    if (currentKey === null) throw new Error('La frontera no vacía no contiene ningún nodo.');
-    const current = positionOf(currentKey);
-    open.delete(currentKey);
-    status[current[0]]![current[1]] = 'current';
-    expansions += 1;
-    const currentG = costOf(currentKey);
-    const currentH = estimateOf(current);
-    const currentF = Math.round((currentG + currentH) * 10) / 10;
-    labels[current[0]]![current[1]] = currentF;
-
+    let current: Node | null = null;
+    for (const node of open) if (current === null || comesBefore(node, current)) current = node;
+    const u = current!;
+    const f = u.g + u.h;
+    const ties = [...open].filter((node) => node !== u && node.g + node.h === f).length;
+    open.delete(u);
+    expanded.push(u.position);
+    status[u.position[0]]![u.position[1]] = 'current';
+    const uVars = { u: show(u.position), g: u.g, h: round(u.h), f: round(f) };
     record(
       'expand',
-      `Expandimos ${showPosition(current)}: g = ${currentG} y f = g + h = ${currentF}.`,
-      {
-        actual: showPosition(current),
-        g: currentG,
-        h: currentH,
-        f: currentF,
-      },
+      `Sacamos de la frontera la casilla de menor f: ${show(u.position)}, con g = ${u.g}, h = ${num(u.h)} y f = ${num(f)}.` +
+        (ties > 0 ? ' Hay empate en f, y gana la de menor h.' : ''),
+      { ...uVars, frontera: open.size },
     );
 
-    if (currentKey === goalKey) {
-      const reversed = [currentKey];
-      while (reversed[0] !== startKey) reversed.unshift(parents.get(reversed[0]!)!);
-      path = reversed.map(positionOf);
-      for (const [row, column] of path) status[row]![column] = null;
+    if (u.position[0] === goal[0] && u.position[1] === goal[1]) {
+      path = [];
+      for (let node: Node | null = u; node !== null; node = node.parent) {
+        path.unshift(node.position);
+      }
       record(
         'goal',
-        `Llegamos a G: el camino óptimo tiene ${currentG} pasos y expandimos ${expansions} casillas.`,
-        { costo: currentG, expansiones: expansions },
+        `Es la meta: siguiendo los padres hacia atrás sale un camino de ${u.g} ${u.g === 1 ? 'paso' : 'pasos'}, el mínimo, ` +
+          `tras expandir ${expanded.length} casillas.`,
+        { ...uVars, frontera: open.size },
+        'camino',
       );
-      return { path, cost: currentG, expansions, edgeChecks };
+      return { path, cost: u.g, expanded, expansions: expanded.length, edgeChecks };
     }
 
-    status[current[0]]![current[1]] = 'closed';
-    closed.add(currentKey);
-    comparing = null;
-    const neighbors: Position[] = [
-      [current[0] - 1, current[1]],
-      [current[0], current[1] + 1],
-      [current[0] + 1, current[1]],
-      [current[0], current[1] - 1],
-    ];
-
-    for (const neighbor of neighbors) {
+    u.closed = true;
+    for (const neighbor of neighborsOf(u.position, grid)) {
       const [row, column] = neighbor;
-      if (row < 0 || row >= rows || column < 0 || column >= columns) continue;
       edgeChecks += 1;
       comparing = neighbor;
-      const neighborKey = key(neighbor);
+      const vars = { ...uVars, v: show(neighbor) };
+      const known = nodes[row]![column]!;
+
       if (grid[row]![column] === '#') {
+        record('skip', `La vecina ${show(neighbor)} es un muro: la saltamos.`, vars);
+        continue;
+      }
+      if (known?.closed) {
         record(
-          'check',
-          `La casilla ${showPosition(neighbor)} es un muro, así que no podemos pasar por ella.`,
-          { actual: showPosition(current), vecino: showPosition(neighbor), aristas: edgeChecks },
+          'skip',
+          `La vecina ${show(neighbor)} ya está cerrada: su g = ${known.g} es definitivo, así que la saltamos.`,
+          vars,
         );
         continue;
       }
-
-      const tentative = currentG + 1;
-      if (tentative < (gScore.get(neighborKey) ?? Infinity)) {
-        parents.set(neighborKey, currentKey);
-        gScore.set(neighborKey, tentative);
-        const neighborF = Math.round((tentative + estimateOf(neighbor)) * 10) / 10;
-        labels[row]![column] = neighborF;
-        if (closed.has(neighborKey)) {
-          closed.delete(neighborKey);
-          status[row]![column] = null;
-        }
-        open.add(neighborKey);
-        status[row]![column] = 'open';
+      const g = u.g + 1;
+      if (known !== null && g >= known.g) {
         record(
-          'update',
-          `Llegamos a ${showPosition(neighbor)} con g = ${tentative}; f = g + h = ${neighborF}, así que queda en la frontera.`,
-          {
-            actual: showPosition(current),
-            vecino: showPosition(neighbor),
-            g: tentative,
-            h: estimateOf(neighbor),
-            f: neighborF,
-          },
+          'relax',
+          `A ${show(neighbor)} ya sabíamos llegar con g = ${known.g}; por aquí sería ${g}, que no mejora.`,
+          { ...vars, 'g[v]': known.g },
         );
-      } else {
-        record(
-          'check',
-          `La ruta a ${showPosition(neighbor)} no mejora la que ya conocíamos, así que la conservamos.`,
-          { actual: showPosition(current), vecino: showPosition(neighbor), g: tentative },
-        );
+        continue;
       }
+      if (known !== null) open.delete(known);
+      const h = heuristic(neighbor, goal, input.heuristic);
+      put({ position: neighbor, g, h, parent: u, closed: false });
+      record(
+        'update',
+        (known === null
+          ? `Descubrimos ${show(neighbor)}`
+          : `Encontramos una ruta mejor a ${show(neighbor)} (antes g = ${known.g})`) +
+          `: g = ${g}, h = ${num(h)} y f = ${num(g + h)}. Queda en la frontera.`,
+        { ...vars, 'g[v]': g, frontera: open.size },
+      );
     }
     comparing = null;
+    status[u.position[0]]![u.position[1]] = 'closed';
   }
 
-  record('unreachable', 'La frontera se vació: no existe un camino de S a G.', {
-    expansiones: expansions,
-    aristas: edgeChecks,
-  });
-  return { path: null, cost: null, expansions, edgeChecks };
+  record(
+    'fail',
+    `La frontera se vació: cerramos todo lo que se alcanza desde S (${expanded.length} casillas) y G no está. No hay camino.`,
+    { u: null, frontera: 0 },
+    'sin camino',
+  );
+  return { path: null, cost: null, expanded, expansions: expanded.length, edgeChecks };
 }
 
+/** A* sin grabar pasos: la implementación de referencia. */
 export function searchPath(input: AStarInput): AStarResult {
-  return runAStar(input, () => {});
+  return runAStar(input);
 }
 
+/** Genera los pasos: cada casilla expandida y cada vecina examinada. */
 export function generateSteps(input: AStarInput): readonly Step<AStarState>[] {
   const recorder = new StepRecorder<AStarState>();
-  runAStar(input, ({ state, line, narration, vars }) => {
-    const expansions = Number(vars['expansiones'] ?? 0);
-    const edgeChecks = Number(vars['aristas'] ?? 0);
-    recorder.push({
-      state,
-      line,
-      narration,
-      vars,
-      counters: { expansiones: expansions, aristas: edgeChecks },
-      phase: 'búsqueda',
-    });
-  });
+  // StepRecorder clona cada estado, así que se le puede pasar el de trabajo.
+  runAStar(input, (frame) => recorder.push(frame));
   return recorder.steps;
 }

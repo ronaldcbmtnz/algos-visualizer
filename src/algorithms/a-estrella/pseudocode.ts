@@ -1,22 +1,18 @@
 import type { PseudocodeLine } from '@/core/pseudocode';
 
+/** Pseudocódigo de A* con heurística consistente; los pasos citan sus líneas por `id`. */
 export const pseudocode: readonly PseudocodeLine[] = [
-  { id: 'start', indent: 0, text: '**función** A*(inicio, meta, h)' },
-  { id: 'init', indent: 1, text: 'frontera ← {inicio}; g[inicio] ← 0' },
+  { id: 'fn', indent: 0, text: '**función** AEstrella(S, G, h)' },
+  { id: 'init', indent: 1, text: 'g[S] ← 0;  frontera ← {S}' },
   { id: 'loop', indent: 1, text: '**mientras** frontera ≠ ∅ **hacer**' },
-  {
-    id: 'expand',
-    indent: 2,
-    text: 'u ← mínimo g[u] + h(u); quitar u de frontera y añadirlo a cerrado',
-  },
-  { id: 'goal', indent: 2, text: '**si** u = meta **entonces devolver** camino(u)' },
-  { id: 'neighbors', indent: 2, text: '**para** cada vecino v de u **hacer**' },
-  { id: 'check', indent: 3, text: '**si** v es muro o no mejora g[v] **entonces** omitir v' },
-  { id: 'relax', indent: 3, text: 'tentativo ← g[u] + costo(u, v)' },
-  {
-    id: 'update',
-    indent: 3,
-    text: '**si** tentativo < g[v] **entonces** padre[v] ← u; g[v] ← tentativo; frontera ← frontera ∪ {v}',
-  },
-  { id: 'unreachable', indent: 1, text: '**devolver** «no hay camino»' },
+  { id: 'expand', indent: 2, text: 'u ← sacar la de menor g + h' },
+  { id: 'goal', indent: 2, text: '**si** u = G **devolver** camino(u)' },
+  { id: 'close', indent: 2, text: 'cerrar u' },
+  { id: 'neighbors', indent: 2, text: '**para cada** vecina v de u' },
+  { id: 'skip', indent: 3, text: 'saltar v si es muro o cerrada' },
+  { id: 'relax', indent: 3, text: '**si** g[u] + 1 < g[v] **entonces**' },
+  { id: 'update', indent: 4, text: 'g[v] ← g[u] + 1' },
+  { id: 'parent', indent: 4, text: 'padre[v] ← u' },
+  { id: 'push', indent: 4, text: 'poner v en la frontera' },
+  { id: 'fail', indent: 1, text: '**devolver** «no hay camino»' },
 ];

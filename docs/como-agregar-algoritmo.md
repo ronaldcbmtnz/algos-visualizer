@@ -42,7 +42,7 @@ En la copia:
 | `Demo.test.tsx` | El recorrido con ratón y teclado del reproductor de tu algoritmo. |
 | `references.ts` | Las obras que cita la página. |
 | `naive.ts`, `Comparison.tsx` | Opcional: la solución ingenua y la comparación lado a lado (REQ-6.1). |
-| `Experiment.tsx` | Opcional: el experimento de operaciones frente a n (REQ-6.2). |
+| `Experiment.tsx` | Opcional: el experimento de operaciones frente a n (REQ-6.2). Si el eje no es n, pásale `variable` a `ComplexityPlot`, por ejemplo `{ symbol: 'b', label: 'b (bits de n)' }`. |
 
 `Demo.tsx`, `Comparison.tsx` y `Experiment.tsx` existen porque una página MDX no puede pasar
 funciones a una isla de React: cada algoritmo las envuelve en su propio componente.

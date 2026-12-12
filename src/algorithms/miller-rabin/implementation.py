@@ -1,58 +1,63 @@
-"""Prueba de primalidad de Miller–Rabin y clasificación de bases."""
+"""Prueba de primalidad de Miller-Rabin.
 
-from math import gcd
+Mismos nombres que el pseudocódigo. pow(a, d, n) calcula a^d mod n por cuadrados sucesivos.
+"""
+
+from random import randint
 
 
-def is_witness(n: int, base: int) -> bool:
-    """Indica si `base` demuestra que el impar n ≥ 5 es compuesto.
+def es_testigo(a: int, n: int) -> bool:
+    """Indica si la base a demuestra que n (impar, n >= 5) es compuesto.
 
-    >>> is_witness(25, 2)
+    >>> es_testigo(2, 561)
     True
-    >>> is_witness(2047, 2)
+    >>> es_testigo(50, 561)
+    False
+    >>> any(es_testigo(a, 101) for a in range(2, 100))
     False
     """
-    if n < 5 or n % 2 == 0 or not 2 <= base <= n - 2:
-        raise ValueError("Se requiere n impar >= 5 y 2 <= base <= n - 2.")
-    if gcd(base, n) > 1:
-        return True
-
-    d = n - 1
-    s = 0
+    d, s = n - 1, 0
     while d % 2 == 0:
-        d //= 2
-        s += 1
-
-    value = pow(base, d, n)
-    if value in (1, n - 1):
+        d, s = d // 2, s + 1
+    x = pow(a, d, n)
+    if x in (1, n - 1):
         return False
-    for _ in range(1, s):
-        value = value * value % n
-        if value == n - 1:
+    for _ in range(s - 1):
+        x = x * x % n
+        if x == n - 1:
             return False
-        if value == 1:
-            return True
+        if x == 1:
+            return True  # la raíz anterior no era ni 1 ni -1
     return True
 
 
-def miller_rabin(n: int, bases: list[int]) -> tuple[bool, int | None]:
-    """Devuelve si n pasa las bases y la primera base testigo, si existe.
+def miller_rabin(n: int, bases: list[int]) -> str:
+    """Prueba n >= 2 con las bases dadas.
 
-    >>> miller_rabin(2047, [2, 3])
-    (False, 3)
-    >>> miller_rabin(41, [2, 3, 5])
-    (True, None)
-    >>> miller_rabin(1, [])
-    Traceback (most recent call last):
-    ...
-    ValueError: n debe ser al menos 2.
+    >>> miller_rabin(561, [50, 2])
+    'compuesto'
+    >>> miller_rabin(561, [50])
+    'probablemente primo'
+    >>> miller_rabin(2, [])
+    'primo'
     """
-    if n < 2:
-        raise ValueError("n debe ser al menos 2.")
-    if n in (2, 3):
-        return True, None
+    if n <= 3:
+        return "primo"
     if n % 2 == 0:
-        return False, None
-    for base in bases:
-        if is_witness(n, base):
-            return False, base
-    return True, None
+        return "compuesto"
+    for a in bases:
+        if es_testigo(a, n):
+            return "compuesto"
+    return "probablemente primo"
+
+
+def es_probable_primo(n: int, k: int = 20) -> bool:
+    """Con k bases al azar, se equivoca con probabilidad <= 4^-k, y solo si n es compuesto.
+
+    >>> es_probable_primo(2**61 - 1)
+    True
+    >>> es_probable_primo(2**61 + 1)
+    False
+    """
+    bases = [randint(2, n - 2) for _ in range(k)] if n > 3 else []
+    return miller_rabin(n, bases) != "compuesto"
