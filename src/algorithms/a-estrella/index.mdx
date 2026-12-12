@@ -1,0 +1,244 @@
+---
+title: 'A* (A estrella)'
+summary: 'Encuentra un camino mínimo explorando primero las casillas que parecen acercarse a la meta.'
+area: grafos
+paradigms: [busqueda-informada]
+techniques: [admisibilidad]
+cost:
+  time: '\mathcal{O}(V^2)'
+  timeNote: 'esta implementación selecciona el mínimo de la frontera mediante un recorrido lineal'
+  space: '\Theta(V)'
+lowerBound:
+  bound: '\Omega(V)'
+  model: 'rejilla explícita de V casillas, en el peor caso'
+  optimal: false
+video:
+  src: a-estrella.mp4
+  poster: a-estrella.webp
+  seconds: 47
+difficulty: intermedio
+order: 4
+draft: false
+---
+
+import { Code } from 'astro:components';
+import Cite from '@/components/content/Cite.astro';
+import Complexity from '@/components/content/Complexity.astro';
+import LowerBound from '@/components/content/LowerBound.astro';
+import ManimVideo from '@/components/content/ManimVideo.astro';
+import Proof from '@/components/content/Proof.astro';
+import Question from '@/components/content/Question.astro';
+import Quiz from '@/components/content/Quiz.astro';
+import References from '@/components/content/References.astro';
+import Demo from './Demo.tsx';
+import Experiment from './Experiment.tsx';
+import python from './implementation.py?raw';
+import { refs } from './references';
+
+## ¿Para qué sirve?
+
+Imagina que un robot debe cruzar un almacén cuadriculado sin atravesar estanterías. Explorar cada
+pasillo en cualquier orden funciona, pero puede hacerle recorrer zonas que lo alejan de la salida.
+A\* conserva las rutas prometedoras y usa una estimación de lo que falta para llegar a la meta.
+
+Lo importante es que no adivina la respuesta: si la estimación nunca exagera la distancia real,
+A\* encuentra un camino de costo mínimo. Puedes cambiar la estimación y ver cuánto afecta a las
+casillas que explora.
+
+## Intuición con un ejemplo
+
+En el mapa, S es la salida, G la meta, `#` una pared y `.` una casilla libre. Solo se puede mover
+hacia arriba, abajo, izquierda o derecha, y cada paso cuesta 1.
+
+Desde una casilla, A\* guarda el costo ya recorrido, $g$, y calcula el costo estimado restante,
+$h$. Prioriza la frontera por $f = g + h$. Una heurística más informativa suele guiar mejor, pero
+solo puede garantizar el camino óptimo si no sobrestima la distancia.
+
+Pulsa **Usar h = 0**: sin pista, A\* se convierte en Dijkstra y explora en orden de distancia
+recorrida. Después prueba Manhattan, euclídea y Chebyshev. Las cuatro son admisibles en esta
+rejilla, así que devuelven el mismo costo aunque expandan cantidades distintas de casillas.
+
+## La idea en 60 segundos
+
+<ManimVideo video={frontmatter.video} title={frontmatter.title}>
+
+A\* combina el costo recorrido $g$ con una estimación restante $h$. En una rejilla de movimientos
+ortogonales, h=0, Manhattan, euclídea y Chebyshev nunca sobrestiman. Por eso las cuatro encuentran
+un camino mínimo; la comparación muestra cuánto cambia la exploración.
+
+</ManimVideo>
+
+## Míralo funcionar
+
+<Demo client:visible>
+  <Code
+    slot="python"
+    code={python}
+    lang="python"
+    themes={{ light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' }}
+    defaultColor={false}
+  />
+</Demo>
+
+Prueba esto:
+
+- Cambia de heurística en los botones y compara las casillas expandidas en el mismo mapa.
+- Avanza por los pasos: las casillas azules están en la frontera, las rayadas ya se cerraron y la
+  línea verde es el camino encontrado.
+- Pulsa **Peor caso**: la rejilla abierta y h=0 hacen visible cuánto trabajo puede evitar una
+  buena guía.
+
+## Pseudocódigo
+
+El reproductor muestra el pseudocódigo y la pestaña de Python. A\* elige siempre el nodo de la
+frontera con menor $f = g + h$; al encontrar una ruta más barata a un vecino, actualiza su padre y
+su costo. Los empates se resuelven de manera determinista.
+
+## El caso general
+
+**Entrada:** una rejilla con inicio S, meta G y muros. **Salida:** una secuencia de casillas
+adyacentes de S a G de costo mínimo, o «no hay camino». Cada movimiento ortogonal cuesta 1.
+
+Para una casilla $u$, $g(u)$ es el costo de la mejor ruta conocida desde S. La función $h(u)$
+estima el costo desde $u$ hasta G. A\* ordena la frontera por $f(u)=g(u)+h(u)$, expande el menor y
+actualiza los costos de sus vecinos. En una rejilla finita, si $h$ es admisible y consistente, la
+primera vez que se extrae G ya se conoce un camino óptimo <Cite source={refs.hart} />.
+
+La demo compara cuatro funciones:
+
+- $h=0$ no estima nada y reproduce Dijkstra.
+- Manhattan suma las diferencias de fila y columna.
+- La distancia euclídea mide la línea recta.
+- Chebyshev toma la mayor de las dos diferencias.
+
+Como aquí no hay diagonales, todas son cotas inferiores de la distancia real; además, cada una
+cambia como máximo 1 al recorrer una arista, así que es consistente.
+
+## ¿Por qué es correcto?
+
+La frontera siempre prioriza la ruta con menor suma de costo conocido y distancia restante
+estimada. Si $h$ nunca sobrestima y es consistente, un camino más barato hacia la meta no puede
+quedar escondido detrás de un camino cuyo $f$ ya es mayor: A\* no cierra un nodo antes de conocer
+su mejor costo.
+
+<Proof title="Teorema (A* devuelve un camino mínimo)">
+
+Sea $h$ admisible y consistente, con $h(G)=0$. A\* devuelve un camino de costo mínimo en la rejilla,
+si existe.
+
+**Inicialización.** La frontera contiene S con $g(S)=0$, que es el costo exacto de la ruta vacía.
+
+**Mantenimiento.** Al expandir $u$, para cada vecino $v$ se propone
+$g(u)+1$. Si mejora el costo conocido, se registra esa ruta. Por consistencia,
+$h(u)\leq 1+h(v)$; por tanto, el valor $f$ no disminuye a lo largo de una ruta. Cerrar el nodo con
+menor $f$ no descarta una ruta mejor que todavía no se haya descubierto.
+
+**Terminación y optimalidad.** Cuando G sale de la frontera, su $h$ es cero y su $f$ es el costo
+de la ruta encontrada. Si existiera una ruta más barata, su primer nodo aún no cerrado tendría
+$f$ no mayor que ese costo, y habría salido antes que G. Contradicción. Si la frontera se vacía
+antes, ningún camino conecta S con G.
+
+</Proof>
+
+## ¿Cuánto cuesta?
+
+Contamos **casillas expandidas** y **aristas examinadas**; son los contadores de la demo. Con
+$V$ casillas, la implementación guarda a lo sumo una entrada por casilla abierta y busca el menor
+$f$ recorriendo esa frontera. En el peor caso, esa selección cuesta $O(V)$ por expansión y hay
+$O(V)$ expansiones: el tiempo total de esta implementación es $O(V^2)$. Los costos, padres y
+estados ocupan $O(V)$ espacio.
+
+<Complexity
+  time="\mathcal{O}(V^2)"
+  timeNote="peor caso en esta implementación con búsqueda lineal del mínimo"
+  space="\Theta(V)"
+/>
+
+Una cola de prioridad binaria puede reducir la implementación habitual a
+$O((V+E)\log V)$, con $E=O(V)$ en una rejilla. La demo prioriza una traza sencilla para comparar
+las heurísticas, no esa optimización de estructura de datos <Cite source={refs.clrs} at="cap. 20" />.
+
+## ¿Se puede hacer mejor?
+
+En el peor caso, una rejilla explícita de $V$ casillas puede obligar a inspeccionar una cantidad
+lineal de su entrada: una casilla no examinada puede ser un muro o el único paso que conecta dos
+regiones. Por tanto, en el modelo que cuenta lecturas de casillas, la cota inferior es
+$\Omega(V)$ <Cite source={refs.clrs} at="cap. 20" />. Este argumento no dice que todo mapa requiera leerlo entero; una búsqueda puede
+terminar mucho antes cuando encuentra la meta.
+
+Esta versión cuesta $O(V^2)$ por su selección lineal de la frontera, así que no alcanza esa
+cota. Con una cola de prioridad, A\* consigue $O(V\log V)$ en esta rejilla. En general, el número
+de nodos expandidos depende de la heurística y puede ser exponencial en la longitud de una
+solución <Cite source={refs.dechterPearl} />.
+
+<LowerBound
+  bound="\Omega(V)"
+  model="lecturas de casillas en una rejilla explícita"
+  optimal={false}
+/>
+
+## Compruébalo tú
+
+La gráfica compara las expansiones en rejillas abiertas de distintos tamaños. La línea punteada
+$n^2$ representa el número total de casillas; cambia la heurística para ver cuántas necesita
+visitar cada búsqueda.
+
+<Experiment client:visible />
+
+## Errores comunes
+
+- **Creer que cualquier heurística conserva la optimalidad.** Tiene que ser admisible; una
+  estimación que sobrestima puede hacer que A\* pase por alto el camino mínimo.
+- **Comparar solo el valor de $h$.** A\* ordena por $g+h$, no por la distancia estimada aislada.
+- **Usar Manhattan con diagonales de costo 1.** En ese mapa sobrestimaría algunas distancias; aquí
+  solo se permiten movimientos ortogonales.
+- **Confundir menos expansiones con una implementación siempre más rápida.** La estructura de
+  datos también cuesta; aquí medimos expansiones, no tiempo de reloj.
+
+## Variantes y extensiones
+
+- Con una cola de prioridad, A\* procesa la frontera sin buscar linealmente su mínimo.
+- Con $h=0$, A\* se reduce a Dijkstra; con una heurística que puede sobrestimar se obtiene una
+  búsqueda más codiciosa, pero se pierde la garantía de optimalidad.
+- En movimiento octogonal se usan otras distancias, por ejemplo la diagonal, ajustadas al costo
+  de cada movimiento.
+- La ponderación $f=g+w h$, con $w>1$, intercambia optimalidad por una búsqueda más dirigida <Cite source={refs.dechterPearl} />.
+
+## Pon a prueba lo aprendido
+
+<Quiz>
+  <Question id="f" options={['g − h', 'g + h', 'h solamente']} answer={1}>
+    ¿Qué valor usa A* para ordenar la frontera?
+    <Fragment slot="explanation">
+
+      Suma el costo recorrido, $g$, y la estimación restante, $h$. Así equilibra lo que ya costó la
+      ruta con lo que falta.
+
+    </Fragment>
+
+  </Question>
+  <Question id="cero" options={['A* se convierte en Dijkstra', 'A* deja de terminar', 'A* ignora los costos g']} answer={0}>
+    ¿Qué ocurre si h=0 en todas las casillas?
+    <Fragment slot="explanation">
+
+      Entonces $f=g$, así que se expande siempre la frontera con menor costo recorrido: es el
+      criterio de Dijkstra.
+
+    </Fragment>
+
+  </Question>
+  <Question id="admisible" options={['Que nunca sobrestima el costo restante', 'Que siempre vale cero', 'Que es mayor que la distancia real']} answer={0}>
+    ¿Qué significa que una heurística sea admisible?
+    <Fragment slot="explanation">
+
+      Para cada casilla, su estimación no supera el costo real mínimo hasta G. Esa condición permite
+      preservar la optimalidad de A*.
+
+    </Fragment>
+
+  </Question>
+</Quiz>
+
+## Referencias
+
+<References items={Object.values(refs)} />

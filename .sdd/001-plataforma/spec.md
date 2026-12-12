@@ -308,3 +308,12 @@ Preguntas que no bloquean esta feature:
 - **P:** ¿Se renombra el repositorio?
   **R:** Sí, a `algos-visualizer`, antes del primer despliegue. Lo hace el usuario en GitHub.
   (Aplicado en RNF-5.)
+
+### Sesión 2026-12-12 (T44 y T46)
+
+- **P:** ¿Qué heurísticas compara A*?
+  **R:** En una rejilla de movimientos ortogonales con costo 1, comparar h=0, Manhattan, euclídea y
+  Chebyshev. Las cuatro son admisibles; mostrar el costo de la ruta y las casillas expandidas.
+- **P:** ¿Qué significa el mapa de testigos de Miller–Rabin?
+  **R:** Una matriz de números impares frente a bases, distinguiendo testigos y bases que pasan.
+  Incluir 2047, que pasa con la base 2 pero es compuesto y queda expuesto con la base 3.
