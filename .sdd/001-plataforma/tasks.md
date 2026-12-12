@@ -266,6 +266,9 @@ Cada tarea entrega lo mismo que T36–T40 para su algoritmo y cubre los mismos r
     doctests; video de 63 s y 1,17 MB, música a −23,9 LUFS; revisado en el navegador en claro,
     oscuro y 360 px; el build publica la página.
 - [ ] T44 — A*, comparando heurísticas · (dep: T41)
+  - Decidido el 2026-12-12: rejilla ortogonal de costo 1; h=0, Manhattan, euclídea y Chebyshev;
+    comparar costo del camino y casillas expandidas. Implementación, demo, pruebas, página y escena
+    Manim añadidas; pendiente renderizar/revisar el video y validar el sitio.
 - [x] T45 — Minimax con poda α-β, con interruptor del orden de los hijos · (dep: T41)
   - Decidido con el usuario el 2026-12-11: entrada «b y hojas» (árbol uniforme de hasta 16
     hojas); el interruptor son dos botones («Mejor/Peor jugada primero») hechos con la prop
@@ -283,6 +286,9 @@ Cada tarea entrega lo mismo que T36–T40 para su algoritmo y cubre los mismos r
     −23,6 LUFS; revisado en el navegador en claro, oscuro y 360 px; el build publica la página y
     las de teoría de juegos, ramificación y poda y recurrencias.
 - [ ] T46 — Miller-Rabin, con mapa de testigos · (dep: T41)
+  - Decidido el 2026-12-12: mapa de números impares frente a bases, con 2047 como mentiroso fuerte
+    para la base 2 y testigo 3. Implementación, mapa, pruebas, página y escena Manim añadidas;
+    pendiente renderizar/revisar el video y validar el sitio.
 
 ## Fase G — Cierre → commit 12
 

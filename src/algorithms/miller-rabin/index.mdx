@@ -1,0 +1,241 @@
+---
+title: 'Miller–Rabin'
+summary: 'Busca testigos que revelan que un número impar es compuesto; si no aparecen, lo declara probablemente primo.'
+area: teoria-de-numeros
+paradigms: [aleatorizado]
+techniques: [probabilistico]
+cost:
+  time: '\Theta(k \log^3 n)'
+  timeNote: 'operaciones de bit con multiplicación escolar; k bases probadas'
+  space: '\Theta(\log n)'
+lowerBound:
+  bound: '\Omega(\log n)'
+  model: 'lectura de la representación binaria de n'
+  optimal: false
+video:
+  src: miller-rabin.mp4
+  poster: miller-rabin.webp
+  seconds: 40
+difficulty: intermedio
+order: 6
+draft: false
+---
+
+import { Code } from 'astro:components';
+import Cite from '@/components/content/Cite.astro';
+import Complexity from '@/components/content/Complexity.astro';
+import LowerBound from '@/components/content/LowerBound.astro';
+import ManimVideo from '@/components/content/ManimVideo.astro';
+import Proof from '@/components/content/Proof.astro';
+import Question from '@/components/content/Question.astro';
+import Quiz from '@/components/content/Quiz.astro';
+import References from '@/components/content/References.astro';
+import Demo from './Demo.tsx';
+import python from './implementation.py?raw';
+import { refs } from './references';
+
+## ¿Para qué sirve?
+
+Los números primos son la materia prima de muchos sistemas criptográficos. Para números muy
+grandes, probar divisores uno por uno tarda demasiado. Miller–Rabin hace una prueba modular rápida:
+encuentra un **testigo** que demuestra que el número es compuesto, o lo deja como probablemente
+primo.
+
+La palabra «probablemente» importa. Un número compuesto puede engañar a algunas bases, pero no a
+la mayoría; al probar bases aleatorias independientes, la probabilidad de error disminuye
+exponencialmente <Cite source={refs.rabin} />.
+
+## Intuición con un ejemplo
+
+Fíjate en la fila $n=2047$ del mapa. Como $2047=23\cdot89$ es compuesto, la base $a=2$ es un
+**mentiroso fuerte**: $2^{11}=2048\equiv1\pmod{2047}$ y $1023=11\cdot93$, así que
+$2^{1023}\equiv1\pmod{2047}$. La base $a=3$ sí lo desenmascara: $3^{1023}\bmod2047=1565$, que no
+es 1 ni 2046. Por eso la demo prueba ambas y no concluye tras la primera.
+
+Para probar una base, escribimos $n-1=d\,2^s$ con $d$ impar, calculamos $a^d\bmod n$ y después
+elevamos repetidamente al cuadrado. Si la cadena llega a $n-1$, esa base no demuestra compositud.
+Si no llega, la base es testigo.
+
+En el mapa, cada fila es un número impar y cada columna una base. La cruz indica testigo; el doble
+trazo indica una base que pasa. En los compuestos que pasan, el recuadro es un mentiroso fuerte.
+Solo se muestran las bases de 2 a 43; la última fila añade 2047 para hacer visible el caso
+engañoso. La etiqueta de cada fila se calcula con división de prueba solo para interpretar el
+mapa; no forma parte de Miller–Rabin.
+
+## La idea en 60 segundos
+
+<ManimVideo video={frontmatter.video} title={frontmatter.title}>
+
+Descomponemos $n-1=d\,2^s$ y probamos bases mediante potencias modulares. Una base que no llega a
+1 ni a −1 en la secuencia necesaria es un testigo de compositud. El mapa muestra que 2047 engaña a
+la base 2, pero no a la 3; por eso el resultado correcto es «probablemente primo», no «primo».
+
+</ManimVideo>
+
+## Míralo funcionar
+
+<Demo client:visible>
+  <Code
+    slot="python"
+    code={python}
+    lang="python"
+    themes={{ light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' }}
+    defaultColor={false}
+  />
+</Demo>
+
+Prueba esto:
+
+- Avanza por 2047: la base 2 pasa, pero la base 3 encuentra un testigo y termina la prueba.
+- Cambia a $n=25$ y prueba las bases 2 y 3; observa cómo cambian los residuos y la fila del mapa.
+- Pulsa **Peor caso**: las ocho bases de 41 pasan, así que se realizan más multiplicaciones antes
+  de concluir «probablemente primo».
+
+## Pseudocódigo
+
+El reproductor muestra cada multiplicación modular y resalta la base que se está comprobando.
+El mapa incluye todos los resultados fuertes de las bases visibles, no solo los pasos de la
+entrada actual.
+
+## El caso general
+
+**Entrada:** un entero $n\geq2$ y una lista de bases $a_1,\dots,a_k$. **Salida:** «compuesto» con
+un testigo, o «probablemente primo».
+
+Para cada base, Miller–Rabin comprueba que la sucesión de residuos de $a^d$, $a^{2d}$,
+$a^{4d},\dots,a^{2^{s-1}d}\pmod n$ empiece en 1 o alcance $n-1$. Si ninguna base detecta una
+contradicción, el número pasa las pruebas, pero eso no demuestra que sea primo <Cite
+source={refs.clrs} at="cap. 31" />.
+
+Un número primo pasa para toda base válida. Para cada compuesto impar, como máximo una cuarta
+parte de las bases son mentirosos fuertes. Si las bases se eligen de manera independiente y
+uniforme, tras $k$ pruebas la probabilidad de declarar «probablemente primo» a un compuesto es a
+lo sumo $4^{-k}$ <Cite source={refs.rabin} />.
+
+## ¿Por qué es correcto?
+
+Si la sucesión alcanza $n-1$, la base no sirve como testigo. Si empieza en 1, tampoco. En cambio,
+si no ocurre ninguna de las dos cosas, la descomposición de $n-1$ contradice la estructura de
+residuos que debe tener un primo; por tanto, esa base demuestra que $n$ es compuesto.
+
+<Proof title="Lema (un testigo fuerte demuestra compositud)">
+
+Sea $n>2$ impar y escribamos $n-1=d\,2^s$, con $d$ impar. Si para una base válida $a$ se cumple
+$a^d\not\equiv1\pmod n$ y ninguna potencia sucesiva al cuadrado es congruente con $-1\pmod n$,
+entonces $n$ es compuesto.
+
+**Prueba.** Si $n$ fuera primo, por el pequeño teorema de Fermat
+$a^{n-1}=a^{d2^s}\equiv1\pmod n$. En un campo, las raíces cuadradas de 1 son 1 y −1. Al deshacer
+las $s$ elevaciones al cuadrado, la primera potencia de la cadena que vale 1 debe venir de 1 o de
+−1. La hipótesis excluye ambas posibilidades: la cadena no empieza en 1 ni alcanza −1. Luego
+$n$ no puede ser primo.
+
+</Proof>
+
+La prueba establece que un testigo nunca acusa falsamente a un primo. El sentido contrario no es
+seguro: que una base pase no certifica primalidad; solo reduce la posibilidad de error al repetir
+con bases aleatorias <Cite source={refs.rabin} />.
+
+## ¿Cuánto cuesta?
+
+Contamos **multiplicaciones modulares**, el mismo contador que aparece en la demo. La exponenciación
+por cuadrados calcula cada potencia en $O(\log n)$ multiplicaciones; repetirla para $k$ bases cuesta
+$O(k\log n)$ operaciones modulares. El algoritmo conserva solo unos pocos residuos y exponentes,
+así que conserva una cantidad constante de números, es decir, $O(\log n)$ bits <Cite
+source={refs.clrs} at="cap. 31" />.
+
+<Complexity
+  time="\Theta(k \log^3 n)"
+  timeNote="operaciones de bit con multiplicación escolar; k bases"
+  space="\Theta(\log n)"
+/>
+
+La demo cuenta $O(k\log n)$ multiplicaciones modulares. Con enteros de $\Theta(\log n)$ bits y
+multiplicación escolar, cada producto cuesta $\Theta(\log^2 n)$ operaciones de bit: de ahí sale
+$\Theta(k\log^3 n)$. Los residuos y exponentes ocupan $\Theta(\log n)$ bits.
+
+## ¿Se puede hacer mejor?
+
+Leer la representación binaria de un entero cuyo valor es $n$ requiere $\Omega(\log n)$
+operaciones de bit en el modelo de lectura <Cite source={refs.clrs} at="cap. 31" />. Es una cota de entrada, no una cota específica de
+Miller–Rabin. Con $k$ fijo, la prueba tarda $\Theta(\log^3 n)$ operaciones de bit con
+multiplicación escolar, por lo que no alcanza esa cota.
+
+En particular, la lista de bases escrita a mano en la demo sirve para estudiar testigos, no para
+obtener la garantía probabilística: esa garantía requiere elegir cada base al azar. Miller–Rabin
+aleatorizado reduce el error sin cambiar el orden de las operaciones modulares <Cite
+source={refs.miller} />.
+
+<LowerBound
+  bound="\Omega(\log n)"
+  model="lectura de la representación binaria de n"
+  optimal={false}
+/>
+
+## Compruébalo tú
+
+El mapa es una exploración pequeña de las bases visibles: permite comparar qué compuestos tienen
+testigos y cuáles engañan a una base concreta. La prueba paso a paso, en cambio, muestra cómo se
+obtiene el resultado para el $n$ y las bases ingresadas.
+
+## Frente a la división de prueba
+
+La división de prueba busca un divisor hasta $\sqrt n$ y puede tardar $\Theta(\sqrt n)$ divisiones.
+Miller–Rabin usa $O(k\log n)$ multiplicaciones modulares y puede equivocarse con probabilidad
+pequeña si usa bases aleatorias. No son garantías idénticas: uno es exacto y el otro probabilístico.
+
+## Errores comunes
+
+- **Decir «primo» cuando todas las bases pasan.** La conclusión es «probablemente primo»; un
+  compuesto puede ser un mentiroso fuerte.
+- **Creer que cualquier base que pasa es un testigo.** Un testigo es precisamente una base que
+  falla la prueba y demuestra compositud.
+- **Afirmar la cota $4^{-k}$ para bases elegidas a mano.** Hace falta selección aleatoria
+  independiente y uniforme.
+- **Olvidar los casos pequeños o pares.** 2 y 3 son primos; todo entero par mayor que 2 es
+  compuesto y no necesita exponenciación.
+
+## Variantes y extensiones
+
+- Miller dio una versión determinista bajo la hipótesis de Riemann generalizada <Cite source={refs.miller} />.
+- Para enteros de tamaño acotado se pueden usar conjuntos fijos de bases deterministas.
+- La prueba de Solovay–Strassen usa el símbolo de Jacobi y otra condición probabilística.
+- El mapa puede ampliarse a más números y bases, pero su tamaño crece con ambas dimensiones.
+
+## Pon a prueba lo aprendido
+
+<Quiz>
+  <Question id="witness" options={['La base demuestra que n es compuesto', 'La base prueba que n es primo', 'La base es aleatoria']} answer={0}>
+    ¿Qué demuestra un testigo de Miller–Rabin?
+    <Fragment slot="explanation">
+
+      Que el número es compuesto. En un primo, ninguna base válida puede ser un testigo.
+
+    </Fragment>
+
+  </Question>
+  <Question id="2047" options={['2', '3', 'Ambas']} answer={1}>
+    Para $n=2047$, ¿cuál de las bases 2 y 3 revela compositud?
+    <Fragment slot="explanation">
+
+      2047 es un pseudoprimo fuerte para la base 2, así que esa base pasa. La base 3 sí es un
+      testigo y hace que el algoritmo responda «compuesto».
+
+    </Fragment>
+
+  </Question>
+  <Question id="probability" options={['4⁻ᵏ', '1/k', 'La probabilidad siempre es cero']} answer={0}>
+    ¿Qué cota de error se obtiene con k bases aleatorias independientes para un compuesto impar?
+    <Fragment slot="explanation">
+
+      Como máximo $4^{-k}$: cada prueba deja pasar como mucho una cuarta parte de las bases. La cota
+      no se aplica a una lista fija escrita a mano.
+
+    </Fragment>
+
+  </Question>
+</Quiz>
+
+## Referencias
+
+<References items={Object.values(refs)} />
