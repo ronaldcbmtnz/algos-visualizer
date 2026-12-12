@@ -249,7 +249,22 @@ Cada tarea entrega lo mismo que T36–T40 para su algoritmo y cubre los mismos r
     (`InputEditorProps`, `plan.md`); el motor sigue sin conocer ningún algoritmo.
   - Evidencia (2026-12-11): 31 pruebas propias (oráculo de fuerza bruta, invariante por paso,
     editor); video de 63 s y 1,12 MB; revisado en el navegador con clic, en escritorio y 375 px.
-- [ ] T43 — Huffman · (dep: T41)
+- [x] T43 — Huffman · (dep: T41)
+  - Decidido con el usuario el 2026-12-11: entrada de texto (hasta 40 caracteres y 10 símbolos
+    distintos); ejemplo «ferrocarril» (31 bits frente a 88 en ASCII y 33 con código fijo);
+    Shannon-Fano en la comparación (32 bits con el mismo texto), y `TreeView` gana bosques
+    (`forest`, con `layoutForest` en `geometry.ts`) para dibujar la cola de árboles.
+  - Cotas con su modelo: en bits, la entropía (mH ≤ B < m(H + 1) con dos o más símbolos); en
+    tiempo, Ω(n log n) si las frecuencias solo se comparan (la «oruga» de pesos 2ᵏ revela el
+    orden), pero con un texto se ordenan por conteo y dos colas dan Θ(m). La ficha da la primera.
+  - Correctitud por intercambio (Lema 1), subestructura óptima (Lema 2) e inducción con
+    terminación; el Lema 3 acota las comparaciones del montículo. Las pruebas usan un oráculo
+    por la desigualdad de Kraft y comprueban cada dato concreto que afirma la página.
+  - Video: las hojas van desde el principio en el orden del árbol final; así cada fusión une dos
+    vecinos y nada se cruza (regla nueva en `guia-manim.md`).
+  - Evidencia (2026-12-11): 37 pruebas propias y 3 de bosques (`layoutForest` y `TreeView`), 6
+    doctests; video de 63 s y 1,17 MB, música a −23,9 LUFS; revisado en el navegador en claro,
+    oscuro y 360 px; el build publica la página.
 - [ ] T44 — A*, comparando heurísticas · (dep: T41)
 - [x] T45 — Minimax con poda α-β, con interruptor del orden de los hijos · (dep: T41)
   - Decidido con el usuario el 2026-12-11: entrada «b y hojas» (árbol uniforme de hasta 16

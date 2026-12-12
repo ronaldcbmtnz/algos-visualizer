@@ -65,8 +65,8 @@ src/
 │   ├── player/                 # AlgorithmPlayer, Controls, Timeline, Narration, PseudocodePanel,
 │   │                           #   VariablesPanel, Counters (sobre InfoList), CodeTabs, InputPanel
 │   ├── svg/                    # Figure (lienzo y patrones), StateMark, Edge, CompareLink, Legend,
-│   │                           #   ArrayRow, TableView, TreeView, GraphView, GridView, Points2D,
-│   │                           #   geometry.ts (posiciones, funciones puras)
+│   │                           #   ArrayRow, TableView, TreeView (árbol o bosque), GraphView,
+│   │                           #   GridView, Points2D, geometry.ts (posiciones, funciones puras)
 │   ├── content/                # Proof, Complexity, LowerBound, Callout, Cite + References
 │   │                           #   (autor-año), Quiz + Question (+ quiz.ts), ComplexityPlot
 │   │                           #   (+ experiment.ts), Compare, ManimVideo. ComplexityPlot y

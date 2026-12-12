@@ -100,7 +100,12 @@ Lo que da `estilo.py`:
 Reglas:
 
 - **Narración:** como mucho unas 12 palabras por `say`. `say` calcula el tiempo de lectura (1 s
-  más 0,3 s por palabra); usa `hold=` solo para acortar textos muy obvios.
+  más 0,3 s por palabra); usa `hold=` solo para acortar textos muy obvios o para animar mientras
+  se lee: `say(…, hold=0.4)`, la animación y un `wait` con el resto del tiempo.
+- **Árboles que se construyen uniendo otros** (Huffman): coloca las hojas desde el principio en el
+  orden del árbol final (`layout_tree` sobre el árbol completo). Así cada unión junta dos vecinos,
+  nada se cruza y cada nodo nuevo aparece en su sitio; si reordenas el bosque en cada paso, unos
+  árboles tienen que pasar por encima de otros.
 - **Estados:** con el mismo significado que en la web (guía visual §3). El estado «pista» nunca
   va en una celda: `Cell(…, "hint")` da error a propósito.
 - **Calma:** animaciones de 0,5 a 1 s, sin parpadeos ni efectos decorativos.

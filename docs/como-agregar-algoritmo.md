@@ -113,6 +113,8 @@ una línea se conserva. Las palabras clave se marcan con `**…**` y los comenta
 Recibe `{ step }` y dibuja `step.state` con las primitivas de `src/components/svg/`, dentro de un
 `<Figure>`: `ArrayRow`, `TableView`, `TreeView`, `GraphView`, `GridView`, `Points2D`, `StateMark`,
 `Edge` y `CompareLink`. Las posiciones salen de `geometry.ts` (por ejemplo, `cellCenter`).
+`TreeView` dibuja un árbol (`root`) o un bosque (`forest`: varios árboles uno al lado del otro,
+como la cola de Huffman).
 
 - Los colores son siempre estados (`current`, `comparing`, `frontier`…), nunca colores escritos a
   mano: las primitivas ya ponen la señal redundante de cada uno (guía visual §3).
@@ -146,6 +148,11 @@ La demo se incrusta con su pestaña de Python, resaltado al construir el sitio:
 **Deja una línea en blanco** tras la etiqueta de apertura de un componente y antes de la de
 cierre (`<Proof>`, `<Callout>`, la explicación de una `<Question>`). Así su contenido es Markdown;
 sin ella, Prettier lo trata como JSX y puede partir una fórmula `$…$` en dos líneas.
+
+**Ninguna línea de prosa empieza con `<Cite`.** Prettier separa esa línea como un bloque aparte, y
+la cita abre un párrafo nuevo: el lector ve una frase cortada y otra que empieza con «(Fano,
+1949).». Si al partir las líneas una cita queda al principio, sube a esa línea alguna palabra de
+la anterior. Para buscarlas: `git grep -n "^<Cite"`.
 
 ## 9. Las pruebas obligatorias
 
@@ -185,5 +192,6 @@ con `npm run test:py`.
 - [ ] Las 10 secciones obligatorias están con su título exacto y en orden.
 - [ ] Pasan las pruebas obligatorias y los doctests.
 - [ ] Cada cota y cada resultado no demostrado lleva su `<Cite>` (REQ-4.5).
+- [ ] Ninguna línea empieza con `<Cite`: la cita acabaría en un párrafo aparte.
 - [ ] La autoevaluación tiene entre 3 y 5 preguntas, con su explicación.
 - [ ] Revisado en claro, en oscuro y a 360 px.
