@@ -376,7 +376,7 @@ Cada tarea entrega lo mismo que T36–T40 para su algoritmo y cubre los mismos r
     ni en Safari).
   - Encontrados y corregidos: la envolvente no justificaba su espacio (REQ-4.3) y, sin JavaScript,
     no se podía leer el Python (casos borde).
-- [ ] T50 — README: qué es, cómo ejecutarlo, cómo añadir algoritmos y créditos (alg0.dev) ·
+- [x] T50 — README: qué es, cómo ejecutarlo, cómo añadir algoritmos y créditos (alg0.dev) ·
   cubre: RNF-8 [P]
 
 ## Cobertura
