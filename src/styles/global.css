@@ -36,8 +36,39 @@
   --color-state-hint: var(--state-hint);
   --color-state-hint-on: var(--state-hint-on);
 
-  --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --font-sans: 'Atkinson Hyperlegible Next Variable', 'Atkinson de reserva', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
+
+/*
+ * Fuente provisional mientras llega Atkinson: la del sistema, escalada a su anchura y su altura. Así
+ * el texto ocupa casi lo mismo antes y después, y la página salta menos al cargar (T48). Los factores son el
+ * cociente de anchuras medido con la prosa del sitio; si cambia la fuente, hay que recalcularlos.
+ * Solo cubre el alfabeto latino: las letras griegas y los símbolos que Atkinson no trae siguen
+ * saliendo de la fuente del sistema.
+ */
+@font-face {
+  font-family: 'Atkinson de reserva';
+  src: local('Arial'), local('Helvetica'), local('Liberation Sans'), local('Roboto');
+  font-weight: 200 500;
+  size-adjust: 98.5%;
+  ascent-override: 99.9%;
+  descent-override: 32.1%;
+  line-gap-override: 0%;
+  unicode-range: U+0020-017F, U+2013-2026;
+}
+
+@font-face {
+  font-family: 'Atkinson de reserva';
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Bold'),
+    local('Liberation Sans Bold'), local('Roboto Bold');
+  font-weight: 600 900;
+  size-adjust: 99%;
+  ascent-override: 99.4%;
+  descent-override: 31.9%;
+  line-gap-override: 0%;
+  unicode-range: U+0020-017F, U+2013-2026;
 }
 
 @layer base {

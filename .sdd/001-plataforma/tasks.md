@@ -343,6 +343,33 @@ Cada tarea entrega lo mismo que T36–T40 para su algoritmo y cubre los mismos r
       React volvía a dibujar la demo al cargar (error 418 en la consola).
 - [ ] T48 — Auditoría de rendimiento: LCP, JavaScript por página y generación con la entrada
   máxima · cubre: RNF-1, RNF-2, RNF-4
+  - Evidencia (2026-12-14), sobre el sitio construido, servido con gzip como en Pages y medido con
+    Chrome 159 en un equipo con Windows:
+    - **RNF-1, LCP** (límite 2,5 s): de 1,0 a 1,3 s en la portada y las 6 páginas, en móvil con la
+      4G lenta de Lighthouse (1,6 Mb/s, 150 ms, CPU ×4); con una 4G de 9 Mb/s, de 0,8 a 0,9 s.
+    - **RNF-1, JavaScript** (límite 150 KB): de 87 a 89 KB por algoritmo y 70 KB en la portada, con
+      todas las demos cargadas. Al abrir la página no se descarga ninguno: llega al acercarse a
+      las demos.
+    - **RNF-2, generación** (límite 200 ms y 3000 pasos): con más de 18 000 entradas, casi todas al
+      límite, el máximo es 63 ms y 561 pasos, los dos en A\* (rejilla de 11 × 11 con h = 0).
+    - **RNF-2, cambio de paso** (límite 50 ms): recorriendo enteros los peores casos de todas las
+      demos, 30 ms como máximo en Chrome hasta que el paso está pintado. En Edge, lo mismo salvo un
+      cambio suelto de 75 ms. Con la CPU ralentizada ×4 (un móvil modesto), el percentil 95 va de
+      44 a 124 ms según la demo: la spec no fija equipo, así que queda anotado.
+  - Corregido: antes, el LCP con la 4G lenta iba de 2,4 a 2,7 s, en el límite o por encima, porque
+    la hoja de estilos llegaba en una segunda petición. Ahora va dentro del HTML
+    (`inlineStylesheets`, unos 19 KB más por página). Precargar la fuente de la prosa se probó y se
+    descartó: retrasa el pintado unos 800 ms.
+  - Saltos al cargar (CLS, no lo pide la spec): como mucho 0,10 de mediana en móvil y en escritorio,
+    con una fuente de reserva que imita las medidas de Atkinson (Minimax en móvil baja de 0,16 a
+    0,10). En Minimax en escritorio, Chrome anota a veces 0,79 por un panel que está fuera de la
+    ventana; en los fotogramas no se mueve nada.
+  - El aspecto no cambia: la posición, el tamaño y los colores de todos los elementos de 5 páginas
+    son idénticos a los de antes, a 360 y 1280 px, en claro y en oscuro.
+  - RNF-4: Chrome 159 y Edge 158 cargan todas las demos y recorren sus peores casos sin errores en
+    la consola. **Falta probar Firefox y Safari**, que no están instalados en el equipo. El CSS y el
+    JavaScript que usa el sitio (`color-mix`, `:has`, `@property`, `structuredClone`…) están en sus
+    dos últimas versiones.
 - [ ] T49 — `validacion.md`, recorriendo cada requisito · cubre: — · (dep: T47, T48)
 - [ ] T50 — README: qué es, cómo ejecutarlo, cómo añadir algoritmos y créditos (alg0.dev) ·
   cubre: RNF-8 [P]

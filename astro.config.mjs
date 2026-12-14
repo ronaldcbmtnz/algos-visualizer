@@ -12,6 +12,9 @@ export default defineConfig({
   site: 'https://ronaldcbmtnz.github.io',
   base: '/algos-visualizer',
   trailingSlash: 'always',
+  // Los estilos (unos 19 KB comprimidos) van dentro del HTML: en una 4G lenta, pedirlos aparte retrasa
+  // más de medio segundo el primer pintado y lo acerca al límite de 2,5 s de RNF-1 (T48).
+  build: { inlineStylesheets: 'always' },
   integrations: [react(), mdx()],
   markdown: {
     processor: satteri({
