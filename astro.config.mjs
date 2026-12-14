@@ -24,6 +24,9 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    // Carpetas que no forman parte del sitio. Vigilar el entorno de Python de manim/ (más de 9000
+    // archivos) retrasaba mucho el arranque de `npm run dev`.
+    server: { watch: { ignored: ['**/manim/**', '**/alg0.dev/**', '**/dist/**'] } },
   },
   devToolbar: { enabled: false },
 });
