@@ -310,8 +310,24 @@ Cada tarea entrega lo mismo que T36–T40 para su algoritmo y cubre los mismos r
 
 ## Fase G — Cierre → commit 12
 
-- [ ] T47 — Auditoría de accesibilidad: Lighthouse ≥ 95, teclado, lector de pantalla y 360 px ·
+- [x] T47 — Auditoría de accesibilidad: Lighthouse ≥ 95, teclado, lector de pantalla y 360 px ·
   cubre: REQ-8.2, REQ-8.3, REQ-8.5, REQ-8.6
+  - Evidencia (2026-12-13), sobre las 31 páginas del sitio construido de `main` (3d45f20):
+    Lighthouse de accesibilidad da 100 en todas, en móvil, y el usuario lo comprobó a mano en la
+    web publicada. Teclado: todo se alcanza en orden lógico, el foco se ve siempre y no hay
+    controles solo de ratón. Lector de pantalla: idioma, encabezados, regiones, nombres de los
+    controles, cuestionarios y narración, correctos. Contraste AA en claro y oscuro, salvo las
+    marcas ✓/✕ de abajo.
+  - Decidido por el equipo el 2026-12-13: se da por hecha. Quedan anotados, para T49, estos
+    hallazgos sin arreglar:
+    - REQ-8.2: la portada se desplaza 3 px a 360 px por la tabla de `EnConstruccion.mdx`.
+    - REQ-8.3: la ✓/✕ de `LowerBound` y `AlgorithmCard` en tema oscuro (1,91:1 y 2,27:1),
+      porque `global.css` no declara `--color-state-*-on` en `@theme`; y la ✕ de «no óptimo» en
+      tema claro (4,06:1).
+    - A 360 px hay que deslizar fórmulas (A\* 1, envolvente 1, KMP 1, Miller-Rabin 4, Minimax 3),
+      una figura de Miller-Rabin, las tablas de `Compare` y de «Acerca de» y el panel de
+      pseudocódigo. Hay citas partidas en A\* (3) y en la envolvente (1), y la nota de costo de
+      Minimax muestra «^».
 - [ ] T48 — Auditoría de rendimiento: LCP, JavaScript por página y generación con la entrada
   máxima · cubre: RNF-1, RNF-2, RNF-4
 - [ ] T49 — `validacion.md`, recorriendo cada requisito · cubre: — · (dep: T47, T48)
