@@ -124,7 +124,9 @@ salvo Descartado, que se atenúa a propósito.
 | Etiquetas en visualizaciones | Atkinson Hyperlegible Next, peso 700 | Mínimo 14 px |
 | Fórmulas | KaTeX (su propia fuente) | Al tamaño del texto |
 
-Las fuentes van autoalojadas (constitución, principio 6).
+Las fuentes van autoalojadas (constitución, principio 6). Mientras llega Atkinson se usa «Atkinson
+de reserva»: la fuente del sistema escalada a sus medidas (`global.css`), para que la página salte
+menos al cargar.
 
 ## 5. Composición de la página
 
