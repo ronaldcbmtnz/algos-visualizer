@@ -318,8 +318,8 @@ Cada tarea entrega lo mismo que T36–T40 para su algoritmo y cubre los mismos r
     controles solo de ratón. Lector de pantalla: idioma, encabezados, regiones, nombres de los
     controles, cuestionarios y narración, correctos. Contraste AA en claro y oscuro, salvo las
     marcas ✓/✕ de abajo.
-  - Decidido por el equipo el 2026-12-13: se da por hecha. Quedan anotados, para T49, estos
-    hallazgos sin arreglar:
+  - Decidido por el equipo el 2026-12-13: se da por hecha. Quedaron anotados estos hallazgos,
+    corregidos el 2026-12-14 (ver abajo):
     - REQ-8.2: la portada se desplaza 3 px a 360 px por la tabla de `EnConstruccion.mdx`.
     - REQ-8.3: la ✓/✕ de `LowerBound` y `AlgorithmCard` en tema oscuro (1,91:1 y 2,27:1),
       porque `global.css` no declara `--color-state-*-on` en `@theme`; y la ✕ de «no óptimo» en
@@ -328,6 +328,19 @@ Cada tarea entrega lo mismo que T36–T40 para su algoritmo y cubre los mismos r
       una figura de Miller-Rabin, las tablas de `Compare` y de «Acerca de» y el panel de
       pseudocódigo. Hay citas partidas en A\* (3) y en la envolvente (1), y la nota de costo de
       Minimax muestra «^».
+  - Corregidos el 2026-12-14, revisados en el sitio construido a 360 y 1280 px, en claro y oscuro:
+    - Portada: `Presentacion.mdx` sustituye a `EnConstruccion.mdx`. Cuenta cómo es cada página y ya
+      no repite los algoritmos del catálogo en una tabla, que era lo que la ensanchaba.
+    - Contraste: `@theme` declara los `--color-state-*-on` y una prueba lo vigila. La insignia de
+      óptimo (`OptimalBadge`) se dibuja como trazo: en «conflicto» claro ningún color de texto llega
+      a 4,5:1, pero el trazo cumple el 3:1 de los objetos gráficos (blanco, 3,9:1).
+    - Citas: ninguna queda partida, y una prueba impide que una línea empiece con `<Cite`.
+    - `timeNote` y `model` de la ficha admiten fórmulas entre `$…$`.
+    - A 360 px ya no hay que deslizar las fórmulas, el pseudocódigo (parte las líneas largas) ni la
+      tabla de `Compare`. Siguen deslizándose, dentro de su recuadro y con teclado, el mapa de
+      testigos y la tabla de «Acerca de»: son tablas de dos dimensiones y la página no se desplaza.
+    - Además: en la envolvente, los puntos del editor llegaban sin rótulo en el HTML del build y
+      React volvía a dibujar la demo al cargar (error 418 en la consola).
 - [ ] T48 — Auditoría de rendimiento: LCP, JavaScript por página y generación con la entrada
   máxima · cubre: RNF-1, RNF-2, RNF-4
 - [ ] T49 — `validacion.md`, recorriendo cada requisito · cubre: — · (dep: T47, T48)

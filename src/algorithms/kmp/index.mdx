@@ -6,11 +6,11 @@ paradigms: [preprocesamiento]
 techniques: [amortizado, adversario]
 cost:
   time: '\Theta(n + m)'
-  timeNote: 'todos los casos; como mucho 2n + 2m comparaciones'
+  timeNote: 'todos los casos; como mucho $2n + 2m$ comparaciones'
   space: '\Theta(m)'
 lowerBound:
   bound: '\Omega(n + m)'
-  model: 'cualquier algoritmo que lea caracteres del texto y del patrón (con m ≤ n)'
+  model: 'cualquier algoritmo que lea caracteres del texto y del patrón (con $m \leq n$)'
   optimal: true
 video:
   src: kmp.mp4
@@ -132,7 +132,7 @@ $x$ entera. Por ejemplo, los bordes de $\texttt{ababa}$ son $\texttt{aba}$, $\te
 palabra vacía. La **tabla π** guarda, para cada prefijo del patrón, el largo de su borde más largo:
 
 $$
-\pi[i] = \max \{\, k < i + 1 : P[0..k-1] \text{ es sufijo de } P[0..i] \,\}.
+\begin{aligned} & \pi[i] = \max \{\, k < i + 1 : {} \\ & \quad P[0..k-1] \text{ es sufijo de } P[0..i] \,\}. \end{aligned}
 $$
 
 KMP trabaja en dos fases:
@@ -232,7 +232,7 @@ todos los casos. El espacio extra es la tabla $\pi$, de $m$ números.
 
 <Complexity
   time="\Theta(n + m)"
-  timeNote="todos los casos; como mucho 2n + 2m comparaciones"
+  timeNote="todos los casos; como mucho $2n + 2m$ comparaciones"
   space="\Theta(m)"
 />
 
@@ -257,7 +257,7 @@ alcanza: es **asintóticamente óptimo** <Cite source={refs.kmp} />.
 
 <LowerBound
   bound="\Omega(n + m)"
-  model="cualquier algoritmo que lea caracteres del texto y del patrón (con m ≤ n)"
+  model="cualquier algoritmo que lea caracteres del texto y del patrón (con $m \leq n$)"
   optimal={true}
 />
 

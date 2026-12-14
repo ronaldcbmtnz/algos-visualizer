@@ -1,0 +1,42 @@
+---
+/**
+ * Insignia ✓ / ✕ de «óptimo» (guía visual §5): la ficha y las tarjetas del catálogo.
+ *
+ * La marca se dibuja como trazo y no como letra: sobre «conflicto» en tema claro ni la tinta ni el
+ * blanco llegan a 4,5:1, el mínimo del texto pequeño, pero sí al 3:1 de los objetos gráficos
+ * (REQ-8.3). Es decorativa: el texto de al lado siempre dice lo mismo.
+ */
+interface Props {
+  /** Si el algoritmo alcanza la cota inferior. */
+  optimal: boolean;
+  /** Clases de tamaño y posición. */
+  class?: string;
+}
+
+const { optimal, class: className } = Astro.props;
+const state = optimal ? 'accepted' : 'conflict';
+---
+
+<svg
+  viewBox="0 0 20 20"
+  aria-hidden="true"
+  data-badge={state}
+  class:list={['inline-block shrink-0', className]}
+>
+  <circle
+    cx="10"
+    cy="10"
+    r="9.25"
+    fill={`var(--state-${state})`}
+    stroke="var(--outline)"
+    stroke-width="1.5"
+  ></circle>
+  <path
+    d={optimal ? 'M5.8 10.4l2.9 2.9 5.6-6.3' : 'M6.6 6.6l6.8 6.8m0-6.8l-6.8 6.8'}
+    fill="none"
+    stroke={`var(--state-${state}-on)`}
+    stroke-width="2.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  ></path>
+</svg>

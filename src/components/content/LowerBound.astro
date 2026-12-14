@@ -3,12 +3,13 @@
  * Cota inferior del problema (REQ-4.4, REQ-4.7): la cota, el modelo de cómputo en el que vale y si
  * el algoritmo la alcanza. El esbozo de la prueba y la referencia van en la prosa (REQ-4.5).
  */
-import { renderTex } from '@/lib/tex';
+import { renderTex, renderTextWithTex } from '@/lib/tex';
+import OptimalBadge from './OptimalBadge.astro';
 
 interface Props {
   /** Cota en TeX, por ejemplo `\Omega(n + m)`. */
   bound: string;
-  /** Modelo de cómputo en el que vale la cota. */
+  /** Modelo de cómputo en el que vale la cota; admite fórmulas entre `$…$`. */
   model: string;
   /** Si el algoritmo es asintóticamente óptimo respecto a ella. */
   optimal: boolean;
@@ -23,20 +24,12 @@ const { bound, model, optimal } = Astro.props;
     <Fragment set:html={renderTex(bound)} />
   </dd>
   <dt class="font-bold">Modelo</dt>
-  <dd>{model}</dd>
+  <dd>
+    <Fragment set:html={renderTextWithTex(model)} />
+  </dd>
   <dt class="font-bold">¿Óptimo?</dt>
   <dd>
-    <span
-      aria-hidden="true"
-      class:list={[
-        'mr-1 inline-grid size-5 place-items-center rounded-full text-xs font-bold ring-1 ring-outline',
-        optimal
-          ? 'bg-state-accepted text-state-accepted-on'
-          : 'bg-state-conflict text-state-conflict-on',
-      ]}
-    >
-      {optimal ? '✓' : '✕'}
-    </span>
+    <OptimalBadge optimal={optimal} class="mr-1 size-5 align-[-0.25em]" />
     {optimal ? 'Sí: el algoritmo alcanza esta cota.' : 'No: el algoritmo no alcanza esta cota.'}
   </dd>
 </dl>

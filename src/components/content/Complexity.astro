@@ -3,12 +3,12 @@
  * Costo de un algoritmo (REQ-4.3, REQ-4.7): tiempo, con su caso, y espacio, con las fórmulas
  * renderizadas por KaTeX en build. Lo usan la ficha resumen y la sección «¿Cuánto cuesta?».
  */
-import { renderTex } from '@/lib/tex';
+import { renderTex, renderTextWithTex } from '@/lib/tex';
 
 interface Props {
   /** Tiempo en TeX, por ejemplo `\Theta(n + m)`. */
   time: string;
-  /** Caso al que se refiere el tiempo: «peor caso», «esperado», «amortizado»… */
+  /** Caso al que se refiere el tiempo: «peor caso», «esperado», «amortizado»… Admite fórmulas entre `$…$`. */
   timeNote?: string;
   /** Espacio adicional en TeX. */
   space: string;
@@ -23,7 +23,12 @@ const { time, timeNote, space, cases = [] } = Astro.props;
   <dt class="font-bold">Tiempo</dt>
   <dd>
     <Fragment set:html={renderTex(time)} />
-    {timeNote && <span class="text-ink-muted"> ({timeNote})</span>}
+    {timeNote && (
+      <span class="text-ink-muted">
+        {' '}
+        (<Fragment set:html={renderTextWithTex(timeNote)} />)
+      </span>
+    )}
   </dd>
   {cases.map(({ label, tex }) => (
     <>

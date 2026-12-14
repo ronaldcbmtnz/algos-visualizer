@@ -136,16 +136,20 @@ Las fuentes van autoalojadas (constitución, principio 6).
 - **Controles del reproductor**, siempre bajo el dibujo y en este orden: ⏮ inicio · ◀ anterior ·
   ▶ reproducir/pausa · ▶ siguiente · ⏭ fin · barra de progreso con marcas de fase · selector de
   velocidad · "Paso k de N".
+- **Pseudocódigo:** una línea que no cabe se parte y continúa con más sangría, sin separar una
+  asignación de su ←.
+- **Fórmulas en bloque:** por debajo de 480 px van al tamaño del texto, para caber sin deslizarlas.
 - **Narración:** justo bajo los controles, en un recuadro con `aria-live="polite"` (REQ-2.10).
 - **Ficha resumen** (REQ-4.7): tarjeta al inicio de la página con costo, cota y etiquetas. Si el
   algoritmo es óptimo, la cota lleva la insignia ✓ en el color de «aceptado» (cuyo significado
-  incluye «óptimo»); si no, ✕ en «conflicto».
+  incluye «óptimo»); si no, ✕ en «conflicto». La dibuja `OptimalBadge`, como trazo y no como
+  letra, porque a ese tamaño el texto sobre «conflicto» no llega a 4,5:1.
 - **Secciones numeradas:** el índice «En esta página» y cada título de sección de un algoritmo
   llevan el mismo número, en `primary` y JetBrains Mono; desde 1280 px el número cuelga en el
   margen izquierdo.
 - **Portada:** a la izquierda el titular y los dos accesos (el primer algoritmo y el catálogo); a
   la derecha, la traza de KMP. Debajo, el catálogo: cada tarjeta muestra el tiempo y la cota
-  inferior con KaTeX.
+  inferior con KaTeX. Al final, cómo es cada página y el idioma de los colores.
 - **Cabecera:** fija arriba desde 768 px, con fondo translúcido; la sección actual se marca con
   negrita y una barra de 3 px en `primary`.
 

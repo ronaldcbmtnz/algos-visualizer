@@ -20,13 +20,21 @@
   --color-primary-line: var(--primary-line);
 
   --color-state-current: var(--state-current);
+  --color-state-current-on: var(--state-current-on);
   --color-state-comparing: var(--state-comparing);
+  --color-state-comparing-on: var(--state-comparing-on);
   --color-state-frontier: var(--state-frontier);
+  --color-state-frontier-on: var(--state-frontier-on);
   --color-state-visited: var(--state-visited);
+  --color-state-visited-on: var(--state-visited-on);
   --color-state-accepted: var(--state-accepted);
+  --color-state-accepted-on: var(--state-accepted-on);
   --color-state-conflict: var(--state-conflict);
+  --color-state-conflict-on: var(--state-conflict-on);
   --color-state-discarded: var(--state-discarded);
+  --color-state-discarded-on: var(--state-discarded-on);
   --color-state-hint: var(--state-hint);
+  --color-state-hint-on: var(--state-hint-on);
 
   --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
@@ -349,6 +357,13 @@
     overflow-x: auto;
     overflow-y: hidden;
     padding: 0.25rem 0;
+  }
+
+  /* En un móvil, las fórmulas en bloque van al tamaño del texto para caber sin deslizarlas. */
+  @media (max-width: 30rem) {
+    .prosa .katex-display {
+      font-size: 0.85em;
+    }
   }
 
   /*

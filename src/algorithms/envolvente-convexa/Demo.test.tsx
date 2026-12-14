@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
 import { generateSteps } from './algorithm';
 import Demo from './Demo';
@@ -48,6 +49,12 @@ describe('Demo de la envolvente convexa: recorrido completo', () => {
     expect(narration()).toContain('gira a la izquierda?');
     expect(figure().querySelectorAll('g[data-state="comparing"]').length).toBeGreaterThanOrEqual(2);
     expect(figure().querySelector('[data-sweep]')).not.toBeNull();
+  });
+
+  it('el HTML del build ya trae el rótulo de cada punto, igual que en el navegador', () => {
+    const html = renderToString(<Demo />);
+    expect(html).toContain('<title>(2, 6): clic para quitarlo</title>');
+    expect(html).not.toContain('<title></title>');
   });
 
   it('con el editor: quitar un punto con clic regenera la ejecución y actualiza el campo', () => {
