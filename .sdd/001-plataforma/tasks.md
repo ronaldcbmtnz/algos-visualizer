@@ -378,6 +378,10 @@ Cada tarea entrega lo mismo que T36–T40 para su algoritmo y cubre los mismos r
     no se podía leer el Python (casos borde).
 - [x] T50 — README: qué es, cómo ejecutarlo, cómo añadir algoritmos y créditos (alg0.dev) ·
   cubre: RNF-8 [P]
+  - Revisado el 2026-12-14: enlaces, rutas y comandos comprobados. Los detalles de cómo añadir un
+    algoritmo quedan solo en `docs/como-agregar-algoritmo.md`, para no mantenerlos dos veces.
+  - Al probar `npm run dev` se vio que Vite vigilaba `manim/.venv`; `astro.config.mjs` excluye ahora
+    las carpetas que no son del sitio.
 
 ## Cobertura
 
