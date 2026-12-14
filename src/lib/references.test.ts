@@ -71,3 +71,17 @@ describe('entradas de la lista', () => {
     ]);
   });
 });
+
+describe('citas en las páginas', () => {
+  // Sätteri y Prettier tratan una línea que empieza con `<Cite` como un bloque: la frase se corta y
+  // la cita abre un párrafo nuevo (docs/como-agregar-algoritmo.md §8).
+  const pages = import.meta.glob<string>('/src/algorithms/*/index.mdx', {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  });
+
+  it.each(Object.entries(pages))('%s no empieza ninguna línea con <Cite', (_, source) => {
+    expect(source.split('\n').filter((line) => line.startsWith('<Cite'))).toEqual([]);
+  });
+});

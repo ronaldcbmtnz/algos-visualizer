@@ -96,7 +96,8 @@ describe('AlgorithmPlayer', () => {
     expect(screen.getByRole('region', { name: 'Reproductor de prueba' })).toBeTruthy();
     expect(screen.getByText('Paso 1 de 4')).toBeTruthy();
     expect(drawing()).toBe('Valor 0');
-    expect(activeLine()).toContain('x ← 0');
+    // El ← lleva espacios que no se parten, para que la asignación quede siempre en una línea.
+    expect(activeLine()).toMatch(/x\u00a0←\u00a00/);
     expect(button('Reproducir')).toBeTruthy();
   });
 

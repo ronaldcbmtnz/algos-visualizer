@@ -104,7 +104,7 @@ una prueba, $\mathrm{Izq}(a, b, c)$: ¿el camino $a \to b \to c$ gira a la izqui
 con el signo de un **producto cruz**,
 
 $$
-(b - a) \times (c - a) = (b_x - a_x)(c_y - a_y) - (b_y - a_y)(c_x - a_x),
+\begin{aligned} (b - a) \times (c - a) &= \\ (b_x - a_x)(c_y - a_y) &- (b_y - a_y)(c_x - a_x), \end{aligned}
 $$
 
 que es positivo si gira a la izquierda, negativo si gira a la derecha y cero si los tres puntos
@@ -201,9 +201,8 @@ T_{\text{ordenar}}(n) \leq T_{\text{envolvente}}(n) + O(n).
 $$
 
 Ordenar necesita $\Omega(n \log n)$ operaciones incluso en el modelo de **árbol de decisión
-algebraico**, donde se puede sumar, multiplicar y comparar, como hace un algoritmo geométrico
-
-<Cite source={refs.benor} />. Luego la envolvente también. Yao probó que la cota se mantiene aunque
+algebraico**, donde se puede sumar, multiplicar y comparar, como hace un algoritmo
+geométrico <Cite source={refs.benor} />. Luego la envolvente también. Yao probó que la cota se mantiene aunque
 solo se pida **qué** puntos son vértices, sin el orden <Cite source={refs.yao} />.
 
 <LowerBound

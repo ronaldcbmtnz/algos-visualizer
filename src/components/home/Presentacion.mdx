@@ -1,0 +1,38 @@
+import EstadosDemo from './EstadosDemo.tsx';
+
+## Cómo es cada página
+
+Aquí no basta con ver _cómo_ se ejecuta un algoritmo. Queremos que salgas entendiendo **por qué es
+correcto**, **cuánto cuesta** y **por qué no se puede hacer mucho mejor**. Por eso todas las páginas
+siguen el mismo camino:
+
+1. **La idea.** Un problema real, un ejemplo pequeño resuelto a mano y un video corto, antes
+   de cualquier demostración.
+2. **La práctica.** Una visualización que recorres paso a paso, hacia delante y hacia atrás, con el
+   pseudocódigo y el código en Python al lado. Cambia los datos por los tuyos o pide el peor caso.
+3. **La teoría.** La correctitud, el costo y la cota inferior, primero en palabras. La demostración
+   formal está plegada: ábrela cuando la necesites.
+4. **La comprobación.** Un experimento que compara las operaciones medidas con la curva teórica, la
+   misma entrada resuelta con otro algoritmo y unas preguntas para ver si lo has entendido.
+
+### ¿Se puede hacer mejor?
+
+Es la pregunta que cierra cada análisis. Por ejemplo, KMP busca un patrón de longitud $m$ en un
+texto de longitud $n$, y su fase de búsqueda hace como mucho $2n$ comparaciones de caracteres. En el
+peor caso, ningún algoritmo correcto puede bajar de
+
+$$
+\Omega(n + m)
+$$
+
+operaciones, porque tiene que leer la entrada completa. Así que KMP es **asintóticamente óptimo**.
+No todos los algoritmos del catálogo lo son: cada página dice si el suyo alcanza la cota y, si no,
+qué se sabe de la diferencia.
+
+### El idioma de los colores
+
+En todas las visualizaciones cada color significa siempre lo mismo, y nunca va solo: lo acompaña
+una forma o una marca para que también se entienda con daltonismo. Elige un estado para ver qué
+significa:
+
+<EstadosDemo client:visible />

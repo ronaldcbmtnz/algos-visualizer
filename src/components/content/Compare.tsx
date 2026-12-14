@@ -128,19 +128,19 @@ export default function Compare<I, A, B>({
           tabIndex={0}
           className="mt-5 overflow-x-auto"
         >
-          <table className="w-full max-w-xl border-collapse text-left tabular-nums">
+          <table className="w-full max-w-xl border-collapse text-left tabular-nums max-sm:text-[0.875rem]">
             <caption className="mb-1 text-left font-bold">
               Al terminar, con la misma entrada
             </caption>
             <thead>
               <tr className="border-b border-line-strong">
-                <th scope="col" className="py-1 pr-4 font-normal text-ink-muted">
+                <th scope="col" className="py-1 font-normal text-ink-muted max-sm:px-1.5 sm:pr-4">
                   Contador
                 </th>
-                <th scope="col" className="py-1 pr-4">
+                <th scope="col" className="py-1 max-sm:px-1.5 sm:pr-4">
                   {left.label}
                 </th>
-                <th scope="col" className="py-1">
+                <th scope="col" className="py-1 max-sm:px-1.5">
                   {right.label}
                 </th>
               </tr>
@@ -148,11 +148,15 @@ export default function Compare<I, A, B>({
             <tbody>
               {counterNames.map((name) => (
                 <tr key={name} className="border-b border-line">
-                  <th scope="row" className="py-1 pr-4 font-mono font-normal">
+                  <th scope="row" className="py-1 font-mono font-normal max-sm:px-1.5 sm:pr-4">
                     {name}
                   </th>
-                  <td className="py-1 pr-4 font-bold">{formatValue(finalLeft[name] ?? null)}</td>
-                  <td className="py-1 font-bold">{formatValue(finalRight[name] ?? null)}</td>
+                  <td className="py-1 font-bold max-sm:px-1.5 sm:pr-4">
+                    {formatValue(finalLeft[name] ?? null)}
+                  </td>
+                  <td className="py-1 font-bold max-sm:px-1.5">
+                    {formatValue(finalRight[name] ?? null)}
+                  </td>
                 </tr>
               ))}
             </tbody>

@@ -6,7 +6,7 @@ paradigms: [busqueda-informada]
 techniques: [admisibilidad, adversario]
 cost:
   time: '\mathcal{O}((V + E) \log V)'
-  timeNote: 'peor caso, con un montículo; en una rejilla, O(V log V)'
+  timeNote: 'peor caso, con un montículo; en una rejilla, $O(V \log V)$'
   space: '\Theta(V)'
 lowerBound:
   bound: '\Omega(V)'
@@ -178,7 +178,7 @@ salido. El anterior, $x$, ya salió, con $g(x) = g^*(x)$ por hipótesis, y al ex
 $y$ en la frontera con $g(y) = g^*(y)$. Entonces $y \neq u$, y
 
 $$
-f(y) = g^*(y) + h(y) \leq g^*(y) + d(y, u) + h(u) = g^*(u) + h(u) < g(u) + h(u) = f(u).
+\begin{aligned} f(y) &= g^*(y) + h(y) \\ &\leq g^*(y) + d(y, u) + h(u) \\ &= g^*(u) + h(u) \\ &< g(u) + h(u) = f(u). \end{aligned}
 $$
 
 La primera desigualdad es el Lema 1, y la igualdad que sigue vale porque $y$ está en un camino mínimo
@@ -216,14 +216,14 @@ contadores de la demo.
 
 Por el Lema 2, cada vértice se expande como mucho una vez, y cada arista se examina una vez desde cada
 extremo. Con un montículo binario, meter y sacar cuesta $O(\log V)$, y se mete algo como mucho una vez
-por arista examinada: el total es $O((V + E) \log V)$, igual que Dijkstra
-
-<Cite source={refs.clrs} at="§22.3" />. En una rejilla cada casilla tiene como mucho 4 vecinas, $E =
-O(V)$, y queda $O(V \log V)$. Se guardan $g$, el padre y el estado de cada casilla: $\Theta(V)$.
+por arista examinada: el total es $O((V + E) \log V)$, igual que en
+Dijkstra <Cite source={refs.clrs} at="§22.3" />. En una rejilla cada casilla tiene como mucho 4
+vecinas, $E = O(V)$, y queda $O(V \log V)$. Se guardan $g$, el padre y el estado de cada casilla:
+$\Theta(V)$.
 
 <Complexity
   time="\mathcal{O}((V + E) \log V)"
-  timeNote="peor caso, con un montículo; en una rejilla, O(V log V)"
+  timeNote="peor caso, con un montículo; en una rejilla, $O(V \log V)$"
   space="\Theta(V)"
 />
 
@@ -236,10 +236,9 @@ opuestas, Manhattan expande $2n - 1$ casillas y $h = 0$ las expande todas, $n^2$
 
 Muchos problemas no dan el grafo entero, sino que lo generan al explorarlo (un cubo de Rubik, un
 puzle deslizante). Ahí $V$ es astronómico, y lo que importa es que el número de estados expandidos
-puede crecer **exponencialmente** con la longitud de la solución
-
-<Cite source={refs.russellNorvig} at="cap. 3" />. Como A\* los guarda todos, suele quedarse antes
-sin memoria que sin tiempo.
+puede crecer **exponencialmente** con la longitud de la
+solución <Cite source={refs.russellNorvig} at="cap. 3" />. Como A\* los guarda todos, suele
+quedarse antes sin memoria que sin tiempo.
 
 </Callout>
 
@@ -279,9 +278,8 @@ hace lo mismo y devuelve $C^*$. Pero ahora hay un camino de costo $g^*(u) + h(u)
 se equivoca. Contradicción.
 
 El argumento vale para grafos en general, donde el adversario puede añadir aristas. La prueba
-completa, con todas las clases de algoritmos, está en Dechter y Pearl
-
-<Cite source={refs.dechterPearl} />.
+completa, con todas las clases de algoritmos, está en el artículo
+original <Cite source={refs.dechterPearl} />.
 
 </Proof>
 

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { contrastRatio, WCAG_AA } from './contrast';
 import { palette, paletteCss, STATE_NAMES, THEMES } from './palette';
@@ -53,6 +54,14 @@ describe('contraste de los estados', () => {
     },
   );
 
+  // La insignia de «óptimo» (`OptimalBadge`) se dibuja como trazo, no como texto pequeño.
+  it.each(THEMES)('en tema %s, la marca de la insignia de óptimo se distingue', (theme) => {
+    for (const state of ['accepted', 'conflict'] as const) {
+      const { fill, on } = palette.states[state][theme];
+      expect(contrastRatio(fill, on)).toBeGreaterThanOrEqual(WCAG_AA.graphics);
+    }
+  });
+
   it('todos los estados documentan su señal redundante (REQ-8.3)', () => {
     for (const state of STATE_NAMES) {
       expect(palette.states[state].cue.trim()).not.toBe('');
@@ -74,6 +83,16 @@ describe('paletteCss', () => {
     for (const state of STATE_NAMES) {
       expect(css).toContain(`--state-${state}:`);
       expect(css).toContain(`--state-${state}-on:`);
+    }
+  });
+
+  it('global.css da a Tailwind el relleno y el texto de cada estado', () => {
+    // Sin la variable en @theme, Tailwind ignora la clase (`text-state-…-on`) sin avisar y el texto
+    // hereda un color que puede no contrastar.
+    const theme = readFileSync('src/styles/global.css', 'utf8');
+    for (const state of STATE_NAMES) {
+      expect(theme).toContain(`--color-state-${state}: var(--state-${state});`);
+      expect(theme).toContain(`--color-state-${state}-on: var(--state-${state}-on);`);
     }
   });
 });

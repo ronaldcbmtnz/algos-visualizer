@@ -102,9 +102,8 @@ export default function PointsEditor({ value, onChange }: InputEditorProps<reado
               className="cursor-pointer"
               data-editor-point={index}
             >
-              <title>
-                ({p.x}, {p.y}): clic para quitarlo
-              </title>
+              {/* Un solo texto: con varios trozos, React deja el <title> vacío en el build. */}
+              <title>{`(${p.x}, ${p.y}): clic para quitarlo`}</title>
             </circle>
           );
         })}

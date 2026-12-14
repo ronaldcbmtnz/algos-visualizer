@@ -56,6 +56,8 @@ mensaje que nombra el dato si algo falta o no existe (REQ-9.2).
   nuevo, se añade allí (una línea) con su nombre y su descripción.
 - **Las fórmulas van en TeX entre comillas simples**: `time: '\Theta(n + m)'`. Con comillas dobles
   hay que duplicar la barra (`"\\Theta(n + m)"`); con una sola, YAML da error.
+- **`timeNote` y `model` son texto** y admiten fórmulas entre `$…$`:
+  `timeNote: 'peor caso; con el mejor orden, $b^{d/2}$ hojas'`.
 - **El video** es obligatorio para publicar y opcional mientras `draft: true`. Se hace con Manim
   (`manim/scenes/<slug>.py`) y `manim/render.ps1` imprime el bloque `video:` exacto; ver
   `docs/guia-manim.md`.
@@ -152,7 +154,9 @@ sin ella, Prettier lo trata como JSX y puede partir una fórmula `$…$` en dos 
 **Ninguna línea de prosa empieza con `<Cite`.** Prettier separa esa línea como un bloque aparte, y
 la cita abre un párrafo nuevo: el lector ve una frase cortada y otra que empieza con «(Fano,
 1949).». Si al partir las líneas una cita queda al principio, sube a esa línea alguna palabra de
-la anterior. Para buscarlas: `git grep -n "^<Cite"`.
+la anterior. Una prueba (`src/lib/references.test.ts`) falla si queda alguna.
+
+**Las fórmulas en bloque caben a 360 px.** Si una es larga, pártela con `\begin{aligned}` y `\\`.
 
 ## 9. Las pruebas obligatorias
 

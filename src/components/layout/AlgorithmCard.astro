@@ -4,6 +4,7 @@
  * paradigmas y técnicas. Los atributos `data-*` son los que usa el filtro de la portada, y el
  * primer enlace de la tarjeta es siempre el del título.
  */
+import OptimalBadge from '@/components/content/OptimalBadge.astro';
 import type { AlgorithmEntry } from '@/lib/algorithms';
 import { renderTex } from '@/lib/tex';
 import { withBase } from '@/lib/url';
@@ -58,12 +59,7 @@ const bound = data.lowerBound;
               <Fragment set:html={renderTex(bound.bound)} />
               {bound.optimal && (
                 <span class="inline-flex items-center gap-1 text-xs font-bold text-ink">
-                  <span
-                    aria-hidden="true"
-                    class="inline-grid size-4 place-items-center rounded-full bg-state-accepted text-[0.65rem] text-state-accepted-on ring-1 ring-outline"
-                  >
-                    ✓
-                  </span>
+                  <OptimalBadge optimal class="size-4" />
                   óptimo
                 </span>
               )}

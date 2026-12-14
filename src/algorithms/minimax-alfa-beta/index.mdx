@@ -6,7 +6,7 @@ paradigms: [ramificacion-y-poda]
 techniques: [recurrencias, adversario]
 cost:
   time: '\Theta(b^d)'
-  timeNote: 'peor caso; con el mejor orden, b^⌈d/2⌉ + b^⌊d/2⌋ − 1 hojas'
+  timeNote: 'peor caso; con el mejor orden, $b^{\lceil d/2 \rceil} + b^{\lfloor d/2 \rfloor} - 1$ hojas'
   space: '\Theta(d)'
 lowerBound:
   bound: '\Omega(b^d)'
@@ -133,7 +133,7 @@ hijos por nodo y profundidad $d$, con $N = b^d$ hojas. **Salida:** el **valor mi
 raíz,
 
 $$
-\mathrm{mm}(v) = \begin{cases} \mathrm{valor}(v) & \text{si } v \text{ es hoja,} \\ \max_h \mathrm{mm}(h) & \text{si } v \text{ es MAX,} \\ \min_h \mathrm{mm}(h) & \text{si } v \text{ es MIN,} \end{cases}
+\mathrm{mm}(v) = \begin{cases} \mathrm{valor}(v) & \text{si es hoja,} \\ \max_h \mathrm{mm}(h) & \text{si es MAX,} \\ \min_h \mathrm{mm}(h) & \text{si es MIN,} \end{cases}
 $$
 
 donde $h$ recorre los hijos de $v$. La mejor jugada es el hijo de la raíz que alcanza ese valor.
@@ -223,14 +223,14 @@ Llamamos $T_1(h)$, $T_2(h)$ y $T_3(h)$ a las hojas que se miran bajo un nodo de 
 $h$, con $T_1(0) = T_2(0) = T_3(0) = 1$:
 
 $$
-\begin{aligned} T_1(h) &= T_1(h-1) + (b-1)\,T_2(h-1), \\ T_2(h) &= T_3(h-1), \\ T_3(h) &= b\,T_2(h-1). \end{aligned}
+\begin{aligned} T_1(h) &= T_1(h-1) \\ &\quad {} + (b-1)\,T_2(h-1), \\ T_2(h) &= T_3(h-1), \\ T_3(h) &= b\,T_2(h-1). \end{aligned}
 $$
 
 De las dos últimas, $T_2(h) = b\,T_2(h-2)$, así que $T_2(h) = b^{\lfloor h/2 \rfloor}$. Desplegando
 la primera desde $h = d$ hasta $h = 0$:
 
 $$
-T_1(d) = 1 + (b-1) \sum_{j=0}^{d-1} b^{\lfloor j/2 \rfloor} = b^{\lceil d/2 \rceil} + b^{\lfloor d/2 \rfloor} - 1.
+\begin{aligned} T_1(d) &= 1 + (b-1) \sum_{j=0}^{d-1} b^{\lfloor j/2 \rfloor} \\ &= b^{\lceil d/2 \rceil} + b^{\lfloor d/2 \rfloor} - 1. \end{aligned}
 $$
 
 La última igualdad sale de sumar las dos series geométricas, la de los exponentes pares y la de los
@@ -244,7 +244,7 @@ se genera mientras se recorre.
 
 <Complexity
   time="\Theta(b^d)"
-  timeNote="peor caso; con el mejor orden, b^⌈d/2⌉ + b^⌊d/2⌋ − 1 hojas"
+  timeNote="peor caso; con el mejor orden, $b^{\lceil d/2 \rceil} + b^{\lfloor d/2 \rfloor} - 1$ hojas"
   space="\Theta(d)"
 />
 

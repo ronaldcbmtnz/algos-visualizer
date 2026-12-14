@@ -76,8 +76,8 @@ const DIFFICULTY = {
 </aside>
 
 <style>
-  /* En la ficha, la fórmula principal de cada bloque se lee de un vistazo. */
-  .ficha :global(dd:first-of-type .katex) {
+  /* En la ficha, la fórmula principal de cada bloque se lee de un vistazo; las de las notas no crecen. */
+  .ficha :global(dd:first-of-type > .katex) {
     font-size: 1.3em;
   }
 </style>

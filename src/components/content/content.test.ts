@@ -78,8 +78,23 @@ describe('Complexity y LowerBound', () => {
     });
 
     expect(textOf(optimal)).toContain('leer toda la entrada');
-    expect(textOf(optimal)).toContain('✓ Sí: el algoritmo alcanza esta cota.');
-    expect(textOf(notOptimal)).toContain('✕ No: el algoritmo no alcanza esta cota.');
+    expect(textOf(optimal)).toContain('Sí: el algoritmo alcanza esta cota.');
+    expect(optimal).toContain('data-badge="accepted"');
+    expect(textOf(notOptimal)).toContain('No: el algoritmo no alcanza esta cota.');
+    expect(notOptimal).toContain('data-badge="conflict"');
+  });
+
+  it('la nota del tiempo y el modelo admiten fórmulas entre $', async () => {
+    const cost = await container.renderToString(Complexity, {
+      props: { time: 'n', timeNote: 'con el mejor orden, $b^{d/2}$ hojas', space: 'n' },
+    });
+    const bound = await container.renderToString(LowerBound, {
+      props: { bound: 'n', model: 'comparaciones, con $m \\leq n$', optimal: true },
+    });
+
+    expect(cost.match(/class="katex"/g)).toHaveLength(3);
+    expect(bound.match(/class="katex"/g)).toHaveLength(2);
+    expect(textOf(cost)).not.toContain('$');
   });
 
   it('un TeX inválido hace fallar el render, y con él el build', async () => {

@@ -123,11 +123,11 @@ paradigms: [preprocesamiento]          # ≥ 1; deben existir
 techniques: [amortizado, adversario]   # ≥ 1; deben existir
 cost:
   time: "\\Theta(n + m)"               # obligatorio (LaTeX); peor caso
-  timeNote: "peor caso"                # opcional: mejor/promedio/esperado/amortizado
+  timeNote: "peor caso"                # opcional: mejor/promedio/esperado/amortizado; admite $…$
   space: "\\Theta(m)"                  # obligatorio
 lowerBound:
   bound: "\\Omega(n + m)"              # obligatorio
-  model: "cualquier algoritmo que lea la entrada"  # obligatorio
+  model: "cualquier algoritmo que lea la entrada"  # obligatorio; admite $…$
   optimal: true                        # obligatorio
 video:                                 # obligatorio para publicar; opcional si draft: true
                                        #   (30 a 90 s, REQ-5.1)

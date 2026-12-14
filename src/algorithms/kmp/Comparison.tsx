@@ -5,7 +5,7 @@ import { generateNaiveSteps } from './naive';
 import Visualizer from './Visualizer';
 
 const KMP: CompareSide<KmpInput, KmpState> = {
-  label: 'KMP (como mucho 2n + 2m comparaciones)',
+  label: 'KMP: Θ(n + m)',
   generate: generateSteps,
   Visualizer,
 };

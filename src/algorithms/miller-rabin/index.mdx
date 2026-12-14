@@ -6,11 +6,11 @@ paradigms: [aleatorizado]
 techniques: [probabilistico, adversario]
 cost:
   time: '\Theta(k \log^3 n)'
-  timeNote: 'peor caso, en operaciones de bit, con k bases y multiplicación escolar'
+  timeNote: 'peor caso, en operaciones de bit, con $k$ bases y multiplicación escolar'
   space: '\Theta(\log n)'
 lowerBound:
   bound: '\Omega(\log n)'
-  model: 'leer los bits de n'
+  model: 'leer los bits de $n$'
   optimal: false
 video:
   src: miller-rabin.mp4
@@ -62,7 +62,7 @@ Veámoslas en $n = 13$ con $a = 2$. Como $12 = 3 \cdot 2^2$, llegamos a $2^{12}$
 elevando al cuadrado dos veces:
 
 $$
-2^3 \equiv 8, \qquad 2^6 \equiv 64 \equiv 12 \equiv -1, \qquad 2^{12} \equiv 1 \pmod{13}.
+\begin{aligned} 2^3 &\equiv 8, \\ 2^6 &\equiv 64 \equiv 12 \equiv -1, \\ 2^{12} &\equiv 1 \pmod{13}. \end{aligned}
 $$
 
 Se llega a 1, y **justo antes hay un $-1$**. No es casualidad: si el cuadrado de algo es 1, ese algo
@@ -72,7 +72,7 @@ Ahora el ejemplo de la demo, $n = 561$. Es $3 \cdot 11 \cdot 17$, pero finjamos 
 Como $560 = 35 \cdot 2^4$, empezamos en $2^{35}$:
 
 $$
-2^{35} \equiv 263, \quad 2^{70} \equiv 166, \quad 2^{140} \equiv 67, \quad 2^{280} \equiv 1 \pmod{561}.
+\begin{aligned} 2^{35} &\equiv 263, & 2^{70} &\equiv 166, \\ 2^{140} &\equiv 67, & 2^{280} &\equiv 1 \pmod{561}. \end{aligned}
 $$
 
 También llega a 1, así que cumple la primera costumbre. Pero antes del 1 hay un **67**, que no es ni
@@ -131,7 +131,7 @@ certeza, o «probablemente primo».
 Se escribe $n - 1 = d \cdot 2^s$ con $d$ impar. Para cada base $a$ se mira la cadena
 
 $$
-a^d, \quad a^{2d}, \quad a^{4d}, \quad \dots, \quad a^{2^{s-1} d} \pmod n.
+a^d, \; a^{2d}, \; a^{4d}, \; \dots, \; a^{2^{s-1} d} \pmod n.
 $$
 
 La base **pasa** si la cadena empieza en $1$ o contiene un $-1$. Si no, es un **testigo** y $n$ es
@@ -217,7 +217,7 @@ exacta: con $n = 9$ pasan 2 de 8. Para 561 son solo 10 de 560.
 Si las $k$ bases se eligen al azar y de forma independiente, las probabilidades se multiplican:
 
 $$
-\Pr[\text{decir «probablemente primo»} \mid n \text{ compuesto}] \leq 4^{-k}.
+\Pr[\text{todas pasan} \mid n \text{ compuesto}] \leq 4^{-k}.
 $$
 
 Con $k = 20$ es menos de uno entre un billón. Es un algoritmo **Monte Carlo** con error de un solo
@@ -237,7 +237,7 @@ bit <Cite source={refs.clrs} at="cap. 31" />. Con $k$ bases:
 
 <Complexity
   time="\Theta(k \log^3 n)"
-  timeNote="peor caso, en operaciones de bit, con k bases y multiplicación escolar"
+  timeNote="peor caso, en operaciones de bit, con $k$ bases y multiplicación escolar"
   space="\Theta(\log n)"
   cases={[{ label: 'n compuesto, esperado', tex: '\\mathcal{O}(\\log^3 n)' }]}
 />
@@ -264,7 +264,7 @@ binario es 1111111. Es primo, y si se cambia **cualquiera** de sus 7 bits sale 1
 cambia y la respuesta pasa a ser falsa. Hay infinitos primos así; de hecho, son una proporción fija de
 todos los primos <Cite source={refs.tao} />.
 
-<LowerBound bound="\Omega(\log n)" model="leer los bits de n" optimal={false} />
+<LowerBound bound="\Omega(\log n)" model="leer los bits de $n$" optimal={false} />
 
 Entre esa cota y $\log^3 n$ queda un hueco. Con multiplicación rápida se estrecha hasta cerca de
 $\log^2 n$, pero nadie sabe cerrarlo. Lo que sí se sabe es qué cuesta
