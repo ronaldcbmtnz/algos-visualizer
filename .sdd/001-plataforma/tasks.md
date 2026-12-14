@@ -341,7 +341,7 @@ Cada tarea entrega lo mismo que T36–T40 para su algoritmo y cubre los mismos r
       testigos y la tabla de «Acerca de»: son tablas de dos dimensiones y la página no se desplaza.
     - Además: en la envolvente, los puntos del editor llegaban sin rótulo en el HTML del build y
       React volvía a dibujar la demo al cargar (error 418 en la consola).
-- [ ] T48 — Auditoría de rendimiento: LCP, JavaScript por página y generación con la entrada
+- [x] T48 — Auditoría de rendimiento: LCP, JavaScript por página y generación con la entrada
   máxima · cubre: RNF-1, RNF-2, RNF-4
   - Evidencia (2026-12-14), sobre el sitio construido, servido con gzip como en Pages y medido con
     Chrome 159 en un equipo con Windows:
@@ -367,10 +367,15 @@ Cada tarea entrega lo mismo que T36–T40 para su algoritmo y cubre los mismos r
   - El aspecto no cambia: la posición, el tamaño y los colores de todos los elementos de 5 páginas
     son idénticos a los de antes, a 360 y 1280 px, en claro y en oscuro.
   - RNF-4: Chrome 159 y Edge 158 cargan todas las demos y recorren sus peores casos sin errores en
-    la consola. **Falta probar Firefox y Safari**, que no están instalados en el equipo. El CSS y el
-    JavaScript que usa el sitio (`color-mix`, `:has`, `@property`, `structuredClone`…) están en sus
-    dos últimas versiones.
-- [ ] T49 — `validacion.md`, recorriendo cada requisito · cubre: — · (dep: T47, T48)
+    la consola. El CSS y el JavaScript que usa el sitio (`color-mix`, `:has`, `@property`,
+    `structuredClone`…) están en las dos últimas versiones de los cuatro navegadores.
+  - **No se probó en Firefox ni en Safari**: no están instalados en el equipo. Decidido con el
+    usuario el 2026-12-14: T48 se cierra así y la salvedad queda en `validacion.md`.
+- [x] T49 — `validacion.md`, recorriendo cada requisito · cubre: — · (dep: T47, T48)
+  - Evidencia (2026-12-14): 55 de 56 requisitos se cumplen; RNF-4, en parte (sin probar en Firefox
+    ni en Safari).
+  - Encontrados y corregidos: la envolvente no justificaba su espacio (REQ-4.3) y, sin JavaScript,
+    no se podía leer el Python (casos borde).
 - [ ] T50 — README: qué es, cómo ejecutarlo, cómo añadir algoritmos y créditos (alg0.dev) ·
   cubre: RNF-8 [P]
 

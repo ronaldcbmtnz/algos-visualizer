@@ -178,6 +178,9 @@ cadenas; el reproductor cuenta las segundas.
   Cada punto entra en la pila una vez y sale como mucho una vez, así que hay como mucho $n$ pruebas
   que sacan y $n$ que terminan: $2n$ por cadena.
 
+En memoria se guardan los puntos ordenados y las dos cadenas, con como mucho $n$ puntos cada una:
+$\Theta(n)$ de espacio.
+
 <Complexity
   time="\Theta(n \log n)"
   timeNote="peor caso; el ordenamiento domina, las cadenas son lineales"
@@ -202,8 +205,8 @@ $$
 
 Ordenar necesita $\Omega(n \log n)$ operaciones incluso en el modelo de **árbol de decisión
 algebraico**, donde se puede sumar, multiplicar y comparar, como hace un algoritmo
-geométrico <Cite source={refs.benor} />. Luego la envolvente también. Yao probó que la cota se mantiene aunque
-solo se pida **qué** puntos son vértices, sin el orden <Cite source={refs.yao} />.
+geométrico <Cite source={refs.benor} />. Luego la envolvente también. Yao probó que la cota se
+mantiene aunque solo se pida **qué** puntos son vértices, sin el orden <Cite source={refs.yao} />.
 
 <LowerBound
   bound="\Omega(n \log n)"
