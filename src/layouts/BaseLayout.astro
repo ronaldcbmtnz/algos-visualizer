@@ -40,6 +40,18 @@ const { title, description = SITE_DESCRIPTION } = Astro.props;
         /* Sin acceso a localStorage: se queda el tema claro. */
       }
     </script>
+    <!-- Sin JavaScript las pestañas no responden: el Python se muestra debajo del pseudocódigo (spec,
+      casos borde). Va en la primera capa porque Tailwind oculta [hidden] con !important, y entre
+      capas el !important que gana es el de la primera. -->
+    <noscript>
+      <style is:inline>
+        @layer theme {
+          [role='tabpanel'][hidden] {
+            display: block !important;
+          }
+        }
+      </style>
+    </noscript>
   </head>
   <body class="flex flex-col bg-paper text-ink antialiased">
     <a
